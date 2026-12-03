@@ -17,3 +17,11 @@ runs = 256
 [invariant]
 runs = 64
 depth = 32
+
+# src/spike/ holds contracts already deployed for the phase 1 spikes. Their source is frozen so it
+# matches the deployed bytecode exactly (for verification), so they are kept out of fmt and lint.
+[fmt]
+ignore = ["src/spike/**"]
+
+[lint]
+ignore = ["src/spike/**"]
