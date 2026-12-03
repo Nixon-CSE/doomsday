@@ -23,5 +23,9 @@
     "@types/node": "20.19.43",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
-  }
+  },
+  "overrides": {
+    "ws": "8.23.1"
+  },
+  "license": "MIT"
 }

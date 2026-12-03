@@ -38,6 +38,7 @@ import {
   waitForTransactionAndAssertInner,
   GAS_ENVELOPE,
   type MetaTransaction,
+  type OfficialAddressesFile,
 } from "@bloxchain/sdk";
 import officialAddresses from "@bloxchain/contracts/official-deployed-addresses.json" with { type: "json" };
 import {
@@ -114,7 +115,7 @@ const broadcaster = privateKeyToAccount(env.BLOX_BROADCASTER_PRIVATE_KEY);
 const ownerWallet = createWalletClient({ account: owner, chain, transport }) as WalletClient;
 const broadcasterWallet = createWalletClient({ account: broadcaster, chain, transport }) as WalletClient;
 
-const network = resolveOfficialNetwork(officialAddresses as never, chain.id);
+const network = resolveOfficialNetwork(officialAddresses as OfficialAddressesFile, chain.id);
 const mint = getOfficialBasicMint(network);
 
 async function mintAccount(): Promise<Address> {

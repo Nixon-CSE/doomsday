@@ -71,11 +71,12 @@ async function main(): Promise<void> {
       const id = receipt.accountId?.toString();
       if (!id) throw new Error(`No account id in receipt for ${role}`);
 
+      // The id is public, so log it first: if the write below fails, the account can still be found.
+      log.info("account created", { role, id, hbar: ROLES[role], tx: hashscanTx(response.transactionId.toString()) });
       // Write before moving on, so a crash mid-run never loses a funded key.
       const prefix = envPrefix(role);
       appendFileSync(ACCOUNTS_FILE, `${prefix}_ACCOUNT_ID=${id}\n${prefix}_PRIVATE_KEY_HEX=${key.toStringRaw()}\n`);
       chmodSync(ACCOUNTS_FILE, 0o600);
-      log.info("account created", { role, id, hbar: ROLES[role], tx: hashscanTx(response.transactionId.toString()) });
     }
   } finally {
     client.close();
