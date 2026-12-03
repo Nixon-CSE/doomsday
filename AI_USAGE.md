@@ -12,7 +12,28 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 
 | Area | Files | Written by | AI assistance |
 |---|---|---|---|
-| (filled in as we go) | | | |
+| Work plan | `docs/PHASES.md` | Claude Code from our build plan; we set the order and the human-owned items | Drafted by AI, reviewed by us |
+| Tooling decisions | `docs/DECISIONS.md` 005–006 | Decided together; Claude Code researched the Agent Kit, Scaffold HBAR and Blocky402 docs | AI research and draft |
+| Foundry setup | `contracts/foundry.toml` | Claude Code | AI-written |
+| Swap spike (throwaway) | `contracts/src/spike/SwapSpike.sol`, `docs/SPIKES.md` | Claude Code wrote it; we ran it against testnet with our account and checked the results on HashScan | AI-written, human-run |
+| hcli setup script | `scripts/setup-hcli.sh` | Claude Code | AI-written |
+| Node workspace, shared config and Hedera client | `package.json`, `tsconfig.json`, `.npmrc`, `shared/src/*` | Claude Code | AI-written, reviewed by us |
+| Role account creation | `ops/src/create-accounts.ts` | Claude Code; we chose the roles and funding and ran it | AI-written, human-run |
+| Bloxchain spike (Base Sepolia) | `ports/bloxchain/src/spike.ts`, `contracts/src/spike/DrillToken.sol` | Claude Code, adapted from Bloxchain's reference provisioner; we funded the wallet from the faucet and checked BaseScan | AI-written, human-run |
+| Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
+
+## Tools connected to the AI assistant
+
+On 4 Dec we connected Claude Code to Hedera's own developer tooling:
+- the Hedera docs MCP server;
+- the hosted Hedera Agent Kit MCP server (testnet; signing through our own wallet);
+- the Scaffold UI MCP server;
+- six plugins from `hedera-dev/hedera-skills`;
+- the Hiero CLI.
+
+These give the assistant current Hedera docs. They don't hold or use our keys, apart from hcli, which stores the operator key encrypted on our machine.
+
+The Base Sepolia test wallet used for the Bloxchain port (`0x4fE0f57d549b5ca855cd555fC943CB7028e71969`) was generated locally by Claude Code with Foundry's `cast wallet new`. The key was written straight into our git-ignored `.env` and never displayed. It's a test-only wallet funded from a faucet.
 
 ## Inside the product
 

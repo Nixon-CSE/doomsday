@@ -22,3 +22,58 @@ What we learned:
 - **Association is expensive.** It used 1.44M gas for two tokens, close to our 1.5M limit. The vault constructor or init needs a limit of at least 2M.
 - **The pool is mispriced.** It priced 1 HBAR ≈ 2.34 USDC, which matches the kickoff kit's "about 48× too high". Drills must run on our own labelled pool (5.4); there's enough HBAR (about 990 left).
 - **Refused calls must be sent with a fixed gas limit,** as expected.
+
+## 1.4 · An agent pays the Herald per read with x402 on Hedera (Fri 4 Dec, ~02:22 IST, H4)
+
+This is the first increment of the real Herald (`herald/`), not throwaway code.
+
+- **Setup:** Herald runs as Express with `@x402/express` 2.33.0 and `ExactHederaScheme`. Its facilitator is Blocky402's hosted testnet (fee payer `0.0.7162784`). The price is 0.001 HBAR (100,000 tinybars) per page, paid to Herald's account `0.0.11718836`.
+- **Payer:** Variant Alpha `0.0.11718839`, using `@x402/fetch` with spend controls capped at 0.002 HBAR per payment.
+- **Flow:** `GET /items` returns 402 with `PAYMENT-REQUIRED`. The client signs, retries, and gets 200 with the items and a `PAYMENT-RESPONSE`.
+- **Settlement:** `0.0.7162784@1796331123.642799060`, [HashScan](https://hashscan.io/testnet/transaction/0.0.7162784%401796331123.642799060). The mirror node shows SUCCESS, CRYPTOTRANSFER, `0.0.11718839 −100000`, `0.0.11718836 +100000`, and the facilitator paid the fee (398,657 tinybars).
+
+What we learned:
+- **x402 on Hedera works end to end** with the hosted facilitator. We don't need to run our own.
+- **The agent never pays the network fee;** the facilitator does. A Variant's cost per read is exactly the price.
+- **Pin `@hiero-ledger/sdk` to 2.90.1,** the version `@x402/hedera` 2.33.0 depends on, so there's one SDK copy.
+- **npm 10.8 crashes resolving `@x402/paywall`'s peer set.** The repo's `.npmrc` sets `legacy-peer-deps=true`.
+
+Role accounts created the same hour from the operator, each with ECDSA and unlimited auto-association:
+- Herald `0.0.11718836`; Mirage `0.0.11718837`.
+- Variants: Alpha `0.0.11718839`, Beta `0.0.11718845`, Gamma `0.0.11718846`, Delta `0.0.11718849`, Epsilon `0.0.11718852`.
+- Judges: A `0.0.11718853`, B `0.0.11718854`, C `0.0.11718855`.
+
+## 1.3 · A Bloxchain governed account allows one transfer and refuses another (Fri 4 Dec, ~03:05 IST, H4.5)
+
+This ran on Base Sepolia with `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0, using the official addresses (BasicFactory `0xd0B7fb73…8Da8`). Script: `ports/bloxchain/src/spike.ts`.
+
+**Wallets:**
+- owner `0x4fE0f57d549b5ca855cd555fC943CB7028e71969` (a plain wallet, which the mint requires);
+- broadcaster `0x45B19eab1f9e720656cB50dCCB111088AD7a2264`;
+- recovery: a separate generated address.
+
+| Step | Result | Gas used | Tx |
+|---|---|---|---|
+| Mint BasicAccount `0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5` (index 0, timelock 1 day) | SUCCESS | 16,156,001 | [`0x5c33dd67…19a0`](https://sepolia.basescan.org/tx/0x5c33dd67725221d8c0cbf6f5274306999280a21f7a79973a43c96ff1110d19a0) |
+| Drill token A `0x3D49…514f` (1,000 to the account) | SUCCESS | | [`0x6f2f546f…a156`](https://sepolia.basescan.org/tx/0x6f2f546fb7fb37ea2b11fa67927a2902747fc25772347cf63c66c56135eda156) |
+| Drill token B `0xb692…F7F2` (1,000 to the account) | SUCCESS | | [`0x68b4f91d…20c8`](https://sepolia.basescan.org/tx/0x68b4f91d7ea31b47bdff3ff7688820293b0b9afb0bf7d736943648acad6720c8) |
+| Guard batch: whitelist token A for `transfer` | SUCCESS, inner COMPLETED | | [`0x01977a7c…f8b`](https://sepolia.basescan.org/tx/0x01977a7c16882b24edeab5197d9ca37165c3fc9bd37fd1c400cdc710db9bbf8b) |
+| Role batch: owner signs, broadcaster executes `transfer` | SUCCESS, inner COMPLETED | | [`0xfdd9b281…e086`](https://sepolia.basescan.org/tx/0xfdd9b2811bfa0fcb7a811358b188e7691fc01d09e110f34a181dafc52056e086) |
+| **ALLOWED:** governed transfer of 1 token A to the owner | SUCCESS, inner COMPLETED | 478,424 | [`0x9cf523da…aab7`](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7) |
+| **REFUSED:** the same call on token B (not whitelisted) | Reverted `TargetNotWhitelisted(0xb692…F7F2, 0xa9059cbb)` | 102,791 | [`0xe4d842c4…bdf4`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
+
+Checked afterwards on-chain:
+- the owner holds 1 token A, and the account 999 token A;
+- the account still holds all 1,000 token B.
+
+What we learned:
+- **The gate passes,** so ParticleCS stays in. Phase 6 replaces the drill tokens with the Base Sepolia Bunker vault: whitelist only its `swap` and `requestExit`. A call straight to the Uniswap router then gets `TargetNotWhitelisted`, just as here.
+- **The mint fits Base Sepolia's per-transaction cap,** using 16,156,001 of 16,777,216.
+- **Costs:**
+  - the mint cost about 0.0001 ETH;
+  - everything else cost about 0.00003 ETH;
+  - about 0.00025 ETH is left on the owner and 0.00009 on the broadcaster.
+- **Two habits to keep:**
+  - **Viem clients must be cast to the SDK's generic `PublicClient`/`WalletClient` types,** because Base's chain types widen viem's.
+  - **Check the inner status after every batch,** as the SDK warns.
+- **Still to do:** submit the Bloxchain Builder Feedback Form (https://forms.gle/DKkTisEkeEeh7nay7) before submission.
