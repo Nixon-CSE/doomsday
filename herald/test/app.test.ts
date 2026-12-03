@@ -47,6 +47,20 @@ describe("Herald HTTP", () => {
     assert.doesNotMatch(await res.text(), /seed/);
   });
 
+  it("refuses a malformed query for free, before asking for payment", async () => {
+    for (const q of ["limit=999", "limit=0", "since=-1", "since=abc"]) {
+      const res = await fetch(`${base}/items?${q}`);
+      assert.equal(res.status, 400, q);
+      assert.equal(res.headers.get("payment-required"), null, q);
+    }
+  });
+
+  it("asks for payment on a valid query", async () => {
+    const res = await fetch(`${base}/items?since=0&limit=5`);
+    assert.notEqual(res.status, 400);
+    assert.notEqual(res.status, 200);
+  });
+
   it("does not advertise the framework", async () => {
     const res = await fetch(`${base}/health`);
     assert.equal(res.headers.get("x-powered-by"), null);

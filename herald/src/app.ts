@@ -20,6 +20,7 @@ const itemsQuery = z.object({
   since: z.coerce.number().int().min(0).default(0),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE).default(20),
 });
+type ItemsQuery = z.infer<typeof itemsQuery>;
 
 export function createApp(opts: HeraldOptions): Express {
   const app = express();
@@ -27,6 +28,17 @@ export function createApp(opts: HeraldOptions): Express {
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true, latestSeq: opts.store.latestSeq });
+  });
+
+  // Validate before the paywall: a malformed request must be refused for free, never billed.
+  app.get("/items", (req, res, next) => {
+    const parsed = itemsQuery.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: "bad query", issues: parsed.error.issues.map((i) => i.message) });
+      return;
+    }
+    res.locals.query = parsed.data;
+    next();
   });
 
   app.use(
@@ -51,15 +63,9 @@ export function createApp(opts: HeraldOptions): Express {
     ),
   );
 
-  app.get("/items", (req, res) => {
-    // The middleware has already settled payment by the time we get here, so a bad query
-    // still returns a (cheap) 400 rather than a free page.
-    const parsed = itemsQuery.safeParse(req.query);
-    if (!parsed.success) {
-      res.status(400).json({ error: "bad query", issues: parsed.error.issues.map((i) => i.message) });
-      return;
-    }
-    const { since, limit } = parsed.data;
+  app.get("/items", (_req, res) => {
+    // Payment has settled by now; the query was validated above.
+    const { since, limit } = res.locals.query as ItemsQuery;
     res.json({ items: opts.store.list(since, limit), latestSeq: opts.store.latestSeq });
   });
 

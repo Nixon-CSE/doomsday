@@ -44,6 +44,7 @@ describe("ItemStore", () => {
     ["oversized title", item("x".repeat(281))],
     ["non-http url", { ...item(), url: "javascript:alert(1)" }],
     ["garbage url", { ...item(), url: "not a url" }],
+    ["blank source", { ...item(), source: "  " }],
   ] as const) {
     it(`rejects ${name}`, () => {
       assert.throws(() => new ItemStore().publish(input));

@@ -27,7 +27,10 @@ export class ItemStore {
     const url = new URL(input.url); // throws on garbage
     if (url.protocol !== "https:" && url.protocol !== "http:") throw new RangeError("url must be http(s)");
 
-    const base = { title, url: url.toString(), source: input.source.trim(), drill: input.drill };
+    const source = input.source.trim();
+    if (!source) throw new RangeError("source is required");
+
+    const base = { title, url: url.toString(), source, drill: input.drill };
     const seq = this.#items.length + 1;
     const publishedAt = now.toISOString();
     const hash = createHash("sha256").update(JSON.stringify({ seq, publishedAt, ...base })).digest("hex");
