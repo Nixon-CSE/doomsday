@@ -19,6 +19,7 @@
     "ops/src",
     "herald/src",
     "herald/scripts",
-    "herald/test"
+    "herald/test",
+    "ports/bloxchain/src"
   ]
 }

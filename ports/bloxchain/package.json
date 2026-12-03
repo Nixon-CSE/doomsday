@@ -1,0 +1,13 @@
+{
+  "name": "@doomsday/bloxchain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "@doomsday/shared": "*",
+    "viem": "2.58.8",
+    "zod": "4.6.7"
+  }
+}

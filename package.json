@@ -5,7 +5,8 @@
   "workspaces": [
     "shared",
     "ops",
-    "herald"
+    "herald",
+    "ports/bloxchain"
   ],
   "engines": {
     "node": ">=20.10"
