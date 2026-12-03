@@ -33,6 +33,7 @@ Building. Deployed addresses, transaction IDs, test counts and measured results 
 - [Build plan](docs/IMPLEMENTATION.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
+- [Hackathon kickoff and ideation](docs/hackathon/)
 - [How we used AI](AI_USAGE.md)
 
 ## What's real and what isn't
