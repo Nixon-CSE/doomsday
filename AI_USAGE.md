@@ -4,6 +4,8 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 
 ## Planning (before and at kickoff)
 
+- The pre-kickoff research and idea rounds are committed as a record in `docs/hackathon/` (see its README for dates). They were produced by Claude Code with parallel research agents; we chose among the options.
+
 - Research on past ETHGlobal winners, sponsor tracks, papers and partner docs was done with Claude Code acting as a research assistant. Its notes informed the choices in `docs/DECISIONS.md`.
 - The idea, the sponsor choices and the theme were decided by us. Claude Code proposed options and we picked.
 - The docs in `docs/` were drafted with Claude Code from our decisions and then edited by us.
@@ -20,6 +22,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Node workspace, shared config and Hedera client | `package.json`, `tsconfig.json`, `.npmrc`, `shared/src/*` | Claude Code | AI-written, reviewed by us |
 | Role account creation | `ops/src/create-accounts.ts` | Claude Code; we chose the roles and funding and ran it | AI-written, human-run |
 | Bloxchain spike (Base Sepolia) | `ports/bloxchain/src/spike.ts`, `contracts/src/spike/DrillToken.sol` | Claude Code, adapted from Bloxchain's reference provisioner; we funded the wallet from the faucet and checked BaseScan | AI-written, human-run |
+| Phase 1 audit and its fixes | `docs/AUDIT-PHASE1.md`, `.github/workflows/ci.yml`, `LICENSE`, `docs/hackathon/README.md`, fixes across `herald/`, `ops/`, `ports/`, `docs/` | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
 
 ## Tools connected to the AI assistant
