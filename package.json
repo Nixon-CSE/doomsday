@@ -1,0 +1,26 @@
+{
+  "name": "doomsday",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "ops",
+    "herald"
+  ],
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test herald/test/*.test.ts",
+    "accounts": "tsx ops/src/create-accounts.ts",
+    "herald": "tsx herald/src/main.ts",
+    "herald:paid-read": "tsx herald/scripts/paid-read.ts"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "20.19.43",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@doomsday/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "dotenv": "18.0.10",
+    "zod": "4.6.7"
+  }
+}
