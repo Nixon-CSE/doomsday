@@ -1,0 +1,142 @@
+# Doomsday: work phases
+
+This is the working checklist. IMPLEMENTATION.md has the hour plan and the fallbacks; this file breaks it into numbered work items so we can say "do 2.3" and both know what it means.
+
+- **N** = Nixon. **C** = Claude. **T** = teammate, if one joins (otherwise N takes it).
+- Every item ends in proof that can be checked: a tx ID, a test count, a URL, or a file.
+- After every item: N commits (small commits, at least one an hour).
+- Hours count from H0 = Thu 3 Dec, 22:30 IST. Times shown in IST.
+
+| Phase | Hours | Ends around | Gate |
+|---|---|---|---|
+| 0. Ready | H3–H4 | Fri 02:30 | Keys in `.env`, HBAR banked |
+| 1. Spikes | H4–H6 | Fri 04:30 | Contract swap works on testnet |
+| 2. Contracts | H6–H14 | Fri 12:30 | One Sealed and one settled tx on HashScan |
+| 3. Herald and Variants | H10–H22 | Fri 20:30 | Agents pay per read and trade through Bunkers |
+| 4. Tribunal and Mirage drill | H22–H30 | Sat 04:30 | Herd → Midnight → verdict works end to end |
+| 5. Nexus and the other drills | H30–H40 | Sat 14:30 | Both drills recorded once |
+| 6. Partner ports | H30–H48 | Sat 22:30 | Allowed + rejected action on each port |
+| 7. Proof | H48–H56 | Sun 10:30 | 20+ runs, real 2x2 numbers. **Feature freeze** |
+| 8. Submit | H56–H70 | Sun 20:30 | Submitted, every link checked logged out |
+
+---
+
+## Phase 0: Ready (H3–H4)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 0.1 | Push the `docs/hackathon` commit | N | `git status -sb` shows nothing ahead |
+| 0.2 | Fill `.env`: Hedera account ID, HEX private key, Gemini key | N | C runs a check that reads the balance without printing keys |
+| 0.3 | Claim the Hedera faucet (and again every day) | N | Balance ≥ 100 HBAR; target 400–600 banked by Sat |
+| 0.4 | Groq key into `.env`; install Ollama and `ollama pull qwen2.5:7b` | N | C gets one JSON answer from each |
+| 0.5 | Test MetaMask wallet with Base Sepolia ETH | N or T | Address and balance shown on Basescan |
+| 0.6 | Tachi Signet faucet in a normal browser | N or T | Optional; only if we build Timeline B |
+| 0.7 | Decide: solo or with a teammate | N | Written at the top of this file |
+| 0.8 | Project setup: Foundry project in `contracts/`, Node workspace for the services, lint and test scripts | C | `forge build` and `npm test` both pass on an empty project |
+
+## Phase 1: Spikes (H4–H6)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 1.1 | Throwaway contract: associate USDC `0.0.5449` and WHBAR `0.0.15058`, approve, swap 1 USDC through the V2 router `0.0.1414040`, read `slot0` | C writes, N runs the deploy | Three tx IDs on HashScan: associate, swap, `slot0` read |
+| 1.2 | Same contract sends one forced revert with a readable reason | C | HashScan shows the revert reason |
+| 1.3 | Bloxchain spike: mint one governed Account on Base Sepolia, one allowed call, one `TargetNotWhitelisted` | C, with N's wallet | Two tx hashes on Basescan |
+| 1.4 | x402 spike: one paid request to a tiny test server settles on Hedera testnet | C | One settlement tx ID |
+
+**Gate H5–H6:** if 1.1 fails, agents swap from their own accounts with a Bunker pre-check, and we say so in the honesty section. If 1.3 fails, drop ParticleCS and move Tachi up.
+
+## Phase 2: Contracts (H6–H14)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 2.1 | `DoomsdayClock`: states, the Incursion Meter, `report()` | C | Unit tests green |
+| 2.2 | Petrov Switch: a price jump over 40% means Midnight; a stale price caps at Dusk | C | Tests green |
+| 2.3 | Tribunal votes, 2-of-3, tighten only; time limits and the 3-per-day cap | C | Tests green |
+| 2.4 | `BunkerVault`: classify the trade, call `report`, apply the policy table, swap or revert `Sealed`, `exitHatch` | C | Tests green |
+| 2.5 | Invariant and fuzz tests for all 8 TRD invariants | C writes; **N reviews and writes at least two of them** | ≥ 45 tests green |
+| 2.6 | Deploy the Clock and 5 Bunkers; register 3 judges; fund the Bunkers | C scripts, N runs them | Addresses in the README |
+| 2.7 | Live check: one settled swap and one `Sealed` refusal | N runs it | **Both tx IDs on HashScan** |
+
+**Gate H14:** without 2.7, stop adding features and fix the contracts.
+
+## Phase 3: Herald and Variants (H10–H22, overlaps phase 2)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 3.1 | HCS topics: Chronicle, Verdicts, Herald log, each with a submit key | C | Topic IDs in the README |
+| 3.2 | Herald: Express server, `GET /items` behind x402, RSS relay (title and link only), signed posts from registered publishers | C | One paid read settles; item hash lands on the Herald log |
+| 3.3 | Model client: one interface over Gemini, Groq, Ollama and OpenRouter; strict JSON; retries and backoff | C | Same prompt answered by all three families |
+| 3.4 | One Variant end to end: pay, read, decide, write to Chronicle, call its Bunker | C | Chronicle message plus swap tx |
+| 3.5 | All 5 Variants (Momentum, Dip-Buyer, News-Trader, Treasury, Risk-Parity) on three model families | C; **N writes the persona prompts** | 5 agents running for 10 min with no crash |
+| 3.6 | Sleep in turns (H14–H22) | N | |
+
+## Phase 4: Tribunal and the Mirage drill (H22–H30)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 4.1 | Tribunal watcher: listen for `Incursion` events | C | Event picked up within 5 s |
+| 4.2 | Turn the headline into checkable claims (strict template), then run the code checks: the named source's own feed, 2+ independent feeds, on-chain state | C | Unit tests on a real and a fake headline |
+| 4.3 | Three judges run on their own; rationale goes to Verdicts; vote goes to the Clock | C | A 2-of-3 MIRAGE extends Midnight on-chain |
+| 4.4 | Mirage drill script: a labelled fake post through our own drill publisher | C; **N writes the headline variants from the papers' patterns** | Full loop: herd → Midnight → MIRAGE → halt held |
+| 4.5 | Feedback session, Fri 23:30 IST (H25): show the Mirage drill | N | Notes from the mentors added to DECISIONS.md |
+
+**Gate H30:** if the loop isn't working end to end, fall back to price bands plus Tribunal ALERT only.
+
+## Phase 5: Nexus and the other drills (H30–H40)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 5.1 | Nexus (Next.js): clock face, Incursion Meter, Bunker table, verdicts, HashScan links | C; **N signs off the screen against UX.md** | Live on Vercel |
+| 5.2 | Collapse drill: a real price drop gives a paced, orderly exit | C | Recorded once |
+| 5.3 | April 2024 HBAR "BlackRock" replay | C | Recorded once, labelled as a replay |
+| 5.4 | Our own labelled pool, if HBAR allows (~200 HBAR) | N decides, C scripts it | Pool ID in the README, or noted as skipped |
+
+## Phase 6: Partner ports (H30–H48)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 6.1 | Bunker Accounts on Base Sepolia: one governed Account per agent; whitelist only `swap` and `requestExit`; large exits held for owner approval | C, plus T if one joins | Allowed + rejected tx on Basescan, and the video shot |
+| 6.2 | Timeline B on Tachi: ClockLite (< 4 KB), one allowed and one refused swap on the tBTC/tUSD pool | C, plus T | Only if 8+ spare hours at H48; otherwise cut |
+
+**Gate H48:** must-haves done, or drop Tachi, then Bloxchain.
+
+## Phase 7: Proof (H48–H56)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 7.1 | Record 20+ Mirage drill runs | C runs, N watches some | Raw log committed |
+| 7.2 | The 2x2 table: no Tribunal / always halt / Doomsday, on real and fake news | C | Measured numbers in the README, honest even if they're bad |
+| 7.3 | Hardening: rate limits, judge timeouts default to the safe state, restart scripts | C | 30-minute soak with no crash |
+| 7.4 | **Feature freeze, Sun 10:30 IST (H56)** | N and C | Nothing new after this |
+
+## Phase 8: Submit (H56–H70)
+
+| # | Work | Who | Done when |
+|---|---|---|---|
+| 8.1 | README: what's real and what isn't, addresses, tx IDs, topic IDs, test count, 2x2 | C drafts, N edits | Every claim has a link |
+| 8.2 | AI_USAGE.md complete: which files and assets AI wrote or helped with, and the prompts | C drafts, N checks | Matches the git history |
+| 8.3 | Video script: 2–4 min, the demo moment first | C drafts, N rewrites in their own words | Script final |
+| 8.4 | Record the video: own voice, ≥ 720p, no TTS, no speed-up, ≤ 4 bullets per slide | **N** | Uploaded |
+| 8.5 | Showcase text, partner write-ups (Hedera, ParticleCS, Tachi) | C drafts, N edits | Filled in on ETHGlobal |
+| 8.6 | Check every link logged out; submit by about 20:30 IST Sun | N | Submitted before the 22:30 hard deadline |
+
+---
+
+## Never cut
+
+The contract invariants, the Sealed and settled tx IDs, the measured 2x2, and the honesty section.
+
+## Cut order if we fall behind
+
+Third drill → HCS-14 profiles → Tachi → Bloxchain → Nexus polish.
+
+## Where N's own work shows
+
+The rules need a real human contribution. N writes and reviews:
+- the persona prompts (3.5);
+- the fake-headline variants (4.4);
+- at least two invariant tests (2.5);
+- the final README wording;
+- the video, in N's own voice.
+
+N also signs off every gate decision. All of it is logged in AI_USAGE.md.

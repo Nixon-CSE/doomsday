@@ -31,6 +31,7 @@ Building. Deployed addresses, transaction IDs, test counts and measured results 
 - [Product requirements](docs/PRD.md)
 - [Technical design](docs/TRD.md)
 - [Build plan](docs/IMPLEMENTATION.md)
+- [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
 - [Hackathon kickoff and ideation](docs/hackathon/)
