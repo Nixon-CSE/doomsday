@@ -2,6 +2,26 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 010 · Spike contracts are frozen as deployed (4 Dec)
+
+`contracts/src/spike/` holds the exact source of the contracts we deployed in phase 1, so anyone can match it against the bytecode on HashScan and BaseScan. We don't reformat or "fix" them; `foundry.toml` keeps them out of `forge fmt` and lint. Doomsday's real contracts live elsewhere and follow the full standard.
+
+### 009 · Base Sepolia for the Bloxchain port (4 Dec)
+
+The official BasicAccount mint used 16,156,001 of Base Sepolia's 16,777,216 per-transaction gas cap. It fits, and 2-second blocks suit a live demo. Sepolia stays the fallback (same addresses; it's a config change) if a later mint fails twice.
+
+### 008 · Toolchain pins (4 Dec)
+
+- `@hiero-ledger/sdk` is pinned to 2.90.1, the version `@x402/hedera` 2.33.0 depends on, so there is one SDK copy and one `PrivateKey` class.
+- `.npmrc` sets `legacy-peer-deps=true` because npm 10.8 crashes resolving `@x402/paywall`'s peer set. Peers we need are listed explicitly instead.
+- Tests use Node's built-in runner (`node:test` via `tsx`), because Vitest 5 needs Node 22 and we run Node 20.
+- `ws` is overridden to 8.23.1, which clears all seven `npm audit` advisories (four high) that came in through viem and ethers.
+- Exact versions only (`save-exact`).
+
+### 007 · Hosted Blocky402 as the x402 facilitator (4 Dec)
+
+Blocky402's hosted testnet settles Hedera x402 payments with no API key, and its fee payer (`0.0.7162784`) pays the network fee. Agents pay exactly the price, and Herald holds no private key at all (it only names its account as `payTo`). We don't self-host. If Blocky402 is down, x402.org's facilitator (fee payer `0.0.9185802`) is the fallback; it's one environment variable.
+
 ### 006 · Scaffold HBAR: borrow the UI parts, keep our own layout (4 Dec)
 
 Scaffold HBAR generates a `packages/foundry` + `packages/nextjs` monorepo, needs Node 22.23.4 or newer, and uses Yarn. Our docs already set the layout (`contracts/`, `herald/`, `variants/`, `tribunal/`, `nexus/`), and the services run on Node 20. Moving to the generated layout at H4 costs time and adds a lot of template code that we'd have to mark as not ours under the From Scratch rules. So we keep our layout and use only the Scaffold UI React packages (`@scaffold-hbar-ui/components`, `/hooks`) in Nexus, for addresses, balances and HBAR formatting. If Nexus slips, we revisit this.

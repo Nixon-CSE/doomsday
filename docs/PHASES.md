@@ -19,6 +19,24 @@ This is the working checklist. IMPLEMENTATION.md has the hour plan and the fallb
 | 7. Proof | H48–H56 | Sun 10:30 | 20+ runs, real 2x2 numbers. **Feature freeze** |
 | 8. Submit | H56–H70 | Sun 20:30 | Submitted, every link checked logged out |
 
+## Progress
+
+Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHASE1.md`.
+
+| Item | Status | Proof |
+|---|---|---|
+| 0.1 Push | done | all commits on `origin/main` |
+| 0.2 `.env` keys | done | Hedera key signs; Gemini returns 200 |
+| 0.3 HBAR | done | 1,000 HBAR at start, 884.7 after phase 1 |
+| 0.4 Groq / Ollama | half | Groq returns 200; Ollama not installed yet |
+| 0.5 Base Sepolia wallet | done | `0x4fE0…1969`, funded from the faucet |
+| 0.6 Tachi faucet | deferred | Tachi is cut first; revisit at H48 |
+| 0.7 Solo or team | **open** | decide before the Fri 23:30 feedback session |
+| 0.8 Project setup | done | Foundry in `contracts/`, Node workspace, CI |
+| 1.1–1.2 Hedera swap spike | done | `docs/SPIKES.md` |
+| 1.3 Bloxchain spike | done | `docs/SPIKES.md` |
+| 1.4 x402 spike | done | `docs/SPIKES.md` |
+
 ---
 
 ## Phase 0: Ready (H3–H4)

@@ -84,10 +84,12 @@ Holds the agent's HTS tokens through their ERC-20 facades. Associates both token
 
 ## Off-chain services (TypeScript, Node 20)
 
+Shared code lives in `shared/` (validated config, Hedera client, units, logging). One-off operations live in `ops/` (for example, creating the role accounts). Partner ports live in `ports/`.
+
 | Service | Folder | What it does |
 |---|---|---|
-| Herald | `herald/` | Express server. `GET /items?since=` costs 0.1¢ via x402 (`@x402/express` + `@x402/hedera`, settled through Blocky402). Relays real headlines (title and link only) from a few allowlisted RSS feeds. Accepts signed posts from registered publishers, which is how the Mirage drill posts |
-| Variants | `variants/` | Five trader personas (Momentum, Dip-Buyer, News-Trader, Treasury, Risk-Parity) in one process. Each pays to read the Herald, asks its model for a decision as strict JSON, writes `{decision, basisItemIds, model}` to the Chronicle topic, then calls its Bunker |
+| Herald | `herald/` | Express server. `GET /items?since=&limit=` costs 0.001 HBAR (100,000 tinybars) per page via x402, and malformed queries are refused before payment (`@x402/express` + `@x402/hedera`, settled through Blocky402). Relays real headlines (title and link only) from a few allowlisted RSS feeds. Accepts signed posts from registered publishers, which is how the Mirage drill posts |
+| Variants | `variants/` | Five trader personas (Momentum, Dip-Buyer, News-Trader, Treasury, Risk-Parity) in one process, built on the Hedera Agent Kit (DECISIONS 005). Each pays to read the Herald, asks its model for a decision as strict JSON, writes `{decision, basisItemIds, model}` to the Chronicle topic, then calls its Bunker through the kit's `bunker_swap` tool |
 | Tribunal | `tribunal/` | Watches for `Incursion` events. The model turns the headline into checkable claims (strict JSON). Our code runs the checks: the named source's own feed, at least two independent feeds, and on-chain state from the mirror node. The model writes the verdict; the rationale (≤ 1 KB) goes to the Verdicts topic, then the vote goes to the Clock. The three judges run independently, with no debate between them |
 | Nexus | `nexus/` | Next.js on Vercel. Reads the mirror node and HCS |
 | Drills | `drills/` | Scripts for Mirage, Collapse and the 2024 replay. Every drill item is tagged `drill` |

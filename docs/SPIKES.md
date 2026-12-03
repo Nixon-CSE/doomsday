@@ -1,6 +1,6 @@
 # Spike results
 
-Throwaway tests that check a risky assumption before we build on it. The spike code is in `contracts/src/spike/` and is not part of Doomsday.
+Throwaway tests that check a risky assumption before we build on it. The spike code is in `contracts/src/spike/` and `ports/bloxchain/src/spike.ts` and is not part of Doomsday. The Solidity in `contracts/src/spike/` is frozen as deployed, so it matches the on-chain bytecode; it is excluded from `forge fmt` and lint for that reason.
 
 ## 1.1–1.2 · A contract can swap on SaucerSwap V2 and refuse with a readable error (Fri 4 Dec, ~02:20 IST, H4)
 
@@ -20,7 +20,7 @@ What we learned:
 - **The gate passes.** The BunkerVault pattern (associate → approve on the facade → `exactInput`) works from a contract. No fallback is needed.
 - **The mirror node returns the full revert data.** The selector `0xc6f6d77c` is `Sealed(uint8,uint64,string)`, and the state, the seconds and the reason are all readable. Nexus can decode it with the ABI.
 - **Association is expensive.** It used 1.44M gas for two tokens, close to our 1.5M limit. The vault constructor or init needs a limit of at least 2M.
-- **The pool is mispriced.** It priced 1 HBAR ≈ 2.34 USDC, which matches the kickoff kit's "about 48× too high". Drills must run on our own labelled pool (5.4); there's enough HBAR (about 990 left).
+- **The pool is mispriced.** It priced 1 HBAR ≈ 2.34 USDC, which matches the kickoff kit's "about 48× too high". Drills must run on our own labelled pool (5.4). At the end of phase 1 the operator held 884.7 HBAR, after funding the 10 role accounts, which is enough for the ~210 HBAR pool.
 - **Refused calls must be sent with a fixed gas limit,** as expected.
 
 ## 1.4 · An agent pays the Herald per read with x402 on Hedera (Fri 4 Dec, ~02:22 IST, H4)

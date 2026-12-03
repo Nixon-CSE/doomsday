@@ -24,13 +24,51 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-Building. Deployed addresses, transaction IDs, test counts and measured results will be listed here as they land.
+**Phase 1 is done:** every risky assumption is proven on testnet. Phase 2 (the Clock and Bunker contracts) is next. Full transaction lists are in [docs/SPIKES.md](docs/SPIKES.md).
+
+| What we proved | Where | Proof |
+|---|---|---|
+| A contract can hold HTS tokens, swap on SaucerSwap V2, and refuse with a readable `Sealed(...)` error | Hedera testnet | [swap](https://hashscan.io/testnet/transaction/0xa6315520da49ab6cd69af16fd9aeee8606a5ccd74c2e893370a3f46e5f544d44), [refusal](https://hashscan.io/testnet/transaction/0x1f56bf217cb547300d92628fc07e4a2e84d5941d35fc5b126a46159b98c06a6d) |
+| An agent pays the Herald per read with x402, with no human in the loop | Hedera testnet | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784%401796331123.642799060) |
+| A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
+
+## Run it
+
+You need Node 20 and Foundry.
+
+```bash
+npm ci
+cp .env.example .env              # fill in your Hedera testnet account and keys; never commit it
+npm run accounts -- all           # creates the role accounts into .env.accounts (git-ignored)
+npm run typecheck && npm test
+
+npm run herald                    # paid news feed on :4021
+npm run herald:paid-read          # in another terminal: one x402-paid read as Variant Alpha
+
+cd contracts
+forge install foundry-rs/forge-std@v1.17.0 --no-git
+forge build
+```
+
+## Layout
+
+| Path | What's there |
+|---|---|
+| `contracts/` | Solidity (Foundry). `src/spike/` is phase 1 code, frozen as deployed |
+| `herald/` | The x402-paid news feed |
+| `shared/` | Config, Hedera client, units, logging |
+| `ops/` | One-off operations, such as creating the role accounts |
+| `ports/bloxchain/` | The Bloxchain (ParticleCS) port on Base Sepolia |
+| `docs/` | Design, plan, decisions, spike results, audits |
+| `docs/hackathon/` | Research from before kickoff, kept as a record (see its README) |
 
 ## Docs
 
 - [Product requirements](docs/PRD.md)
 - [Technical design](docs/TRD.md)
 - [Build plan](docs/IMPLEMENTATION.md)
+- [Spike results](docs/SPIKES.md)
+- [Phase 1 audit](docs/AUDIT-PHASE1.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
@@ -40,3 +78,7 @@ Building. Deployed addresses, transaction IDs, test counts and measured results 
 ## What's real and what isn't
 
 This section will be filled honestly before submission: what's live on testnet, which runs are labelled drills, and what we didn't finish.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
