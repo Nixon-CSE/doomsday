@@ -1,0 +1,135 @@
+# Doomsday: technical design
+
+Status: draft v1, hour 2 · Pairs with PRD.md
+
+## Shape of the system
+
+```
+ Herald (x402 news feed) ──pay per read──► Variants x5 (traders, 3 model families)
+        ▲                                         │ swap(path, amountIn, minOut)
+        │ Mirage drill post                       ▼
+        │                                  BunkerVault x5 ──report()──► DoomsdayClock
+        │                                         │                         │  ▲
+        │                                allowed  │  sealed                 │  │ 2-of-3 votes
+        │                                         ▼                         ▼  │
+        │                                SaucerSwap V2 router         Tribunal x3 (judges)
+        │                                                                    │
+        └──────────── correction notice ◄────────────── verdict ─────────────┘
+
+ HCS topics: chronicle (agent decisions), verdicts (Tribunal), herald-log (item hashes)
+ Nexus (dashboard) reads mirror node + HCS and shows everything with HashScan links
+```
+
+Everything above runs on **Hedera testnet** (chain 296). Two ports sit beside it: Bunker Accounts on Base Sepolia (Bloxchain) and Timeline B on Tachi Signet.
+
+## Contracts (Solidity, Foundry, deployed through the Hashio JSON-RPC relay)
+
+### DoomsdayClock
+
+State: `Dawn < Dusk < Eclipse < Midnight`. Ordered by how strict they are, so "stricter" is just `max()`.
+
+**Incursion Meter.** Every Bunker calls `report(direction, notional)` before it trades. The Clock keeps each Bunker's last report time and size per direction. An incursion trips when, inside a 60 s window:
+
+- at least `kMin` distinct Bunkers reported the same direction (demo value 3), and
+- they hold at least `pTrip` of all bound value (demo value 50%).
+
+On a trip the state becomes Midnight for `T_pending = 180 s`, the event `Incursion(id, dir, count, share)` is emitted, and the trade that tripped it is refused. The first couple of trades before the trip do go through, the same as a real exchange breaker, and we say so.
+
+The loop over bound Bunkers is O(N). With N ≤ 30 it stays far inside Hedera's per-transaction gas limit.
+
+**Petrov Switch.** On each `report()` the Clock reads the pool's `slot0` price. A jump of more than 40% from the last observation sets Midnight for `T_pending`. A stale observation caps the state at Dusk.
+
+**Tribunal votes.** Three registered judge accounts. Once two agree:
+
+| Vote | Effect |
+|---|---|
+| `MIRAGE` on an open incursion | Midnight extended to 15 min from the trip |
+| `ALERT` with no incursion | State becomes at least Eclipse for 30 min |
+| `REAL` | Logged only |
+
+With no verdict, Midnight falls to Eclipse after 180 s. That default is safe by itself: no new risk, paced exits.
+
+**Limits.** The state relaxes by at most one level per 5 minutes. At most 3 extended Midnights per 24 h, each at most 15 minutes. The Clock has no function that moves tokens.
+
+### BunkerVault (one per agent)
+
+Holds the agent's HTS tokens through their ERC-20 facades. Associates both tokens at deploy, explicitly, through `0x167`.
+
+`swap(path, amountIn, minOut)` is the only thing the agent key can call. It:
+
+1. classifies the trade: USDC → WHBAR increases risk, WHBAR → USDC reduces it;
+2. calls `clock.report()`;
+3. applies the policy below;
+4. approves the router for exactly `amountIn` and calls SaucerSwap V2 `exactInput`, or reverts with `Sealed(state, secondsToMidnight, reason)`.
+
+| Clock state | Risk-increasing | Risk-reducing |
+|---|---|---|
+| Dawn | Inside the owner's per-trade and daily caps | Allowed |
+| Dusk | Up to 25% of cap | Allowed |
+| Eclipse | Sealed | Paced: at most x% of holdings per 5 min, the same x for every Bunker |
+| Midnight | Sealed | Sealed |
+
+`exitHatch()` lets the owner withdraw in every state, always.
+
+### Invariants (Foundry fuzz and invariant tests, target ≥ 45 tests)
+
+1. No risk-increasing swap executes in Eclipse or Midnight.
+2. Exits per window never exceed x% of holdings, for any Bunker.
+3. `exitHatch` always succeeds.
+4. Tribunal votes can only make the state stricter, never looser, for any input sequence.
+5. One judge alone can't change the state.
+6. The Incursion trip depends only on Bunker reports; the Tribunal can't cause or cancel it.
+7. Midnights last ≤ 15 min, ≤ 3 extensions per 24 h.
+8. The agent key can call nothing but `swap`.
+
+## Off-chain services (TypeScript, Node 20)
+
+| Service | Folder | What it does |
+|---|---|---|
+| Herald | `herald/` | Express server. `GET /items?since=` costs 0.1¢ via x402 (`@x402/express` + `@x402/hedera`, settled through Blocky402). Relays real headlines (title and link only) from a few allowlisted RSS feeds. Accepts signed posts from registered publishers, which is how the Mirage drill posts |
+| Variants | `variants/` | Five trader personas (Momentum, Dip-Buyer, News-Trader, Treasury, Risk-Parity) in one process. Each pays to read the Herald, asks its model for a decision as strict JSON, writes `{decision, basisItemIds, model}` to the Chronicle topic, then calls its Bunker |
+| Tribunal | `tribunal/` | Watches for `Incursion` events. The model turns the headline into checkable claims (strict JSON). Our code runs the checks: the named source's own feed, at least two independent feeds, and on-chain state from the mirror node. The model writes the verdict; the rationale (≤ 1 KB) goes to the Verdicts topic, then the vote goes to the Clock. The three judges run independently, with no debate between them |
+| Nexus | `nexus/` | Next.js on Vercel. Reads the mirror node and HCS |
+| Drills | `drills/` | Scripts for Mirage, Collapse and the 2024 replay. Every drill item is tagged `drill` |
+
+### Models (free or open, no paid keys)
+
+| Slot | Provider | Model family |
+|---|---|---|
+| Judge A, two Variants | Google Gemini API, free tier | Gemini Flash |
+| Judge B, two Variants | Groq, free tier | Llama or Qwen (open weights) |
+| Judge C, one Variant | Ollama on the laptop | Qwen 2.5 7B (open weights) |
+| Spare | OpenRouter free models | any |
+
+Three different families on the Tribunal matter more than raw model quality. The paper found debate between models made things worse (74% attack success), while independent aggregation cut it from 75% to 9%. The model only fills a template; the checks themselves are code.
+
+## Hedera specifics we rely on
+
+- SDK: `@hiero-ledger/sdk` (the old `@hashgraph/sdk` name is retired). Balances come from the mirror node, not `AccountBalanceQuery`.
+- JSON-RPC: Hashio testnet relay. Refused calls must be sent with a fixed gas limit, because gas estimation reverts on them.
+- SaucerSwap V2 testnet: router `0.0.1414040`, factory `0.0.1197038`, quoter `0.0.1390002`. WHBAR token `0.0.15058`. Never touch the WHBAR contract `0.0.15057`.
+- Price anchor for labels: the exchange-rate system contract `0x168`. Pyth on testnet is stale.
+- HCS: 1,024 bytes per message, about $0.0008 each. Every topic gets a submit key.
+- Existing pool `0.0.9283328` (USDC `0.0.5449` / WHBAR) works but prices HBAR about 48× too high. A pool of our own costs about 197 HBAR. Testnet HBAR is the scarce resource, so we bank faucet claims daily on two accounts.
+
+## The ports
+
+**Bunker Accounts (Bloxchain, Base Sepolia).** One governed Account per agent from the official BasicFactory, not extended. Whitelist only the Bunker's `swap` and `requestExit`. A call aimed straight at a DEX router is rejected by Bloxchain with `TargetNotWhitelisted`. Large exits are held for the owner to approve; Tribunal keys can only cancel. The mint uses about 16.16M of Base Sepolia's 16.78M gas cap, so Sepolia is the fallback.
+
+**Timeline B (Tachi, Bitcoin Signet).** Not a normal EVM chain: REST RPC, transactions signed through `@tachibtc/tachi-sdk-ts`, 1M gas per transaction, so contracts stay under about 4 KB. It needs a slim "ClockLite" (meter, Midnight, Tribunal tighten). The tBTC/tUSD pool already on Signet is the swap target.
+
+## Security notes
+
+- Keys live in `.env`, which git ignores. Agents, judges and the operator each have their own testnet account.
+- The agent key can't withdraw; only the owner can.
+- Drill content only ever impersonates our own drill publisher, never a real outlet or person.
+- Free model tiers have rate limits. The Variants back off, and missing judges default to the safe state.
+
+## Risks we're watching
+
+| Risk | Plan |
+|---|---|
+| The contract can't swap through SaucerSwap | At H3, fall back to swaps from the agent account with a Bunker pre-check, and disclose it |
+| Models don't stampede on cue | Use the paper's headline patterns; record 20+ runs; publish the real rate |
+| Tribunal latency vs the 180 s window | Judges run in parallel; no verdict means Eclipse, which is safe |
+| Testnet HBAR runs out | Two accounts claiming daily; the existing pool as a fallback for swaps |
