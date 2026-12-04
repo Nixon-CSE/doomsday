@@ -1,0 +1,68 @@
+[
+  {
+    "step": "operator buys USDC with 30 HBAR on SaucerSwap",
+    "tx": "0xb68d14e73a7dc0624e0cdf85d0b7255cb04e6ae59a56637896ca3083cfa5a62a",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xb68d14e73a7dc0624e0cdf85d0b7255cb04e6ae59a56637896ca3083cfa5a62a"
+  },
+  {
+    "step": "associate VARIANT_ALPHA bunker",
+    "tx": "0x84c67dfa3a6620e65108f053507ab4b9f65f2d94a63d5253043f67c4df50901c",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x84c67dfa3a6620e65108f053507ab4b9f65f2d94a63d5253043f67c4df50901c"
+  },
+  {
+    "step": "fund VARIANT_ALPHA bunker with USDC",
+    "tx": "0x8f94eee53f58646fae1a6338904fb7ab2265a6fe9800cbe814ebe364bb8ed2e8",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x8f94eee53f58646fae1a6338904fb7ab2265a6fe9800cbe814ebe364bb8ed2e8"
+  },
+  {
+    "step": "associate VARIANT_BETA bunker",
+    "tx": "0x034ce5527d2c1c3bc66c464761e79a771a01b742f01e1a1996a006da5ecd7e26",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x034ce5527d2c1c3bc66c464761e79a771a01b742f01e1a1996a006da5ecd7e26"
+  },
+  {
+    "step": "fund VARIANT_BETA bunker with USDC",
+    "tx": "0xc332cf33d9438c70f42171d57187012442c34037ba33f93d05673183c76004d4",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xc332cf33d9438c70f42171d57187012442c34037ba33f93d05673183c76004d4"
+  },
+  {
+    "step": "associate VARIANT_GAMMA bunker",
+    "tx": "0x1c42b2939127aa5c972a18d417705ba88ed8801f13d465ca2b207142fb85388c",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1c42b2939127aa5c972a18d417705ba88ed8801f13d465ca2b207142fb85388c"
+  },
+  {
+    "step": "fund VARIANT_GAMMA bunker with USDC",
+    "tx": "0x52cc6950337659891880ebd10c82e75a1f699f0a732bf5bd75d6ffd5744a8442",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x52cc6950337659891880ebd10c82e75a1f699f0a732bf5bd75d6ffd5744a8442"
+  },
+  {
+    "step": "associate VARIANT_DELTA bunker",
+    "tx": "0x032689286fb8c8990b2767ef86c165edaa94c9b23852002b0cf8305093f380a5",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x032689286fb8c8990b2767ef86c165edaa94c9b23852002b0cf8305093f380a5"
+  },
+  {
+    "step": "fund VARIANT_DELTA bunker with USDC",
+    "tx": "0x98da562725a3755135249567d93235d56a234a6838cfd078489ef5bf01f2ac0c",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x98da562725a3755135249567d93235d56a234a6838cfd078489ef5bf01f2ac0c"
+  },
+  {
+    "step": "associate VARIANT_EPSILON bunker",
+    "tx": "0xb3aa4f0bc2ec0795c9b9c11e580a9f49a8bb8aaf28a851234bfcc2e9a27abeb9",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xb3aa4f0bc2ec0795c9b9c11e580a9f49a8bb8aaf28a851234bfcc2e9a27abeb9"
+  },
+  {
+    "step": "fund VARIANT_EPSILON bunker with USDC",
+    "tx": "0xc8896d6d9177ef20c55c1050385387f6c7673d073ad0d0a99e2726be28422704",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xc8896d6d9177ef20c55c1050385387f6c7673d073ad0d0a99e2726be28422704"
+  }
+]

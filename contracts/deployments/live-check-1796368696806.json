@@ -1,0 +1,117 @@
+[
+  {
+    "step": "associate VARIANT_ALPHA bunker",
+    "tx": "0xd221d636cf06ace4cf4bc2c62bd3bed5f4ca62b3be45984946ca38424cc7e5cd",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xd221d636cf06ace4cf4bc2c62bd3bed5f4ca62b3be45984946ca38424cc7e5cd"
+  },
+  {
+    "step": "associate VARIANT_BETA bunker",
+    "tx": "0xa035d22b213288c0fefbfb02a19fdfab16dfa1a3b7f14f81e692017fd7f83392",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xa035d22b213288c0fefbfb02a19fdfab16dfa1a3b7f14f81e692017fd7f83392"
+  },
+  {
+    "step": "associate VARIANT_GAMMA bunker",
+    "tx": "0xaeac2c888088d206f96741fa56b95f2f95e475696c1c8fd5107a9518bea292eb",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xaeac2c888088d206f96741fa56b95f2f95e475696c1c8fd5107a9518bea292eb"
+  },
+  {
+    "step": "associate VARIANT_DELTA bunker",
+    "tx": "0x7b66f355ebaba813bc7377e489a5f080b9a34d3863f6a103166d8706183d5f3c",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7b66f355ebaba813bc7377e489a5f080b9a34d3863f6a103166d8706183d5f3c"
+  },
+  {
+    "step": "associate VARIANT_EPSILON bunker",
+    "tx": "0x07b15530ba560cdd74411f378f974451f401e6c5a600b0064038172220776be7",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x07b15530ba560cdd74411f378f974451f401e6c5a600b0064038172220776be7"
+  },
+  {
+    "step": "poke the clock (fresh price anchor)",
+    "tx": "0x1b6ee6c25d2fb319df5321517df14be0b4a59f6bbe01eb27addccb9ce381a8f3",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1b6ee6c25d2fb319df5321517df14be0b4a59f6bbe01eb27addccb9ce381a8f3"
+  },
+  {
+    "step": "VARIANT_ALPHA buys 1 USDC of HBAR",
+    "tx": "0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28",
+    "detail": {
+      "Reported": {
+        "bunker": "0x31Eb1Dbd3224f197E03Ff67ebED4EF0d6bF414EA",
+        "direction": 0,
+        "holdingsValue": "6000000",
+        "state": 0
+      },
+      "Swapped": {
+        "direction": 0,
+        "amountIn": "1000000",
+        "amountOut": "43218845",
+        "state": 0
+      }
+    }
+  },
+  {
+    "step": "VARIANT_BETA buys 1 USDC of HBAR",
+    "tx": "0x150785410baa95bd305f47e66f1bba378b469f7a2d6ef4c36053ecda6a21d681",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x150785410baa95bd305f47e66f1bba378b469f7a2d6ef4c36053ecda6a21d681",
+    "detail": {
+      "Reported": {
+        "bunker": "0x483c188bf394bBF1e16582965167A0867ad90836",
+        "direction": 0,
+        "holdingsValue": "6000000",
+        "state": 0
+      },
+      "Swapped": {
+        "direction": 0,
+        "amountIn": "1000000",
+        "amountOut": "43214907",
+        "state": 0
+      }
+    }
+  },
+  {
+    "step": "VARIANT_GAMMA buys 1 USDC of HBAR",
+    "tx": "0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8",
+    "detail": {
+      "IncursionTripped": {
+        "id": "1",
+        "direction": 0,
+        "herd": "3",
+        "shareBps": "10000"
+      },
+      "Raised": {
+        "level": 3,
+        "until": "1796368865"
+      },
+      "Reported": {
+        "bunker": "0x1A1Af255ea262c976A52EEd8B80643eA6968E7bf",
+        "direction": 0,
+        "holdingsValue": "6000000",
+        "state": 3
+      },
+      "Held": {
+        "direction": 0,
+        "amountIn": "1000000",
+        "state": 3,
+        "reason": 1
+      }
+    }
+  },
+  {
+    "step": "VARIANT_DELTA buys 1 USDC of HBAR",
+    "tx": "0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7",
+    "status": "reverted",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7",
+    "detail": {
+      "revert": "Sealed(3, 1796368865, 1)"
+    }
+  }
+]
