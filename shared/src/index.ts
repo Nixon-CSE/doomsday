@@ -2,3 +2,4 @@ export { REPO_ROOT, accountId, loadEnv, operatorEnv, privateKeyHex } from "./env
 export { NETWORK, hashscanTx, parseKey, testnetClient } from "./hedera.ts";
 export { createLogger, type Logger } from "./log.ts";
 export { TINYBARS_PER_HBAR, hbarToTinybars, tinybarsToHbar } from "./units.ts";
+export { MODELS, askForObject, modelLabel, type Decision, type ModelSpec, type Vendor } from "./models.ts";

@@ -6,6 +6,7 @@
     "shared",
     "ops",
     "herald",
+    "variants",
     "ports/bloxchain"
   ],
   "engines": {
@@ -18,7 +19,10 @@
     "herald": "tsx herald/src/main.ts",
     "herald:paid-read": "tsx herald/scripts/paid-read.ts",
     "evm-addresses": "tsx ops/src/evm-addresses.ts",
-    "live-check": "tsx ops/src/live-check.ts"
+    "live-check": "tsx ops/src/live-check.ts",
+    "topics": "tsx ops/src/create-topics.ts",
+    "variants": "tsx variants/src/main.ts",
+    "publish": "tsx ops/src/publish.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
