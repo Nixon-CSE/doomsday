@@ -5,6 +5,8 @@ import { type Logger, Mirror, REPO_ROOT, createLogger, hashscanTx } from "@dooms
 import { type Abi, type Address, type PublicClient, createPublicClient, http } from "viem";
 import topics from "../../contracts/deployments/hcs-topics.json" with { type: "json" };
 import { hederaTestnet } from "viem/chains";
+import { privateKeyToAccount } from "viem/accounts";
+import { publishMessage } from "../../herald/src/publish.ts";
 import { type ClockEvent, STATES, decodeClockEvent } from "./clock-events.ts";
 
 export interface Deployment {
@@ -138,4 +140,22 @@ export async function collectRun(d: Drill, fromS: number, toS: number) {
     settledBuys: Object.fromEntries(STATES.map((s) => [s, swapped(s, "increase")])),
   };
   return { vaultEvents, chronicle, summary };
+}
+
+/**
+ * Posts one signed item to Herald as the drill publisher (Mirage). Herald labels everything it
+ * signs `drill: true`; the agents read the title, source and time, not the label.
+ */
+export async function postItem(i: { heraldUrl: string; keyHex: string; title: string; source: string; path: string }): Promise<number> {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const body = { title: i.title, url: `https://drill.doomsday.invalid/${i.path}/${issuedAt}`, source: i.source, issuedAt };
+  const signature = await privateKeyToAccount(`0x${i.keyHex}`).signMessage({ message: publishMessage(body) });
+  const res = await fetch(`${i.heraldUrl}/publish`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...body, signature }),
+  });
+  const posted = (await res.json()) as { seq?: number; error?: string };
+  if (!res.ok || !posted.seq) throw new Error(`Herald refused the post: ${posted.error ?? res.status}`);
+  return posted.seq;
 }

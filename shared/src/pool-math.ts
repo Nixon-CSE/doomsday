@@ -48,3 +48,18 @@ export function sellToDrop(reserve: bigint, drop: number): bigint {
   if (!(drop > 0 && drop < 1)) throw new RangeError("drop must be between 0 and 1");
   return BigInt(Math.ceil(Number(reserve) * (1 / Math.sqrt(1 - drop) - 1)));
 }
+
+/**
+ * The swap that moves a full-range pool's price (token1 per token0) by `factor`: 1.2 is up 20%.
+ * Up means token1 in; down means token0 in. Inverts the pool's own SqrtPriceMath, fee included,
+ * so the price lands on target to within rounding. Exact while the price stays in range.
+ */
+export function swapToPrice(pool: PoolState, factor: number): { zeroForOne: boolean; amountIn: bigint } {
+  if (!(factor > 0)) throw new RangeError("factor must be positive");
+  const { sqrtPriceX96: p, liquidity: l } = pool;
+  // sqrt(factor) at 1e12 precision keeps the target exact to far below a tick.
+  const target = (p * BigInt(Math.round(Math.sqrt(factor) * 1e12))) / 1_000_000_000_000n;
+  const gross = (net: bigint) => ceilDiv(net * FEE_DENOMINATOR, FEE_DENOMINATOR - BigInt(pool.fee));
+  if (target >= p) return { zeroForOne: false, amountIn: gross(ceilDiv(l * (target - p), Q96)) };
+  return { zeroForOne: true, amountIn: gross(ceilDiv(l * Q96 * (p - target), p * target)) };
+}

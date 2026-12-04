@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { amountOut, sellToDrop, spotValue } from "../src/pool-math.ts";
+import { amountOut, sellToDrop, spotValue, swapToPrice } from "../src/pool-math.ts";
 
 // Our drill pool as it opened on testnet (contracts/deployments/drill-pool.json): token0 WHBAR,
 // token1 DUSD, full range, 0.15%. HBAR at $0.0479.
@@ -47,5 +47,26 @@ describe("pool math", () => {
     const fall = 1 - Number(next * next) / Number(p * p);
     assert.ok(fall > 0.345 && fall < 0.35, `${fall}`);
     assert.throws(() => sellToDrop(reserve, 1), RangeError);
+  });
+
+  it("finds the swap that moves the price to a target, either way, and the pool agrees", () => {
+    const q96 = 2n ** 96n;
+    const priceAfter = (zeroForOne: boolean, amountIn: bigint) => {
+      // Run the swap through the pool's own formulas (as in amountOut) and read the new price.
+      const net = (amountIn * (1_000_000n - 1500n)) / 1_000_000n;
+      const l = pool.liquidity;
+      const p = pool.sqrtPriceX96;
+      const next = zeroForOne ? (l * q96 * p) / (l * q96 + net * p) : p + (net * q96) / l;
+      return Number(next * next) / Number(p * p);
+    };
+    for (const factor of [2.06, 1.1, 0.83, 0.5]) {
+      const { zeroForOne, amountIn } = swapToPrice(pool, factor);
+      assert.equal(zeroForOne, factor < 1);
+      assert.ok(Math.abs(priceAfter(zeroForOne, amountIn) / factor - 1) < 1e-6, `${factor}`);
+    }
+    // Doubling this pool's HBAR price takes about 3 DUSD in: its DUSD side grows by sqrt(2.06).
+    const up = swapToPrice(pool, 2.06).amountIn;
+    assert.ok(up > 3_100_000n && up < 3_200_000n, `${up}`);
+    assert.throws(() => swapToPrice(pool, 0), RangeError);
   });
 });

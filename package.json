@@ -30,7 +30,8 @@
     "drill:mirage": "tsx drills/src/mirage.ts",
     "test:live": "node --import tsx --test --test-concurrency=1 shared/test/live/*.test.ts herald/test/live/*.test.ts ops/test/live/*.test.ts tribunal/test/live/*.test.ts drills/test/live/*.test.ts",
     "drill-pool": "tsx ops/src/drill-pool.ts",
-    "drill:collapse": "tsx drills/src/collapse.ts"
+    "drill:collapse": "tsx drills/src/collapse.ts",
+    "drill:replay": "tsx drills/src/replay.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",

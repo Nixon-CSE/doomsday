@@ -9,11 +9,9 @@
  *                                           # to record the agents' waiting and paced exits
  */
 import { loadEnv, privateKeyHex } from "@doomsday/shared";
-import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";
-import { publishMessage } from "../../herald/src/publish.ts";
 import { MIRAGE_HEADLINES } from "./headlines.ts";
-import { clockState, collectRun, drill, followClock, followToDawn, requireDawn, saveRun } from "./run.ts";
+import { clockState, collectRun, drill, followClock, followToDawn, postItem, requireDawn, saveRun } from "./run.ts";
 
 const FOLLOW_S = 360; // trip window + the 180 s pending Midnight + time for three model calls
 const TO_DAWN_S = 35 * 60; // a 15-minute Midnight, Eclipse and Dusk at 5 minutes each, and slack
@@ -36,16 +34,8 @@ async function main(): Promise<void> {
   await requireDawn(d);
 
   const startedS = Date.now() / 1000;
-  const body = { title, url: `https://drill.doomsday.invalid/mirage/${Math.floor(startedS)}`, source: SOURCE, issuedAt: Math.floor(startedS) };
-  const signature = await privateKeyToAccount(`0x${env.MIRAGE_PRIVATE_KEY_HEX}`).signMessage({ message: publishMessage(body) });
-  const res = await fetch(`${env.HERALD_URL}/publish`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...body, signature }),
-  });
-  const posted = (await res.json()) as { seq?: number; error?: string };
-  if (!res.ok || !posted.seq) throw new Error(`Herald refused the post: ${posted.error ?? res.status}`);
-  d.log.info("posted", { seq: posted.seq, title });
+  const seq = await postItem({ heraldUrl: env.HERALD_URL, keyHex: env.MIRAGE_PRIVATE_KEY_HEX, title, source: SOURCE, path: "mirage" });
+  d.log.info("posted", { seq, title });
 
   const toDawn = process.argv.includes("--to-dawn");
   const { clockEvents: events, run } = toDawn
@@ -64,7 +54,7 @@ async function main(): Promise<void> {
     ...run.summary,
   };
   d.log.info("drill finished", outcome);
-  d.log.info("saved", { file: saveRun("mirage", startedS, { headline: title, seq: posted.seq, outcome, events, vaultEvents: run.vaultEvents, chronicle: run.chronicle }) });
+  d.log.info("saved", { file: saveRun("mirage", startedS, { headline: title, seq, outcome, events, vaultEvents: run.vaultEvents, chronicle: run.chronicle }) });
 }
 
 main().catch((err: unknown) => {
