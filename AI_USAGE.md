@@ -22,6 +22,8 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Node workspace, shared config and Hedera client | `package.json`, `tsconfig.json`, `.npmrc`, `shared/src/*` | Claude Code | AI-written, reviewed by us |
 | Role account creation | `ops/src/create-accounts.ts` | Claude Code; we chose the roles and funding and ran it | AI-written, human-run |
 | Bloxchain spike (Base Sepolia) | `ports/bloxchain/src/spike.ts`, `contracts/src/spike/DrillToken.sol` | Claude Code, adapted from Bloxchain's reference provisioner; we funded the wallet from the faucet and checked BaseScan | AI-written, human-run |
+| DoomsdayClock and BunkerVault | `contracts/src/DoomsdayClock.sol`, `BunkerVault.sol`, `interfaces/` | Claude Code from our TRD; the rules (tighten-only Tribunal, paced exits, Exit Hatch) are our design | AI-written, reviewed by us |
+| Contract tests | `contracts/test/` (52 unit and fuzz tests, 6 invariants) | Claude Code; invariants I3 and I5 are written by us | AI-written except I3/I5 |
 | Phase 1 audit and its fixes | `docs/AUDIT-PHASE1.md`, `.github/workflows/ci.yml`, `LICENSE`, `docs/hackathon/README.md`, fixes across `herald/`, `ops/`, `ports/`, `docs/` | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
 
