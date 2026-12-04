@@ -41,9 +41,11 @@ export function afterTrade(i: {
   decidedAtS: number;
   relaxesAt: number;
   nowS: number;
+  /** Seconds to spread retries by, from 0 to RETRY_JITTER_S. */
+  jitterS: number;
 }): Pending | undefined {
   if (!isWaitable(i.outcome) || i.attempt + 1 >= RETRY_LIMIT) return undefined;
-  const retryAtS = i.relaxesAt > 0 ? i.relaxesAt + 3 : i.nowS + 30;
+  const retryAtS = (i.relaxesAt > 0 ? i.relaxesAt + 3 : i.nowS + 30) + i.jitterS;
   return { decision: i.decision, attempts: i.attempt + 1, retryAtS, decidedAtS: i.decidedAtS };
 }
 
@@ -76,7 +78,11 @@ const ONE_HBAR = 100_000_000n;
 export const PRICE_TRIGGER = 0.1;
 /** Tries per decision, counting the first; and how long a refused trade stays worth making. */
 const RETRY_LIMIT = 3;
-const RETRY_EXPIRY_S = 15 * 60;
+// Outlives the longest halt (a 15-minute Midnight) plus one exit-pace window.
+const RETRY_EXPIRY_S = 20 * 60;
+// A herd waiting at the gate mustn't rush it in one block: every agent would price its trade off
+// the same pool state, and each trade would push the next past its slippage floor.
+const RETRY_JITTER_S = 20;
 
 export interface Pending {
   decision: Decision;
@@ -199,7 +205,7 @@ export class Variant {
     const relaxesAt = isWaitable(outcome)
       ? Number(await bunker.publicClient.readContract({ address: bunker.clock, abi: bunker.clockAbi, functionName: "relaxesAt" }))
       : 0;
-    this.#pending = afterTrade({ decision, outcome, attempt, decidedAtS, relaxesAt, nowS: Date.now() / 1000 });
+    this.#pending = afterTrade({ decision, outcome, attempt, decidedAtS, relaxesAt, nowS: Date.now() / 1000, jitterS: Math.random() * RETRY_JITTER_S });
     if (this.#pending) log.info("waiting for the clock", { agent: persona.name, retryAt: new Date(this.#pending.retryAtS * 1000).toISOString() });
     // Our own trade moved the price; that isn't news.
     if ("outcome" in outcome && outcome.outcome === "settled") this.#lastPrice = await this.#price();

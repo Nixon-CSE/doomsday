@@ -7,3 +7,4 @@ export { FEEDS, type FeedEntry, fetchFeed, parseFeed } from "./feeds.ts";
 export { type PaidResponse, paidFetcher } from "./x402.ts";
 export { type ConsensusTimestamp, Mirror, type MirrorLog, type TopicMessage, toSeconds } from "./mirror.ts";
 export { type PoolState, amountOut, sellToDrop, spotValue } from "./pool-math.ts";
+export { tradeLimit } from "./vault-rules.ts";

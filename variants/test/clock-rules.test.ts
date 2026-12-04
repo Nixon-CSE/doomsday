@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { type Decision, PRICE_TRIGGER, afterTrade, isWaitable, priceMove } from "../src/agent.ts";
-import { tradeLimit } from "../src/plugin.ts";
+import { tradeLimit } from "@doomsday/shared";
 
 const DAWN = 0;
 const DUSK = 1;
@@ -69,7 +69,7 @@ describe("price trigger", () => {
 
 describe("afterTrade", () => {
   const decision: Decision = { action: "buy", usd: 0.2, basisItemIds: [], reason: "dip" };
-  const base = { decision, attempt: 0, decidedAtS: 1_000, relaxesAt: 1_180, nowS: 1_010 };
+  const base = { decision, attempt: 0, decidedAtS: 1_000, relaxesAt: 1_180, nowS: 1_010, jitterS: 0 };
 
   it("is done once a trade settles, even a retry: never the same trade twice", () => {
     assert.equal(afterTrade({ ...base, attempt: 1, outcome: { txHash: "0x1", outcome: "settled", amountOut: "9" } }), undefined);
@@ -78,6 +78,11 @@ describe("afterTrade", () => {
   it("waits for the Clock to relax after a refusal for now", () => {
     const next = afterTrade({ ...base, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } });
     assert.deepEqual(next, { decision, attempts: 1, retryAtS: 1_183, decidedAtS: 1_000 });
+  });
+
+  it("spreads a waiting herd's retries instead of sending them all in one block", () => {
+    const refused = { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } as const;
+    assert.equal(afterTrade({ ...base, outcome: refused, jitterS: 12.5 })?.retryAtS, 1_195.5);
   });
 
   it("gives up after the last try, and on refusals time won't fix", () => {
