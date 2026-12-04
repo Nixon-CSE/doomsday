@@ -7,12 +7,17 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@hiero-ledger/sdk": "2.90.1",
-    "dotenv": "18.0.10",
-    "zod": "4.6.7",
-    "ai": "7.1.0",
     "@ai-sdk/google": "4.0.132",
     "@ai-sdk/groq": "4.0.91",
-    "ollama-ai-provider-v2": "4.1.0"
+    "@hiero-ledger/sdk": "2.90.1",
+    "@x402/core": "2.33.0",
+    "@x402/fetch": "2.33.0",
+    "@x402/hedera": "2.33.0",
+    "ai": "7.1.0",
+    "dotenv": "18.0.10",
+    "fast-xml-parser": "5.12.1",
+    "ollama-ai-provider-v2": "4.1.0",
+    "viem": "2.58.8",
+    "zod": "4.6.7"
   }
 }

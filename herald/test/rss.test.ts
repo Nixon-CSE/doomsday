@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Logger } from "@doomsday/shared";
-import { FEEDS, parseFeed, startRssRelay } from "../src/rss.ts";
+import { FEEDS, type Logger, parseFeed } from "@doomsday/shared";
+import { startRssRelay } from "../src/rss.ts";
 import { ItemStore } from "../src/store.ts";
 
 describe("parseFeed", () => {

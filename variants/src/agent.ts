@@ -1,11 +1,7 @@
 import { AgentMode, type Context } from "@hashgraph/hedera-agent-kit";
 import { HcsAuditTrailHook } from "@hashgraph/hedera-agent-kit/hooks";
 import { type Client, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
-import { x402Client, x402HTTPClient } from "@x402/core/client";
-import { wrapFetchWithPayment } from "@x402/fetch";
-import { createClientHederaSigner } from "@x402/hedera";
-import { ExactHederaScheme } from "@x402/hedera/exact/client";
-import { type Logger, NETWORK, askForObject, parseKey } from "@doomsday/shared";
+import { type Logger, type PaidResponse, askForObject, paidFetcher } from "@doomsday/shared";
 import type { Address } from "viem";
 import { z } from "zod";
 import type { Persona } from "./personas.ts";
@@ -48,8 +44,7 @@ export class Variant {
   readonly #cfg: VariantConfig;
   readonly #tool: BunkerSwapTool;
   readonly #context: Context;
-  readonly #paidFetch: typeof fetch;
-  readonly #x402: x402HTTPClient;
+  readonly #paidFetch: (url: string) => Promise<PaidResponse>;
   #cursor = 0;
 
   constructor(cfg: VariantConfig) {
@@ -61,13 +56,7 @@ export class Variant {
       accountId: cfg.accountId,
       hooks: [new HcsAuditTrailHook([BUNKER_SWAP_TOOL], cfg.chronicleTopic, cfg.hedera)],
     };
-
-    const signer = createClientHederaSigner(cfg.accountId, parseKey(cfg.privateKeyHex), { network: NETWORK });
-    const client = new x402Client().register(NETWORK, new ExactHederaScheme(signer)).setSpendControls({
-      allowedAssets: [{ network: NETWORK, asset: "0.0.0", maxAmountPerPayment: cfg.maxPriceTinybars.toString() }],
-    });
-    this.#paidFetch = wrapFetchWithPayment(fetch, client);
-    this.#x402 = new x402HTTPClient(client);
+    this.#paidFetch = paidFetcher(cfg.accountId, cfg.privateKeyHex, cfg.maxPriceTinybars);
   }
 
   get name(): string {
@@ -165,12 +154,9 @@ export class Variant {
   }
 
   async #readPaid(): Promise<{ items: HeraldItem[]; settlement?: string }> {
-    const res = await this.#paidFetch(`${this.#cfg.heraldUrl}/items?since=${this.#cursor}&limit=20`);
+    const { res, settlement } = await this.#paidFetch(`${this.#cfg.heraldUrl}/items?since=${this.#cursor}&limit=20`);
     if (!res.ok) throw new Error(`herald read ${res.status}: ${await res.text()}`);
     const body = (await res.json()) as { items: HeraldItem[] };
-    const settlement = res.headers.get("PAYMENT-RESPONSE")
-      ? this.#x402.getPaymentSettleResponse((name) => res.headers.get(name)).transaction
-      : undefined;
     return { items: body.items, ...(settlement ? { settlement } : {}) };
   }
 

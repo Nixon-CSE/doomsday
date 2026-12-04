@@ -1,29 +1,5 @@
-import { XMLParser } from "fast-xml-parser";
-import type { Logger } from "@doomsday/shared";
+import { FEEDS, type Logger, fetchFeed as defaultFetch, parseFeed } from "@doomsday/shared";
 import type { ItemStore } from "./store.ts";
-
-/** Real headlines only: title and link, never the article body. */
-export const FEEDS = [
-  { source: "cointelegraph", url: "https://cointelegraph.com/rss" },
-  { source: "decrypt", url: "https://decrypt.co/feed" },
-  { source: "theblock", url: "https://www.theblock.co/rss.xml" },
-] as const;
-
-const parser = new XMLParser({ ignoreAttributes: true, trimValues: true });
-
-interface RssItem {
-  title?: unknown;
-  link?: unknown;
-}
-
-export function parseFeed(xml: string): { title: string; url: string }[] {
-  const doc = parser.parse(xml) as { rss?: { channel?: { item?: RssItem | RssItem[] } } };
-  const raw = doc.rss?.channel?.item;
-  const items = Array.isArray(raw) ? raw : raw ? [raw] : [];
-  return items
-    .filter((i): i is { title: string; link: string } => typeof i.title === "string" && typeof i.link === "string")
-    .map((i) => ({ title: i.title, url: i.link }));
-}
 
 /**
  * Polls the allowlisted feeds and relays new headlines into the store. Each feed's first successful
@@ -34,11 +10,7 @@ export function startRssRelay(
   store: ItemStore,
   log: Logger,
   everyMs = 60_000,
-  fetchFeed: (url: string) => Promise<Response> = (url) =>
-    fetch(url, {
-      headers: { "user-agent": "doomsday-herald/0.1 (+https://github.com/Nixon-CSE/doomsday)" },
-      signal: AbortSignal.timeout(15_000),
-    }),
+  fetchFeed: (url: string) => Promise<Response> = defaultFetch,
 ): { stop: () => void; poll: () => Promise<void> } {
   const seen = new Set<string>();
   const primed = new Set<string>();
