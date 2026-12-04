@@ -233,14 +233,15 @@ contract DoomsdayClockTest is DoomsdayBase {
         assertEq(clock.lastTick(), 3_365);
     }
 
-    function test_stalePrice_raisesDuskAndSkipsPetrov() public {
+    function test_staleAnchor_reanchorsWithoutPetrovOrEscalation() public {
         vm.warp(block.timestamp + 901);
         pool.setTick(10_000);
+        vm.expectEmit(address(clock));
+        emit DoomsdayClock.PriceReanchored(901);
         clock.poke();
-        _assertState(DUSK);
-        assertEq(clock.lastTick(), 10_000, "observation refreshed");
-        vm.warp(block.timestamp + 300);
         _assertState(DAWN);
+        assertEq(clock.lastTick(), 10_000, "anchor moved to the live price");
+        assertEq(clock.jumpSeenAt(), 0);
     }
 
     // ------------------------------------------------------------ tribunal

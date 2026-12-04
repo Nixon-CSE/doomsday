@@ -38,7 +38,8 @@ interface IHtsToken {
     function transfer(address to, uint256 amount) external returns (bool);
 }
 
-/// @dev Hedera Token Service system contract at 0x167.
-interface IHederaTokenService {
-    function associateTokens(address account, address[] memory tokens) external returns (int64 responseCode);
+/// @dev HIP-719: association methods exposed on each HTS token's own address. They act on msg.sender.
+interface IHRC719 {
+    function associate() external returns (uint256 responseCode);
+    function isAssociated() external view returns (bool);
 }

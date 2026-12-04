@@ -6,7 +6,9 @@ contract MockToken {
     uint8 public immutable decimals;
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
+    mapping(address => bool) public associated;
     bool public failTransfers;
+    bool public ignoreAssociate;
 
     constructor(uint8 decimals_) {
         decimals = decimals_;
@@ -18,6 +20,20 @@ contract MockToken {
 
     function setFailTransfers(bool fail) external {
         failTransfers = fail;
+    }
+
+    function setIgnoreAssociate(bool ignore) external {
+        ignoreAssociate = ignore;
+    }
+
+    /// HIP-719, acting on msg.sender like the real token facade.
+    function associate() external returns (uint256) {
+        if (!ignoreAssociate) associated[msg.sender] = true;
+        return 22;
+    }
+
+    function isAssociated() external view returns (bool) {
+        return associated[msg.sender];
     }
 
     function approve(address spender, uint256 amount) external returns (bool) {
@@ -91,18 +107,5 @@ contract MockRouter {
         require(out >= p.amountOutMinimum, "slippage");
         MockToken(tokenOut).mint(p.recipient, out);
         ++calls;
-    }
-}
-
-/// Stands in for the HTS system contract; etched at 0x167 by the tests.
-contract MockHTS {
-    int64 public responseCode = 22;
-
-    function setResponseCode(int64 rc) external {
-        responseCode = rc;
-    }
-
-    function associateTokens(address, address[] memory) external view returns (int64) {
-        return responseCode;
     }
 }

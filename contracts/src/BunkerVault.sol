@@ -3,7 +3,7 @@ pragma solidity 0.8.28;
 
 import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
 import {IDoomsdayClock} from "./interfaces/IDoomsdayClock.sol";
-import {IHederaTokenService, IHtsToken, ISaucerSwapV2Router} from "./interfaces/ISaucerSwapV2.sol";
+import {IHRC719, IHtsToken, ISaucerSwapV2Router} from "./interfaces/ISaucerSwapV2.sol";
 
 /// @title BunkerVault
 /// @notice One per AI agent. Holds the agent's two tokens and lets the agent do exactly one thing:
@@ -32,9 +32,6 @@ contract BunkerVault is ReentrancyGuardTransient {
     uint256 private constant BPS = 10_000;
     uint256 private constant DUSK_CAP_BPS = 2_500;
     uint256 private constant SWAP_DEADLINE = 60;
-    address private constant HTS = address(0x167);
-    int64 private constant HTS_SUCCESS = 22;
-    int64 private constant HTS_ALREADY_ASSOCIATED = 194;
 
     IDoomsdayClock public immutable clock;
     ISaucerSwapV2Router public immutable router;
@@ -56,7 +53,7 @@ contract BunkerVault is ReentrancyGuardTransient {
     /// Refused without reverting: this trade's own report tightened the Clock, and reverting would erase that.
     event Held(IDoomsdayClock.Direction direction, uint256 amountIn, IDoomsdayClock.State state, Reason reason);
     event CapsSet(uint256 perTradeCap, uint256 dailyCap);
-    event Associated(int64 responseCode);
+    event Associated(address indexed token);
     event ExitHatch(address indexed token, uint256 amount);
 
     error ZeroAddress();
@@ -66,7 +63,7 @@ contract BunkerVault is ReentrancyGuardTransient {
     error ZeroAmount();
     error UnknownToken(address token);
     error Sealed(IDoomsdayClock.State state, uint64 relaxesAt, Reason reason);
-    error AssociateFailed(int64 responseCode);
+    error AssociateFailed(address token);
     error TokenCallFailed(address token);
     error HbarTransferFailed();
 
@@ -138,17 +135,10 @@ contract BunkerVault is ReentrancyGuardTransient {
 
     // ---------------------------------------------------------------- owner
 
-    /// @notice Associates both tokens with this vault (Hedera). Safe to call again.
+    /// @notice Associates both tokens with this vault (Hedera, HIP-719). Safe to call again.
     function associate() external onlyOwner {
-        address[] memory tokens = new address[](2);
-        tokens[0] = stable;
-        tokens[1] = risk;
-        (bool ok, bytes memory ret) =
-            HTS.call(abi.encodeCall(IHederaTokenService.associateTokens, (address(this), tokens)));
-        int64 rc = ok && ret.length >= 32 ? abi.decode(ret, (int64)) : int64(-1);
-        if (rc != HTS_SUCCESS && rc != HTS_ALREADY_ASSOCIATED) revert AssociateFailed(rc);
-        // forge-lint: disable-next-line(reentrancy-events)
-        emit Associated(rc);
+        _associate(stable);
+        _associate(risk);
     }
 
     function setCaps(uint256 perTradeCap_, uint256 dailyCap_) external onlyOwner {
@@ -240,6 +230,16 @@ contract BunkerVault is ReentrancyGuardTransient {
 
     function _direction(address tokenIn) private view returns (IDoomsdayClock.Direction) {
         return tokenIn == stable ? IDoomsdayClock.Direction.Increase : IDoomsdayClock.Direction.Reduce;
+    }
+
+    /// @dev Checks the outcome rather than the return value: response codes differ between the
+    /// network and emulators, while isAssociated() means the same thing everywhere.
+    function _associate(address token) private {
+        if (IHRC719(token).isAssociated()) return;
+        IHRC719(token).associate();
+        if (!IHRC719(token).isAssociated()) revert AssociateFailed(token);
+        // forge-lint: disable-next-line(reentrancy-events)
+        emit Associated(token);
     }
 
     function _sweep(address token) private {

@@ -4,7 +4,6 @@ pragma solidity 0.8.28;
 import {DoomsdayBase} from "./utils/DoomsdayBase.sol";
 import {BunkerVault} from "../src/BunkerVault.sol";
 import {IDoomsdayClock} from "../src/interfaces/IDoomsdayClock.sol";
-import {MockHTS} from "./utils/Mocks.sol";
 
 contract BunkerVaultTest is DoomsdayBase {
     BunkerVault internal vault;
@@ -90,23 +89,21 @@ contract BunkerVaultTest is DoomsdayBase {
         vault.swap(address(stable), 1e6, 1);
 
         vm.warp(block.timestamp + 1 days);
-        clock.poke(); // the price observation is now stale: Dusk for one step
-        vm.warp(block.timestamp + 300);
         _buy(0, 1e6);
         assertEq(vault.spentToday(), 1e6);
     }
 
     function test_dusk_capsBuysAtAQuarter() public {
-        vm.warp(block.timestamp + 901);
-        clock.poke(); // stale -> Dusk
+        _trip(); // Midnight for 180 s, then Eclipse for one step, then Dusk
+        vm.warp(block.timestamp + 180 + 300);
         _assertState(DUSK);
-        _buy(0, 25e6);
+        _buy(4, 25e6);
         uint64 relaxesAt = clock.relaxesAt(); // read before prank: prank covers only the next call
-        vm.prank(agents[0]);
+        vm.prank(agents[4]);
         vm.expectRevert(
             abi.encodeWithSelector(BunkerVault.Sealed.selector, DUSK, relaxesAt, BunkerVault.Reason.OverTradeCap)
         );
-        vault.swap(address(stable), 25e6 + 1, 1);
+        bunkers[4].swap(address(stable), 25e6 + 1, 1);
     }
 
     // ------------------------------------------------------------ eclipse and midnight
@@ -217,18 +214,21 @@ contract BunkerVaultTest is DoomsdayBase {
 
     // ------------------------------------------------------------ hedera association
 
-    function test_associate_acceptsSuccessAndAlreadyAssociated() public {
+    function test_associate_isIdempotentAndVerified() public {
         vm.startPrank(owners[0]);
+        vm.expectEmit(true, false, false, false, address(vault));
+        emit BunkerVault.Associated(address(stable));
         vault.associate();
-        MockHTS(address(0x167)).setResponseCode(194);
-        vault.associate();
+        vault.associate(); // already associated: a no-op, not a revert
         vm.stopPrank();
+        vm.prank(address(vault));
+        assertTrue(risk.isAssociated());
     }
 
-    function test_associate_revertsOnAnyOtherCode() public {
-        MockHTS(address(0x167)).setResponseCode(184); // TOKEN_IS_FROZEN-style failure
+    function test_associate_revertsIfTheTokenDidNotAssociate() public {
+        risk.setIgnoreAssociate(true);
         vm.prank(owners[0]);
-        vm.expectRevert(abi.encodeWithSelector(BunkerVault.AssociateFailed.selector, int64(184)));
+        vm.expectRevert(abi.encodeWithSelector(BunkerVault.AssociateFailed.selector, address(risk)));
         vault.associate();
     }
 
@@ -240,7 +240,7 @@ contract BunkerVaultTest is DoomsdayBase {
         vault.swap(address(stable), 10e6 + 1, 1);
     }
 
-    function test_preview_matchesSwapDecision() public {
+    function test_preview_matchesSwapDecision() public view {
         (IDoomsdayClock.State s, BunkerVault.Reason r) = vault.preview(address(stable), PER_TRADE_CAP + 1);
         assertEq(uint8(s), uint8(DAWN));
         assertEq(uint8(r), uint8(BunkerVault.Reason.OverTradeCap));

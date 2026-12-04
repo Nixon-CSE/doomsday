@@ -6,7 +6,7 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {DoomsdayClock} from "../../src/DoomsdayClock.sol";
 import {BunkerVault} from "../../src/BunkerVault.sol";
 import {IDoomsdayClock} from "../../src/interfaces/IDoomsdayClock.sol";
-import {MockHTS, MockPool, MockRouter, MockToken} from "./Mocks.sol";
+import {MockPool, MockRouter, MockToken} from "./Mocks.sol";
 
 /// Shared setup: USDC-like stable (6 dp), WHBAR-like risk asset (8 dp), 1 HBAR = $0.05,
 /// five Bunkers bound to one Clock, each holding 1,000 stable.
@@ -48,8 +48,6 @@ abstract contract DoomsdayBase is Test {
         pool = new MockPool();
         pool.set(_sqrtPrice(), 0);
         router = new MockRouter(address(stable), STABLE_PER_RISK_WAD);
-        vm.etch(address(0x167), address(new MockHTS()).code);
-        vm.store(address(0x167), bytes32(0), bytes32(uint256(22)));
 
         clock = new DoomsdayClock(defaultConfig());
 

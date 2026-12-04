@@ -30,7 +30,7 @@ contract DoomsdayClock is IDoomsdayClock {
         uint8 maxRestrictionsPerDay; // Tribunal extensions + alerts, rolling 24h
         uint32 relaxStep; // the state drops at most one level per step
         uint24 petrovTicks; // |tick move| that counts as a price jump
-        uint32 maxPriceAge; // older observations are not trusted
+        uint32 maxPriceAge; // an older anchor is replaced, not compared against
         uint32 alertDuration; // Eclipse length after a Tribunal alert
         uint16 exitPaceBps; // Eclipse exit allowance per window, same for every Bunker
         uint32 exitWindow;
@@ -107,7 +107,7 @@ contract DoomsdayClock is IDoomsdayClock {
     event IncursionTripped(uint64 indexed id, Direction direction, uint256 herd, uint256 shareBps);
     event PetrovPending(int24 fromTick, int24 toTick);
     event PetrovSwitch(int24 fromTick, int24 toTick);
-    event PriceStale(uint64 age);
+    event PriceReanchored(uint64 age);
     event MidnightCooldown(uint64 until);
     event Raised(State level, uint64 until);
     event Voted(address indexed judge, uint64 indexed incursionId, Verdict verdict);
@@ -325,9 +325,10 @@ contract DoomsdayClock is IDoomsdayClock {
         lastTickAt = t;
 
         if (age > maxPriceAge) {
-            // A jump measured across a long gap means nothing, so skip Petrov and stay cautious.
-            emit PriceStale(age);
-            _raise(State.Dusk, t + relaxStep);
+            // slot0 is always the live price; only our anchor is old. A move measured across a long
+            // gap is not a jump, so re-anchor without the Petrov check (and without escalating:
+            // being idle is not a risk signal).
+            emit PriceReanchored(age);
             jumpSeenAt = 0;
             lastTick = tick;
             return;
