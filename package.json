@@ -34,7 +34,8 @@
     "drill:collapse": "tsx drills/src/collapse.ts",
     "drill:replay": "tsx drills/src/replay.ts",
     "keeper": "tsx keeper/src/main.ts",
-    "drill:spike": "tsx drills/src/spike.ts"
+    "drill:spike": "tsx drills/src/spike.ts",
+    "doctor": "bash scripts/doctor.sh"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
