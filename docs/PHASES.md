@@ -40,7 +40,7 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 2.5 Tests | done | 56 unit and fuzz tests + all 8 invariants (128 runs × 64 calls); I3 and I5 fail on deliberately broken contracts, as they should |
 | 2.6 Fork tests and live deploy | done | Clock `0.0.11724790` + 5 Bunkers on Hedera testnet; fork tests against the real pool (DECISIONS 014) |
 | 2.7 Live check | **done (H14 gate passed)** | settled ×2, held + Midnight, `Sealed` refusal; `docs/DEPLOYMENTS.md` |
-| 2.8 `sync()` so every bound vault's value counts in the herd share | next, with the 5.4 redeploy | the live share read 100%; true share was 60% |
+| 2.8 Contract fixes for the 5.4 redeploy | next | (a) `sync()` so every bound vault's value counts in the herd share (the live share read 100%, true 60%); (b) a per-token Exit Hatch, so one blocked token can't trap the other (AUDIT-PHASE2-3 M-6) |
 | 3.1 HCS topics | done | Chronicle `0.0.11727739`, Verdicts `0.0.11727740`, Herald log `0.0.11727741`, with role submit keys |
 | 3.2 Herald | done | x402 reads, RSS relay (Cointelegraph, Decrypt, The Block), signed publishing with replay protection, HCS anchoring; 17 tests |
 | 3.3 Model client | done | Gemini, gpt-oss on Groq, local Qwen; strict schema; retries and timeouts |
@@ -134,7 +134,7 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 |---|---|---|---|
 | 7.1 | Record 20+ Mirage drill runs | C runs, N watches some | Raw log committed |
 | 7.2 | The 2x2 table: no Tribunal / always halt / Doomsday, on real and fake news | C | Measured numbers in the README, honest even if they're bad |
-| 7.3 | Hardening: rate limits, judge timeouts default to the safe state, restart scripts | C | 30-minute soak with no crash |
+| 7.3 | Hardening: rate limits, judge timeouts default to the safe state, restart scripts; `npm run topup` before each campaign (a vault swap costs ~1M gas ≈ 1.7 HBAR) | C | 30-minute soak with no crash |
 | 7.4 | **Feature freeze, Sun 10:30 IST (H56)** | N and C | Nothing new after this |
 
 ## Phase 8: Submit (H56–H70)

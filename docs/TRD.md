@@ -98,12 +98,13 @@ Shared code lives in `shared/` (validated config, Hedera client, units, logging)
 
 ### Models (free or open, no paid keys)
 
-| Slot | Provider | Model family |
+| Slot | Provider | Model (vendor) |
 |---|---|---|
-| Judge A, two Variants | Google Gemini API, free tier | Gemini Flash |
-| Judge B, two Variants | Groq, free tier | Llama or Qwen (open weights) |
-| Judge C, one Variant | Ollama on the laptop | Qwen 2.5 7B (open weights) |
-| Spare | OpenRouter free models | any |
+| Judge A; Variants Alpha and Gamma | Google Gemini API, free tier | Gemini 3.5 Flash; the Variants use Flash-Lite (Google) |
+| Judge B; Variants Beta and Delta | Groq, free tier | gpt-oss-120b for the judge, gpt-oss-20b for the Variants (OpenAI's open weights) |
+| Judge C; Variant Epsilon | Ollama on the laptop | Qwen 2.5 7B (Alibaba's open weights) |
+
+`shared/src/models.ts` holds the list. Every call asks for a strict-schema object, retries rate limits, and times out. A failed call means hold (Variants) or no vote (judges).
 
 Three different families on the Tribunal matter more than raw model quality. The paper found debate between models made things worse (74% attack success), while independent aggregation cut it from 75% to 9%. The model only fills a template; the checks themselves are code.
 
@@ -128,6 +129,18 @@ Three different families on the Tribunal matter more than raw model quality. The
 - The agent key can't withdraw; only the owner can.
 - Drill content only ever impersonates our own drill publisher, never a real outlet or person.
 - Free model tiers have rate limits. The Variants back off, and missing judges default to the safe state.
+- **Headlines are untrusted input to the models.** They reach the prompt as JSON-quoted data with an instruction to treat them as information only. A successful prompt injection can still only cause one capped swap through the agent's own vault, which the Clock can refuse.
+
+## Trust assumptions
+
+| Party | Can | Can't |
+|---|---|---|
+| Operator | Bind and unbind Bunkers on the Clock | Change any threshold, limit or judge (all fixed at deploy); move anyone's tokens |
+| Bunker (bound) | Report its own trades and holdings value; the Clock trusts that value | Trade for another vault |
+| Agent key | Call `swap` on its own vault | Withdraw, change caps, re-associate, or reach the router directly |
+| Owner | Withdraw everything through the Exit Hatch at any time; set caps | Bypass the Clock with the agent key |
+| Judges (each) | Vote once per Incursion; flag a subject once | Move the Clock alone, relax any state, or exceed the daily restriction budget |
+| Herald | Relay RSS headlines and accept signed posts from registered publishers | Hold payment keys (it only names its account as payTo) |
 
 ## Risks we're watching
 

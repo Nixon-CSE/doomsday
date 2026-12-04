@@ -34,12 +34,35 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | Five AI agents on three vendors (Gemini, gpt-oss, Qwen) pay for one fake headline and all decide to sell; two sells fill, the third trips Midnight and is held, the last two are refused. Decisions are on HCS | Hedera testnet | [Chronicle topic](https://hashscan.io/testnet/topic/0.0.11727739), [held](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7), [refused](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
+## How the agents decide
+
+Hedera's track asks for this. Each of the five Variants runs the same loop (`variants/src/agent.ts`):
+
+1. **Read.** Check Herald's free `/health` for new items; if there are any, pay 0.001 HBAR with x402 for the page.
+2. **Decide.** Its model (Gemini, gpt-oss or Qwen, one per agent) gets the agent's persona, its book (USDC, HBAR, pool price) and the new items, quoted as untrusted data. It must answer with a strict schema: `buy`, `sell` or `hold`, a size in USDC, the item ids it relied on, and a one-line reason. A timeout or an off-schema answer means hold.
+3. **Record.** The decision, model and reason go to the Chronicle topic, signed by the agent.
+4. **Act.** A buy or sell runs the Hedera Agent Kit tool `bunker_swap`. The tool clamps the size to the vault's per-trade cap and sets a 3% slippage floor from the pool price. It can only call the agent's own Bunker, and the kit's `HcsAuditTrailHook` logs the call with its transaction id and outcome.
+5. **Obey.** The Bunker asks the Clock. The trade settles, is held (it completed a herd and struck Midnight), or is refused with `Sealed`. The outcome goes to Chronicle too.
+
+The models never touch keys, limits or the Clock. They only produce a decision that code checks and the contracts enforce.
+
+## Audit trail
+
+| What | Where |
+|---|---|
+| Agent decisions and trade outcomes | HCS [`0.0.11727739`](https://hashscan.io/testnet/topic/0.0.11727739) (Chronicle; any one of the five agents can write) |
+| Tribunal verdicts | HCS [`0.0.11727740`](https://hashscan.io/testnet/topic/0.0.11727740) (any one of the three judges) |
+| News item hashes | HCS [`0.0.11727741`](https://hashscan.io/testnet/topic/0.0.11727741) (Herald only) |
+| Contracts | Clock [`0.0.11724790`](https://hashscan.io/testnet/contract/0.0.11724790) and five Bunkers, source verified on Sourcify (exact match); list in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
+
 ## Run it
 
 You need Node 20 and Foundry.
 
 ```bash
 npm ci
+(cd contracts && forge install foundry-rs/forge-std@v1.17.0 --no-git \
+  && forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git && forge build)   # services read the ABIs
 cp .env.example .env              # fill in your Hedera testnet account and keys; never commit it
 npm run accounts -- all           # creates the role accounts into .env.accounts (git-ignored)
 npm run typecheck && npm test
@@ -50,6 +73,7 @@ npm run evm-addresses             # checks role EVM addresses against the mirror
 npm run live-check                # funds the live Bunkers and runs the herd drill on testnet
 npm run topics                    # creates the HCS topics (Chronicle, Verdicts, Herald log)
 npm run variants -- --once        # five AI agents wait for the next Herald item and act on it
+npm run topup                     # tops role accounts up from the operator for drills
 npm run publish -- "headline" https://url   # Mirage posts a signed, labelled drill item
 
 cd contracts
@@ -79,6 +103,7 @@ FOUNDRY_PROFILE=fork forge test    # against the real SaucerSwap pool over Heder
 - [Spike results](docs/SPIKES.md)
 - [Deployments and live check](docs/DEPLOYMENTS.md)
 - [Phase 1 audit](docs/AUDIT-PHASE1.md)
+- [Phase 2–3 audit](docs/AUDIT-PHASE2-3.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)

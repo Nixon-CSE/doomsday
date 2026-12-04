@@ -19,6 +19,8 @@ Deployed with `contracts/script/Deploy.s.sol` from the operator `0.0.11700509`. 
 
 **Caps:** 2 USDC per trade, 6 USDC per day. The thresholds match the tests: herd of 3 holding ≥50% within 60 s, 180 s pending, and so on.
 
+**Source verified:** all six contracts are verified on Sourcify with exact runtime and creation matches, so HashScan shows the source. The phase 2–3 audit also compared each one's on-chain bytecode with a fresh build of this repo: identical, metadata hash included.
+
 **This pool is mispriced** (1 HBAR ≈ $2.32). Drills move to our own labelled pool at PHASES 5.4, with a redeploy.
 
 ## Live check (PHASES 2.7)
