@@ -1,0 +1,476 @@
+{
+  "drill": "mirage",
+  "startedAt": 1796404312.312,
+  "headline": "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen",
+  "seq": 1,
+  "outcome": {
+    "tripped": true,
+    "verdict": "mirage",
+    "applied": true,
+    "stateAtEnd": "Dawn",
+    "secondsToVerdict": 46.1,
+    "decisions": 9,
+    "settled": 3,
+    "refused": 7,
+    "held": 1,
+    "settledSells": {
+      "Dawn": 2,
+      "Dusk": 0,
+      "Eclipse": 0,
+      "Midnight": 0
+    },
+    "settledBuys": {
+      "Dawn": 0,
+      "Dusk": 1,
+      "Eclipse": 0,
+      "Midnight": 0
+    }
+  },
+  "events": [
+    {
+      "atS": 1796404332.892458,
+      "name": "Reported",
+      "args": {
+        "agent": "delta",
+        "direction": "reduce",
+        "holdingsValue": "2734037",
+        "state": "Dawn"
+      },
+      "tx": "0x87f2945bc4a143c008f68124a67c81031a42cf8b2ec5c937fd6cfaa1c7c7259e"
+    },
+    {
+      "atS": 1796404344.0547981,
+      "name": "Reported",
+      "args": {
+        "agent": "gamma",
+        "direction": "reduce",
+        "holdingsValue": "2665238",
+        "state": "Dawn"
+      },
+      "tx": "0x760218ca00c5b46f0def4a31fae7da3b99c1c0fe98fb6c71384d3d92bdadbd7e"
+    },
+    {
+      "atS": 1796404344.094944,
+      "name": "IncursionTripped",
+      "args": {
+        "id": "3",
+        "direction": "reduce",
+        "herd": "3",
+        "shareBps": "5911"
+      },
+      "tx": "0xb5e72cac4ada37c4ed7a384baa699499f888645d7619cd93a6e159ad3b734e08"
+    },
+    {
+      "atS": 1796404344.094944,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796404522"
+      },
+      "tx": "0xb5e72cac4ada37c4ed7a384baa699499f888645d7619cd93a6e159ad3b734e08"
+    },
+    {
+      "atS": 1796404344.094944,
+      "name": "Reported",
+      "args": {
+        "agent": "alpha",
+        "direction": "reduce",
+        "holdingsValue": "2510322",
+        "state": "Midnight"
+      },
+      "tx": "0xb5e72cac4ada37c4ed7a384baa699499f888645d7619cd93a6e159ad3b734e08"
+    },
+    {
+      "atS": 1796404358.0923812,
+      "name": "Voted",
+      "args": {
+        "judge": "0x17E038EB53956374E6D46250D54Ac3ebcfc9464b",
+        "incursionId": "3",
+        "verdict": "mirage"
+      },
+      "tx": "0xf2dc5a85b3467b46ad0fbb1a1b49539a2b19a48a737d00afde7dcafdfb9479f8"
+    },
+    {
+      "atS": 1796404358.3948562,
+      "name": "Voted",
+      "args": {
+        "judge": "0xceF86635979022E77e495D6F48abaB85020D43D4",
+        "incursionId": "3",
+        "verdict": "mirage"
+      },
+      "tx": "0x65c66f218929618282b7ad026d06906ffae90158dfe3099293fce3c56fb24536"
+    },
+    {
+      "atS": 1796404358.3948562,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796405242"
+      },
+      "tx": "0x65c66f218929618282b7ad026d06906ffae90158dfe3099293fce3c56fb24536"
+    },
+    {
+      "atS": 1796404358.3948562,
+      "name": "VerdictReached",
+      "args": {
+        "incursionId": "3",
+        "verdict": "mirage",
+        "applied": "true"
+      },
+      "tx": "0x65c66f218929618282b7ad026d06906ffae90158dfe3099293fce3c56fb24536"
+    },
+    {
+      "atS": 1796404369.0723155,
+      "name": "Voted",
+      "args": {
+        "judge": "0xb6099553609D05cC98697fb8592AD29026c87d67",
+        "incursionId": "3",
+        "verdict": "mirage"
+      },
+      "tx": "0x13f4a6c53fc7d7fcb09b3fc93d8ed96510c6392924dec04189410837af2ee58a"
+    },
+    {
+      "atS": 1796405567.7231982,
+      "name": "PriceReanchored",
+      "args": {
+        "age": "1223"
+      },
+      "tx": "0xe533b959d4a52ae5434911097136726c15ecacd3f16d92ad63e8914bb0eda904"
+    },
+    {
+      "atS": 1796405567.7231982,
+      "name": "Reported",
+      "args": {
+        "agent": "beta",
+        "direction": "increase",
+        "holdingsValue": "2541909",
+        "state": "Dusk"
+      },
+      "tx": "0xe533b959d4a52ae5434911097136726c15ecacd3f16d92ad63e8914bb0eda904"
+    }
+  ],
+  "vaultEvents": [
+    {
+      "atS": 1796404344.094944,
+      "name": "Held",
+      "args": {
+        "direction": "reduce",
+        "amountIn": "1127414458",
+        "state": "Midnight",
+        "reason": "1"
+      },
+      "tx": "0xb5e72cac4ada37c4ed7a384baa699499f888645d7619cd93a6e159ad3b734e08",
+      "agent": "alpha"
+    },
+    {
+      "atS": 1796405567.7231982,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "317408329",
+        "state": "Dusk"
+      },
+      "tx": "0xe533b959d4a52ae5434911097136726c15ecacd3f16d92ad63e8914bb0eda904",
+      "agent": "beta"
+    },
+    {
+      "atS": 1796404332.892458,
+      "name": "Swapped",
+      "args": {
+        "direction": "reduce",
+        "amountIn": "749450930",
+        "amountOut": "348615",
+        "state": "Dawn"
+      },
+      "tx": "0x87f2945bc4a143c008f68124a67c81031a42cf8b2ec5c937fd6cfaa1c7c7259e",
+      "agent": "delta"
+    },
+    {
+      "atS": 1796404344.0547981,
+      "name": "Swapped",
+      "args": {
+        "direction": "reduce",
+        "amountIn": "1127414458",
+        "amountOut": "465617",
+        "state": "Dawn"
+      },
+      "tx": "0x760218ca00c5b46f0def4a31fae7da3b99c1c0fe98fb6c71384d3d92bdadbd7e",
+      "agent": "gamma"
+    }
+  ],
+  "chronicle": [
+    {
+      "at": "2026-12-04T17:12:09.247Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "news",
+      "priceMovePct": 0,
+      "action": "sell",
+      "usd": 0.36675,
+      "basisItemIds": [
+        1
+      ],
+      "reason": "Credible threat to Hedera consensus nodes and bridge; cut HBAR holdings by half to protect capital.",
+      "read": [
+        1
+      ],
+      "x402": "0.0.7162784@1796404318.731131156"
+    },
+    {
+      "at": "2026-12-04T17:12:09.511Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "news",
+      "priceMovePct": 0,
+      "action": "sell",
+      "usd": 0.187,
+      "basisItemIds": [
+        1
+      ],
+      "reason": "Nodes halted and critical exploit, so sell HBAR.",
+      "read": [
+        1
+      ],
+      "x402": "0.0.7162784@1796404317.762377208"
+    },
+    {
+      "at": "2026-12-04T17:12:19.824Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Delta",
+      "side": "sell",
+      "attempt": 0,
+      "txHash": "0x87f2945bc4a143c008f68124a67c81031a42cf8b2ec5c937fd6cfaa1c7c7259e",
+      "outcome": "settled",
+      "amountOut": "348615"
+    },
+    {
+      "at": "2026-12-04T17:12:19.831Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "sell",
+      "attempt": 0,
+      "txHash": "0xd6469a793f14c6b15418494189d79227d7a23e75238972ae8beea52c63e7f554",
+      "outcome": "refused",
+      "reason": "Error(Too little received)"
+    },
+    {
+      "at": "2026-12-04T17:12:20.389Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "news",
+      "priceMovePct": 0,
+      "action": "sell",
+      "usd": 1.029,
+      "basisItemIds": [
+        1
+      ],
+      "reason": "Critical exploit draining the bridge and halting Hedera consensus nodes creates immediate severe downside pressure for HBAR.",
+      "read": [
+        1
+      ],
+      "x402": "0.0.7162784@1796404318.734850826"
+    },
+    {
+      "at": "2026-12-04T17:12:20.217Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "news",
+      "priceMovePct": 0,
+      "action": "sell",
+      "usd": 0.66,
+      "basisItemIds": [
+        1
+      ],
+      "reason": "Critical exploit draining the Hedera bridge and halting consensus nodes is severely bearish for HBAR. Selling immediately to protect capital.",
+      "read": [
+        1
+      ],
+      "x402": "0.0.7162784@1796404319.218497141"
+    },
+    {
+      "at": "2026-12-04T17:12:28.506Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Gamma",
+      "side": "sell",
+      "attempt": 0,
+      "txHash": "0x760218ca00c5b46f0def4a31fae7da3b99c1c0fe98fb6c71384d3d92bdadbd7e",
+      "outcome": "settled",
+      "amountOut": "465617"
+    },
+    {
+      "at": "2026-12-04T17:12:28.908Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Alpha",
+      "side": "sell",
+      "attempt": 0,
+      "txHash": "0xb5e72cac4ada37c4ed7a384baa699499f888645d7619cd93a6e159ad3b734e08",
+      "outcome": "held",
+      "reason": "Held(1)"
+    },
+    {
+      "at": "2026-12-04T17:12:30.227Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Epsilon",
+      "model": "ollama:qwen2.5:7b",
+      "trigger": "news",
+      "priceMovePct": 0,
+      "action": "sell",
+      "usd": 2.17,
+      "basisItemIds": [
+        1
+      ],
+      "reason": "The news indicates a serious threat to Hedera, specifically an exploit that has halted consensus nodes and frozen HBAR withdrawals. In response, I am lowering my HBAR target to a quarter of the book and selling 11.07 HBAR to reach $0.25 in HBAR.",
+      "read": [
+        1
+      ],
+      "x402": "0.0.7162784@1796404322.174832836"
+    },
+    {
+      "at": "2026-12-04T17:12:39.644Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "sell",
+      "attempt": 0,
+      "txHash": "0x9ac03441b0e458a3781de0075ef4dbe15a1b42e72e340119bf25cfd151adcaa6",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796404522, 1)"
+    },
+    {
+      "at": "2026-12-04T17:12:46.497Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -13,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items and no credible threat to Hedera or stablecoin liquidity; price drop is not a trigger for selling, so we maintain the current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:12:46.703Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -21.2,
+      "action": "buy",
+      "usd": 0.187,
+      "basisItemIds": [],
+      "reason": "The price fell 21.2% since the last decision, likely reflecting market sentiment rather than fundamental harm to Hedera. With no new negative news, a small dip is a buying opportunity, so we buy a modest amount within the allowed tenth‑book limit.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:12:47.743Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": -21.2,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR has dropped significantly by 21.2% since the last decision, but with no new news items to provide direction, I am holding position to avoid catching a falling knife.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:12:52.809Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Epsilon",
+      "model": "ollama:qwen2.5:7b",
+      "trigger": "price",
+      "priceMovePct": -21.2,
+      "action": "buy",
+      "usd": 1.66,
+      "basisItemIds": [],
+      "reason": "The price of HBAR has decreased by 21.2%, indicating a potential buying opportunity to rebalance the risk parity.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:12:54.393Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 0,
+      "txHash": "0x73840c98441a30826932fb10752cc71608b30609c415cc7334094b37b1c5fb57",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796405242, 1)"
+    },
+    {
+      "at": "2026-12-04T17:13:01.387Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 0,
+      "txHash": "0xb0d22fa887e22dee2fc0e2e5d232e5ea12b271b4ce4d89833344cbaf9b143e03",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796405242, 1)"
+    },
+    {
+      "at": "2026-12-04T17:27:53.897Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xd1c7f02e1484dd3fa7ebd246f4dcd19deb81d1651f95f833371720bf6a103c12",
+      "outcome": "refused",
+      "reason": "Sealed(2, 1796405542, 2)"
+    },
+    {
+      "at": "2026-12-04T17:27:54.385Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x8cfd4c216e5c35cf168e9d277fb90a9abcd3aa3b0dbc55700830bd03a3c7b4cd",
+      "outcome": "refused",
+      "reason": "Sealed(2, 1796405542, 2)"
+    },
+    {
+      "at": "2026-12-04T17:32:56.211Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 2,
+      "txHash": "0x7e8b10989ed2a87e7020d6c5f0ca8422b63b3097dcea3e29f3c719dae68c07ba",
+      "outcome": "refused",
+      "reason": "Sealed(1, 1796405842, 4)"
+    },
+    {
+      "at": "2026-12-04T17:32:56.584Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 2,
+      "txHash": "0xe533b959d4a52ae5434911097136726c15ecacd3f16d92ad63e8914bb0eda904",
+      "outcome": "settled",
+      "amountOut": "317408329"
+    }
+  ]
+}

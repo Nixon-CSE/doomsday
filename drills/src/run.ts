@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Logger, Mirror, REPO_ROOT, createLogger, hashscanTx } from "@doomsday/shared";
 import { type Abi, type Address, type PublicClient, createPublicClient, http } from "viem";
+import topics from "../../contracts/deployments/hcs-topics.json" with { type: "json" };
 import { hederaTestnet } from "viem/chains";
 import { type ClockEvent, STATES, decodeClockEvent } from "./clock-events.ts";
 
@@ -19,6 +20,7 @@ export interface Deployment {
 export interface Drill {
   deployment: Deployment;
   clockAbi: Abi;
+  vaultAbi: Abi;
   agentOf: ReadonlyMap<string, string>;
   publicClient: PublicClient;
   mirror: Mirror;
@@ -29,10 +31,11 @@ const contracts = resolve(REPO_ROOT, "contracts");
 
 export function drill(service: string, rpc: string, mirrorUrl: string): Drill {
   const deployment = JSON.parse(readFileSync(resolve(contracts, "deployments/hedera-testnet.json"), "utf8")) as Deployment;
-  const clockAbi = (JSON.parse(readFileSync(resolve(contracts, "out/DoomsdayClock.sol/DoomsdayClock.json"), "utf8")) as { abi: Abi }).abi;
+  const abi = (name: string) => (JSON.parse(readFileSync(resolve(contracts, `out/${name}.sol/${name}.json`), "utf8")) as { abi: Abi }).abi;
   return {
     deployment,
-    clockAbi,
+    clockAbi: abi("DoomsdayClock"),
+    vaultAbi: abi("BunkerVault"),
     agentOf: new Map(Object.entries(deployment.bunkers).map(([key, addr]) => [addr.toLowerCase(), key.replace("VARIANT_", "").toLowerCase()])),
     publicClient: createPublicClient({ chain: hederaTestnet, transport: http(rpc) }),
     mirror: new Mirror(mirrorUrl),
@@ -93,4 +96,46 @@ export function saveRun(kind: string, startedS: number, record: object): string 
   const file = resolve(dir, `${kind}-${new Date(startedS * 1000).toISOString().replace(/[:.]/g, "-")}.json`);
   writeFileSync(file, `${JSON.stringify({ drill: kind, startedAt: startedS, ...record }, null, 2)}\n`);
   return file;
+}
+
+/** Follows the Clock until it's back at Dawn (at least two minutes in), then reads the run off the chain. */
+export async function followToDawn(d: Drill, startedS: number, maxS: number): Promise<{ clockEvents: ClockEvent[]; run: Awaited<ReturnType<typeof collectRun>> }> {
+  const clockEvents = await followClock(d, startedS, maxS, async () => Date.now() / 1000 - startedS > 120 && (await clockState(d)) === "Dawn");
+  return { clockEvents, run: await collectRun(d, startedS, Date.now() / 1000) };
+}
+
+/**
+ * What the agents did between two moments, from the chain alone: every Bunker's swaps and held
+ * trades (with the Clock state each landed in), and the agents' Chronicle records.
+ */
+export async function collectRun(d: Drill, fromS: number, toS: number) {
+  const vaultEvents: (ClockEvent & { agent: string })[] = [];
+  for (const [bunker, agent] of d.agentOf) {
+    for (const l of await d.mirror.logs(bunker, fromS.toFixed(9), toS.toFixed(9))) {
+      const e = decodeClockEvent(d.vaultAbi, d.agentOf, l);
+      if (e && (e.name === "Swapped" || e.name === "Held")) vaultEvents.push({ ...e, agent });
+    }
+  }
+  const chronicle = (await d.mirror.messages(topics.chronicle, fromS.toFixed(9), toS.toFixed(9)))
+    .map((m) => {
+      try {
+        return { at: m.timestamp, ...(JSON.parse(m.text) as { type?: string } & Record<string, unknown>) };
+      } catch {
+        return undefined; // the Agent Kit's own audit lines
+      }
+    })
+    .filter((r): r is { at: string; type: string } & Record<string, unknown> => r !== undefined && (r.type === "decision" || r.type === "trade"));
+
+  const trades = chronicle.filter((r) => r.type === "trade");
+  const swapped = (state: string, direction: string) =>
+    vaultEvents.filter((e) => e.name === "Swapped" && e.args.state === state && e.args.direction === direction).length;
+  const summary = {
+    decisions: chronicle.length - trades.length,
+    settled: trades.filter((t) => t.outcome === "settled").length,
+    refused: trades.filter((t) => t.outcome === "refused").length,
+    held: trades.filter((t) => t.outcome === "held").length,
+    settledSells: Object.fromEntries(STATES.map((s) => [s, swapped(s, "reduce")])),
+    settledBuys: Object.fromEntries(STATES.map((s) => [s, swapped(s, "increase")])),
+  };
+  return { vaultEvents, chronicle, summary };
 }

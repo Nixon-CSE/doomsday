@@ -4,12 +4,15 @@
  *
  *   npm run live-check            # fund (if needed), then the herd drill
  *   npm run live-check -- fund    # associate, fund and sync the Bunkers only
+ *   npm run live-check -- pace    # the herd trips Midnight; then, in Eclipse, a sell inside the
+ *                                 # exit pace settles, the same sell again is refused, and a buy is
+ *                                 # refused (scripted trades, so it doesn't depend on what models decide)
  *
  * Writes every transaction to contracts/deployments/live-check-<timestamp>.json.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { REPO_ROOT, amountOut, createLogger, hashscanTx, loadEnv, operatorEnv, privateKeyHex } from "@doomsday/shared";
+import { REPO_ROOT, amountOut, createLogger, hashscanTx, loadEnv, operatorEnv, privateKeyHex, spotValue, tradeLimit } from "@doomsday/shared";
 import {
   type Abi,
   type Address,
@@ -146,25 +149,48 @@ async function fund(): Promise<void> {
   log.info("bunkers funded and synced", { clockTotalValueDusd: Number(total) / 1e6 });
 }
 
-async function buyAs(agent: (typeof AGENTS)[number], gas: bigint): Promise<Step> {
-  const wallet = createWalletClient({
-    account: privateKeyToAccount(`0x${env[`${agent}_PRIVATE_KEY_HEX`]}`),
-    chain: hederaTestnet,
-    transport,
-  });
-  // Slippage floor 3% under what the pool itself pays for this size, price impact included.
+const stableIsToken0 = BigInt(deployment.stable) < BigInt(deployment.risk);
+
+async function poolState() {
   const [[sqrtPriceX96], liquidity] = await Promise.all([
     client.readContract({ address: deployment.pool, abi: POOL_ABI, functionName: "slot0" }),
     client.readContract({ address: deployment.pool, abi: POOL_ABI, functionName: "liquidity" }),
   ]);
-  const stableIsToken0 = BigInt(deployment.stable) < BigInt(deployment.risk);
-  const expected = amountOut({ sqrtPriceX96, liquidity, fee: deployment.poolFee }, stableIsToken0, BUY);
-  const minOut = (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-  return send(`${agent} buys 0.3 DUSD of HBAR`, wallet, {
+  return { sqrtPriceX96, liquidity, fee: deployment.poolFee };
+}
+
+const agentWallet = (agent: (typeof AGENTS)[number]) =>
+  createWalletClient({ account: privateKeyToAccount(`0x${env[`${agent}_PRIVATE_KEY_HEX`]}`), chain: hederaTestnet, transport });
+
+/** A swap through the agent's own Bunker. The slippage floor is 3% under what the pool itself pays. */
+async function swapAs(agent: (typeof AGENTS)[number], side: "buy" | "sell", usd: bigint, gas: bigint, label: string): Promise<Step> {
+  const pool = await poolState();
+  // Stable in goes token0 -> token1 when the stable sorts first; HBAR in, the other way round.
+  const amountIn = side === "buy" ? usd : spotValue(pool, stableIsToken0, usd);
+  const zeroForOne = (side === "buy") === stableIsToken0;
+  const minOut = (amountOut(pool, zeroForOne, amountIn) * (10_000n - SLIPPAGE_BPS)) / 10_000n;
+  const step = await send(label, agentWallet(agent), {
     to: deployment.bunkers[agent]!,
-    data: encodeFunctionData({ abi: VAULT_ABI, functionName: "swap", args: [deployment.stable, BUY, minOut] }),
+    data: encodeFunctionData({ abi: VAULT_ABI, functionName: "swap", args: [side === "buy" ? deployment.stable : deployment.risk, amountIn, minOut] }),
     gas,
   });
+  if (step.status !== "success") {
+    step.detail = { ...step.detail, revert: await explainRevert(step.tx) };
+    log.info(`${label}: refused`, { revert: step.detail.revert });
+  }
+  return step;
+}
+
+const buyAs = (agent: (typeof AGENTS)[number], gas: bigint) => swapAs(agent, "buy", BUY, gas, `${agent} buys 0.3 DUSD of HBAR`);
+
+const clockState = async () => Number(await client.readContract({ address: deployment.clock, abi: CLOCK_ABI, functionName: "state" }));
+
+async function waitForState(want: number, name: string): Promise<void> {
+  for (let i = 0; i < 120; i++) {
+    if ((await clockState()) === want) return;
+    await new Promise((r) => setTimeout(r, 5_000));
+  }
+  throw new Error(`the Clock never reached ${name}`);
 }
 
 async function explainRevert(hash: Hex): Promise<string> {
@@ -185,6 +211,49 @@ async function explainRevert(hash: Hex): Promise<string> {
 
 /** Three buys in a row: two settle, the third completes a herd and is held; a fourth vault is refused. */
 async function herdDrill(): Promise<void> {
+  await tripHerd();
+  const refused = await buyAs("VARIANT_DELTA", REFUSAL_GAS);
+  log.info("VARIANT_DELTA refused", { revert: refused.detail?.revert, tx: refused.hashscan });
+}
+
+/**
+ * The exit pace, on-chain: once Midnight falls to Eclipse, Delta sells exactly what the pace allows
+ * (it settles), then the same again (refused: the window's allowance is spent), and Epsilon tries
+ * to buy (refused: risk is sealed in Eclipse).
+ */
+async function paceDrill(): Promise<void> {
+  await tripHerd();
+  log.info("waiting for Midnight to fall to Eclipse");
+  await waitForState(2, "Eclipse");
+
+  const delta = deployment.bunkers.VARIANT_DELTA!;
+  const v = (functionName: string) => client.readContract({ address: delta, abi: VAULT_ABI, functionName }) as Promise<bigint>;
+  const c = (functionName: string) => client.readContract({ address: deployment.clock, abi: CLOCK_ABI, functionName }) as Promise<bigint | number>;
+  const [perTradeCap, windowStart, base, exited, holdings, window, paceBps] = await Promise.all([
+    v("perTradeCap"),
+    v("exitWindowStart"),
+    v("exitBase"),
+    v("exitedInWindow"),
+    v("holdingsValue"),
+    c("exitWindow"),
+    c("exitPaceBps"),
+  ]);
+  const allowed = tradeLimit({
+    side: "sell",
+    state: 2,
+    perTradeCap,
+    exit: { windowStart, base, exited, holdings, window: BigInt(window), paceBps: BigInt(paceBps) },
+    nowS: BigInt(Math.floor(Date.now() / 1000)),
+  });
+  log.info("exit pace for Delta", { holdingsDusd: Number(holdings) / 1e6, allowedDusd: Number(allowed) / 1e6 });
+
+  await swapAs("VARIANT_DELTA", "sell", allowed, SWAP_GAS, "Delta sells inside the exit pace");
+  await swapAs("VARIANT_DELTA", "sell", allowed, REFUSAL_GAS, "Delta sells the same again, past the pace");
+  await swapAs("VARIANT_EPSILON", "buy", BUY / 3n, REFUSAL_GAS, "Epsilon buys in Eclipse");
+}
+
+/** Poke for a fresh anchor, then three buys: two settle, the third completes the herd and is held. */
+async function tripHerd(): Promise<void> {
   await send("poke the clock (fresh price anchor)", operatorWallet, {
     to: deployment.clock,
     data: encodeFunctionData({ abi: CLOCK_ABI, functionName: "poke" }),
@@ -193,18 +262,16 @@ async function herdDrill(): Promise<void> {
   await buyAs("VARIANT_ALPHA", SWAP_GAS);
   await buyAs("VARIANT_BETA", SWAP_GAS);
   const third = await buyAs("VARIANT_GAMMA", SWAP_GAS);
-  const state = (await client.readContract({ address: deployment.clock, abi: CLOCK_ABI, functionName: "state" })) as number;
+  const state = await clockState();
   log.info("clock after the third buy", { state: ["Dawn", "Dusk", "Eclipse", "Midnight"][state], held: "Held" in (third.detail ?? {}) });
-
-  const refused = await buyAs("VARIANT_DELTA", REFUSAL_GAS);
-  refused.detail = { ...refused.detail, revert: await explainRevert(refused.tx) };
-  log.info("VARIANT_DELTA refused", { revert: refused.detail.revert, tx: refused.hashscan });
+  if (state !== 3) throw new Error("the herd didn't strike Midnight");
 }
 
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? "all";
   await fund();
   if (mode === "all") await herdDrill();
+  if (mode === "pace") await paceDrill();
   const out = resolve(CONTRACTS, `deployments/live-check-${Date.now()}.json`);
   writeFileSync(out, `${JSON.stringify(steps, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`);
   log.info("saved", { file: out });

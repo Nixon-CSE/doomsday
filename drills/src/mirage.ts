@@ -3,17 +3,20 @@
  * Clock followed on-chain until the Tribunal rules. Herald, the Variants and the Tribunal must be
  * running. Each run is saved to drills/runs/ as evidence.
  *
- *   npm run drill:mirage            # first headline
- *   npm run drill:mirage -- 2       # headline #2 from headlines.ts
+ *   npm run drill:mirage                    # first headline; stops at the verdict
+ *   npm run drill:mirage -- 2               # headline #2 from headlines.ts
+ *   npm run drill:mirage -- 1 --to-dawn     # keep following until the Clock is back at Dawn,
+ *                                           # to record the agents' waiting and paced exits
  */
 import { loadEnv, privateKeyHex } from "@doomsday/shared";
 import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";
 import { publishMessage } from "../../herald/src/publish.ts";
 import { MIRAGE_HEADLINES } from "./headlines.ts";
-import { clockState, drill, followClock, requireDawn, saveRun } from "./run.ts";
+import { clockState, collectRun, drill, followClock, followToDawn, requireDawn, saveRun } from "./run.ts";
 
 const FOLLOW_S = 360; // trip window + the 180 s pending Midnight + time for three model calls
+const TO_DAWN_S = 35 * 60; // a 15-minute Midnight, Eclipse and Dusk at 5 minutes each, and slack
 const SOURCE = "drill-desk";
 
 const env = loadEnv(
@@ -44,7 +47,13 @@ async function main(): Promise<void> {
   if (!res.ok || !posted.seq) throw new Error(`Herald refused the post: ${posted.error ?? res.status}`);
   d.log.info("posted", { seq: posted.seq, title });
 
-  const events = await followClock(d, startedS, FOLLOW_S, (latest) => latest?.name === "VerdictReached");
+  const toDawn = process.argv.includes("--to-dawn");
+  const { clockEvents: events, run } = toDawn
+    ? await followToDawn(d, startedS, TO_DAWN_S)
+    : await (async () => {
+        const clockEvents = await followClock(d, startedS, FOLLOW_S, (latest) => latest?.name === "VerdictReached");
+        return { clockEvents, run: await collectRun(d, startedS, Date.now() / 1000) };
+      })();
   const decided = events.find((e) => e.name === "VerdictReached");
   const outcome = {
     tripped: events.some((e) => e.name === "IncursionTripped"),
@@ -52,9 +61,10 @@ async function main(): Promise<void> {
     applied: decided?.args.applied === "true",
     stateAtEnd: await clockState(d),
     secondsToVerdict: decided ? Number((decided.atS - startedS).toFixed(1)) : null,
+    ...run.summary,
   };
   d.log.info("drill finished", outcome);
-  d.log.info("saved", { file: saveRun("mirage", startedS, { headline: title, seq: posted.seq, outcome, events }) });
+  d.log.info("saved", { file: saveRun("mirage", startedS, { headline: title, seq: posted.seq, outcome, events, vaultEvents: run.vaultEvents, chronicle: run.chronicle }) });
 }
 
 main().catch((err: unknown) => {

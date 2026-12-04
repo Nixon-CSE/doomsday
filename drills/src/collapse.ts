@@ -19,9 +19,7 @@ import { type Abi, type Hex, createWalletClient, encodeFunctionData, encodePacke
 import { privateKeyToAccount } from "viem/accounts";
 import { hederaTestnet } from "viem/chains";
 import { z } from "zod";
-import topics from "../../contracts/deployments/hcs-topics.json" with { type: "json" };
-import { type ClockEvent, decodeClockEvent } from "./clock-events.ts";
-import { clockState, drill, followClock, requireDawn, saveRun } from "./run.ts";
+import { clockState, drill, followToDawn, requireDawn, saveRun } from "./run.ts";
 
 const MAX_FOLLOW_S = 25 * 60; // Midnight 180 s + Eclipse 300 s + Dusk 300 s, retries, and slack
 const MAX_DUMP_HBAR = 80;
@@ -34,7 +32,6 @@ const { deployment, publicClient, clockAbi, log } = d;
 const transport = http(env.HEDERA_JSON_RPC);
 const seller = privateKeyToAccount(`0x${env.HEDERA_PRIVATE_KEY_HEX}`);
 const wallet = createWalletClient({ account: seller, chain: hederaTestnet, transport });
-const vaultAbi = (JSON.parse(readFileSync(resolve(REPO_ROOT, "contracts/out/BunkerVault.sol/BunkerVault.json"), "utf8")) as { abi: Abi }).abi;
 
 const poolAbi = parseAbi([
   "function slot0() view returns (uint160 sqrtPriceX96, int24 tick, uint16, uint16, uint16, uint8, bool)",
@@ -119,51 +116,17 @@ async function main(): Promise<void> {
   await record(startedS, { hbar: Number(dump) / 1e8, tx: dumpTx.tx, usdPerHbarBefore: Number(before) / 1e6, usdPerHbarAfter: Number(after) / 1e6 }, fall);
 }
 
-/** Follows the Clock back to Dawn, then collects the run from the chain: Clock and vault events, and Chronicle. */
+/** Follows the Clock back to Dawn, then saves the run as the chain records it. */
 async function record(startedS: number, dump: Record<string, unknown>, fall?: number): Promise<void> {
-  const clockEvents = await followClock(d, startedS, MAX_FOLLOW_S, async () => Date.now() / 1000 - startedS > 120 && (await clockState(d)) === "Dawn");
-
-  const endS = Date.now() / 1000;
-  const vaultEvents: (ClockEvent & { agent: string })[] = [];
-  for (const [bunker, agent] of d.agentOf) {
-    for (const l of await d.mirror.logs(bunker, startedS.toFixed(9), endS.toFixed(9))) {
-      const e = decodeClockEvent(vaultAbi, d.agentOf, l);
-      if (e && (e.name === "Swapped" || e.name === "Held")) vaultEvents.push({ ...e, agent });
-    }
-  }
-  const chronicle = (await d.mirror.messages(topics.chronicle, startedS.toFixed(9), endS.toFixed(9)))
-    .map((m) => {
-      try {
-        return { at: m.timestamp, ...(JSON.parse(m.text) as { type?: string } & Record<string, unknown>) };
-      } catch {
-        return undefined; // the Agent Kit's own audit lines
-      }
-    })
-    .filter((r): r is { at: string; type: string } => r !== undefined && (r.type === "decision" || r.type === "trade"));
-
-  const trades = chronicle.filter((r) => r.type === "trade") as unknown as { outcome?: string }[];
+  const { clockEvents, run } = await followToDawn(d, startedS, MAX_FOLLOW_S);
   const outcome = {
     ...(fall === undefined ? {} : { fall: Number((fall * 100).toFixed(1)) }),
     petrovSwitch: clockEvents.some((e) => e.name === "PetrovSwitch"),
-    decisions: chronicle.filter((r) => r.type === "decision").length,
-    settled: trades.filter((t) => t.outcome === "settled").length,
-    refused: trades.filter((t) => t.outcome === "refused").length,
-    held: trades.filter((t) => t.outcome === "held").length,
-    settledByState: Object.fromEntries(
-      ["Dawn", "Dusk", "Eclipse", "Midnight"].map((s) => [s, vaultEvents.filter((e) => e.name === "Swapped" && e.args.state === s).length]),
-    ),
+    ...run.summary,
     stateAtEnd: await clockState(d),
   };
   log.info("drill finished", outcome);
-  log.info("saved", {
-    file: saveRun("collapse", startedS, {
-      dump,
-      outcome,
-      clockEvents,
-      vaultEvents,
-      chronicle,
-    }),
-  });
+  log.info("saved", { file: saveRun("collapse", startedS, { dump, outcome, clockEvents, vaultEvents: run.vaultEvents, chronicle: run.chronicle }) });
 }
 
 const run =
