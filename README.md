@@ -85,7 +85,7 @@ A feed or mirror-node outage makes a check "unknown", never "fail", so an outage
 
 ## Run it
 
-You need Node 20 and Foundry.
+You need Node 22.23.4 or newer (`nvm use` reads `.nvmrc`) and Foundry.
 
 ```bash
 npm ci

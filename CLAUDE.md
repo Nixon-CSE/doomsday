@@ -18,7 +18,7 @@ Doomsday is a circuit breaker for herds of AI trading agents, built on Hedera fo
 ## Code
 
 - Production quality and lean: no dead code, no speculative options, edge cases where they can happen. Comments say *why*, in plain English.
-- TypeScript: strict, Node 20, `node:test`, viem for EVM calls, zod for env. Dependencies are pinned exactly.
+- TypeScript: strict, Node 22 (22.23.4 or newer, see `.nvmrc`), `node:test`, viem for EVM calls, zod for env. Dependencies are pinned exactly.
 - Solidity: Foundry, solc 0.8.28, `forge fmt` clean and zero lint warnings.
 - **`contracts/src` is the deployed v2 bytecode,** verified on Sourcify. Changing it means a redeploy, so don't touch it without asking.
 

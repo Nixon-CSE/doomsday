@@ -28,10 +28,13 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-if ! node -v 2>/dev/null | grep -q '^v20'; then
-  log "Node 20"
-  curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+# The Hedera Agent Kit supports Node ^22.23.4 (DECISIONS 021).
+node_ok() { node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&(b>23||(b===23&&c>=4)))?0:1)' 2>/dev/null; }
+if ! node_ok; then
+  log "Node 22"
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   apt-get install -y -q nodejs
+  node_ok || { echo "need Node 22.23.4 or newer, got $(node -v)" >&2; exit 1; }
 fi
 
 if ! command -v caddy >/dev/null; then

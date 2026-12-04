@@ -84,7 +84,7 @@ Details settled while building (held trades, Midnight cooldown, shared Tribunal 
 7. Midnights last ≤ 15 min, ≤ 3 extensions per 24 h.
 8. The agent key can call nothing but `swap`.
 
-## Off-chain services (TypeScript, Node 20)
+## Off-chain services (TypeScript, Node 22)
 
 Shared code lives in `shared/` (validated config, Hedera client, units, logging). One-off operations live in `ops/` (for example, creating the role accounts). Partner ports live in `ports/`.
 

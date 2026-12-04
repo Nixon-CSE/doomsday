@@ -31,7 +31,7 @@ The setup script moves both into `/opt/doomsday`, owned by the service user and 
 ssh -i ~/.ssh/doomsday_azure $VM 'sudo DOMAIN=<dns name> bash ~/setup.sh'
 ```
 
-The setup script clones `main` from GitHub, installs Node 20, Foundry (for the contract ABIs), Ollama and Caddy, then starts the four services. Run it again to deploy a new commit.
+The setup script clones `main` from GitHub, installs Node 22, Foundry (for the contract ABIs), Ollama and Caddy, then starts the four services. Run it again to deploy a new commit.
 
 ## Check and operate
 

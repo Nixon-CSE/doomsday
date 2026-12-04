@@ -2,6 +2,18 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 021 · Node 22 (5 Dec)
+
+**Why.** The first server deploy printed npm engine warnings: the Hedera Agent Kit (4.2.0) declares Node `^22.23.4 || ^24.22.1 || >=26.12.1`, and the AI SDK packages declare `>=22`. Everything happened to run on Node 20, but running outside a dependency's supported range isn't something to ship.
+
+**What changed.** We moved to Node 22.23.5:
+- `.nvmrc`;
+- `engines` (>= 22.23.4);
+- CI;
+- the server's setup script, which now checks the version rather than the major number.
+
+**Checked first.** On Node 22.23.5 a clean `npm ci` gives no engine warnings, all 77 unit and 30 live tests pass, and Nexus builds. This replaces the Node 20 assumption in DECISIONS 008.
+
 ### 020 · A keeper watches the price; Qwen runs on the server (5 Dec)
 
 **The keeper (`keeper/`).**
