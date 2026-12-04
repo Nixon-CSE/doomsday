@@ -31,5 +31,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
       - run: forge install foundry-rs/forge-std@v1.17.0 --no-git
+      - run: forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git
       - run: forge fmt --check
       - run: forge build --sizes

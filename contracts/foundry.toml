@@ -7,6 +7,7 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 fs_permissions = [{ access = "read", path = "./" }]
+remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/", "forge-std/=lib/forge-std/src/"]
 
 [rpc_endpoints]
 hedera_testnet = "https://testnet.hashio.io/api"
@@ -15,8 +16,8 @@ hedera_testnet = "https://testnet.hashio.io/api"
 runs = 256
 
 [invariant]
-runs = 64
-depth = 32
+runs = 128
+depth = 64
 
 # src/spike/ holds contracts already deployed for the phase 1 spikes. Their source is frozen so it
 # matches the deployed bytecode exactly (for verification), so they are kept out of fmt and lint.
@@ -24,4 +25,14 @@ depth = 32
 ignore = ["src/spike/**"]
 
 [lint]
-ignore = ["src/spike/**"]
+# Tests read block.timestamp around vm.warp on purpose, which the security lints flag; src/ is
+# linted strictly, tests are checked by fmt and by passing.
+ignore = ["src/spike/**", "test/**"]
+# Excluded on purpose:
+# - block-timestamp: the Clock is time-based by design; Hedera timestamps are hashgraph consensus
+#   times (median of nodes), not a single proposer's choice.
+# - unsafe-typecast: every narrowing cast is bounded (timestamps to uint64, herd <= 32, bps <= 10_000,
+#   values checked against uint128 before the cast).
+# - unused-return: false positives on slot0() tuple destructuring.
+# - require-revert-in-loop, uninitialized-local: constructor validation loop; zero-initialised counters.
+exclude_lints = ["block-timestamp", "unsafe-typecast", "unused-return", "require-revert-in-loop", "uninitialized-local"]
