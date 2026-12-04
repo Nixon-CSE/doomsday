@@ -2,6 +2,33 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 013 · Real integrations only (4 Dec)
+
+Every integration in the product and the demo is real: Hedera testnet, SaucerSwap's real router and pools, real x402 settlements through Blocky402, real HCS topics, real model calls, and the official Bloxchain contracts on Base Sepolia. Mocks exist only inside Foundry unit tests, where the HTS system contract and SaucerSwap can't run locally, and they live in `contracts/test/utils/`. On top of the unit tests, the vault is tested against the real SaucerSwap router and pool on a Hedera testnet fork (Hedera's `hedera-forking` library emulates HTS), and then deployed live.
+
+### 012 · Fixes taken from the v2 review (4 Dec)
+
+From an external review of the concept (`1_Doomsday_Report_v2.pdf`, not committed). Its D1, the halt undoing itself, was already fixed in 011. We took:
+- **D6, griefing the Petrov Switch.** A price jump must still be there on a later read before it counts. A one-read spike on our thin pool is ignored. Tested.
+- **D7, scale.** A test binds 30 Bunkers; the worst report costs about 313k gas, about 2% of Hedera's 15M cap. We say "tested up to 30 agents" and frame Doomsday for fleet operators (funds, treasuries, agent platforms).
+- **D2, precise claims.** "Before the herd trips the Clock, N trades fill (that's the threshold). After Midnight, zero risk-increasing trades fill." N is measured, never "zero fills".
+- **D3, what the AI adds, measured.** Three policies over at least 20 runs each: fixed 180 s pause, always 15 min, and Doomsday. Metrics: fills after the first halt (fake news), time to a legitimate exit (real news), and false halts per 20 runs. Plus the HBAR April 2024 replay.
+- **D4, correlated model errors.** Models only extract checkable claims. A judge votes Real only if every deterministic check passes (the named source, at least 2 independent feeds, on-chain state), and Mirage only if a check fails. Model agreement alone produces no vote, so the Clock keeps its safe default.
+- **D5, ParticleCS enforced by the account, not our vault.** The official BasicAccount can't read outside contract state (kickoff kit §10.4). So the account must itself refuse once the Clock strikes Midnight: the agent's grant is suspended through an owner-signed role batch, and the next attempt is rejected by Bloxchain (`NoPermission`). That's on top of the whitelist that already rejects direct router calls. To verify in phase 6; if it can't be done honestly, we drop ParticleCS rather than enter a forwarding-only version.
+- **D9, pre-kickoff designs.** Disclosed in the README; we're asking ETHGlobal (Discord or the feedback session) whether planning documents count as designs.
+
+### 011 · Clock and Bunker details settled while building (4 Dec)
+
+Things the TRD left open, decided when writing `DoomsdayClock` and `BunkerVault`:
+- **The trade that completes a herd is held, not reverted.** A revert would also undo that trade's report, so the herd could never trip. The vault emits `Held` and returns 0, and the Incursion stays on-chain. Trades refused before the Clock is consulted still revert with `Sealed(state, relaxesAt, reason)`.
+- **No back-to-back Midnights.** A new Midnight run can't start within one relax step of the last one ending; the Clock goes to Eclipse instead (risk sealed, exits paced). Each run is capped at 15 minutes from its first trip.
+- **One Tribunal budget.** Mirage extensions and alerts share the limit of 3 restrictions per rolling 24 hours, and each alert subject counts once. That keeps "the AI can only say wait" true over time, not just per vote.
+- **Judges are fixed at deploy.** The operator can bind and unbind Bunkers but can't swap judges or change any limit.
+- **Stale price means caution.** If the last price observation is older than 15 minutes, the Clock skips the Petrov check and holds Dusk for one step. A keeper (Herald or Tribunal) calls `poke()` every few minutes to keep the observation fresh.
+- **Exits are booked in every state,** so a window that opened before Eclipse still counts toward the pace.
+- **Bunkers report their own holdings value** (at the pool's spot price via the Clock), which keeps `report()` to one pool read and an O(N) loop with N ≤ 10.
+- **Reentrancy:** `swap` and `exitHatch` use OpenZeppelin's transient-storage guard (Hedera runs Cancun opcodes).
+
 ### 010 · Spike contracts are frozen as deployed (4 Dec)
 
 `contracts/src/spike/` holds the exact source of the contracts we deployed in phase 1, so anyone can match it against the bytecode on HashScan and BaseScan. We don't reformat or "fix" them; `foundry.toml` keeps them out of `forge fmt` and lint. Doomsday's real contracts live elsewhere and follow the full standard.

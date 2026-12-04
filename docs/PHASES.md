@@ -28,7 +28,7 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 0.1 Push | done | all commits on `origin/main` |
 | 0.2 `.env` keys | done | Hedera key signs; Gemini returns 200 |
 | 0.3 HBAR | done | 1,000 HBAR at start, 884.7 after phase 1 |
-| 0.4 Groq / Ollama | half | Groq returns 200; Ollama not installed yet |
+| 0.4 Groq / Ollama | done | Groq returns 200; Ollama 0.40.19 runs qwen2.5:7b locally (strict JSON verdict, ~10 tok/s) |
 | 0.5 Base Sepolia wallet | done | `0x4fE0…1969`, funded from the faucet |
 | 0.6 Tachi faucet | deferred | Tachi is cut first; revisit at H48 |
 | 0.7 Solo or team | **open** | decide before the Fri 23:30 feedback session |
@@ -36,6 +36,10 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 1.1–1.2 Hedera swap spike | done | `docs/SPIKES.md` |
 | 1.3 Bloxchain spike | done | `docs/SPIKES.md` |
 | 1.4 x402 spike | done | `docs/SPIKES.md` |
+| 2.1–2.4 Clock and Bunker | done | `contracts/src/`; 0 lint warnings |
+| 2.5 Tests | mostly done | 56 unit and fuzz tests + 6 of 8 invariants pass (128 runs × 64 calls); 30-Bunker scale test; **I3 and I5 are N's to write** |
+| 2.6 Fork test against the real SaucerSwap router and pool (hedera-forking), then live deploy | next | DECISIONS 013 |
+| 2.7 Live check | next | |
 
 ---
 
@@ -108,6 +112,7 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 5.2 | Collapse drill: a real price drop gives a paced, orderly exit | C | Recorded once |
 | 5.3 | April 2024 HBAR "BlackRock" replay | C | Recorded once, labelled as a replay |
 | 5.4 | Our own labelled pool, if HBAR allows (~200 HBAR) | N decides, C scripts it | Pool ID in the README, or noted as skipped |
+| 5.5 | Always-on hosting: a small Azure VM (student credit) runs Herald, Variants and Tribunal as services behind HTTPS, so the demo stays live through async judging (Sun–Mon). The local Qwen judge falls back to Groq/OpenRouter when the laptop is off | N creates the VM, C sets up the services | Public Herald URL returns 402; Nexus shows live data with the laptop closed |
 
 ## Phase 6: Partner ports (H30–H48)
 

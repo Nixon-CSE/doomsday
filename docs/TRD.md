@@ -71,6 +71,8 @@ Holds the agent's HTS tokens through their ERC-20 facades. Associates both token
 
 `exitHatch()` lets the owner withdraw in every state, always.
 
+Details settled while building (held trades, Midnight cooldown, shared Tribunal budget, stale-price handling) are in DECISIONS 011.
+
 ### Invariants (Foundry fuzz and invariant tests, target ≥ 45 tests)
 
 1. No risk-increasing swap executes in Eclipse or Midnight.

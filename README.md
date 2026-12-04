@@ -47,6 +47,7 @@ npm run herald:paid-read          # in another terminal: one x402-paid read as V
 
 cd contracts
 forge install foundry-rs/forge-std@v1.17.0 --no-git
+forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git
 forge build
 ```
 
@@ -77,7 +78,10 @@ forge build
 
 ## What's real and what isn't
 
-This section will be filled honestly before submission: what's live on testnet, which runs are labelled drills, and what we didn't finish.
+- Every integration is real: Hedera testnet, SaucerSwap's own router, x402 settlements through Blocky402, HCS, live model calls, and the official Bloxchain contracts. Mocks exist only in Foundry unit tests.
+- Before the herd trips the Clock, some trades fill: that's the threshold (3 agents). After Midnight, no risk-increasing trade fills. We report both numbers as measured.
+- `docs/hackathon/` is research and idea selection done before kickoff, kept as a record and dated. It contains no code. We've asked ETHGlobal whether planning documents count as designs under the From Scratch rules.
+- This section is completed before submission with what's live, which runs are labelled drills, and what we didn't finish.
 
 ## License
 
