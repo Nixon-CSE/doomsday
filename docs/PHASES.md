@@ -48,6 +48,7 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 | 4.1–4.4 Tribunal and Mirage drill | **done (H30 gate passed at ~H20)** | full loop on testnet, twice: herd → Midnight at +29 s / +27 s → 3 of 3 judges MIRAGE → Midnight extended to its 15-min cap at +45 s / +46 s (`docs/DEPLOYMENTS.md`). Watcher picked up the Incursion in under 5 s. Tests: 53 unit, 26 live (`npm run test:live`: testnet, mainnet mirror, feeds, x402, all three models), 5 fork tests on the deployed Clock. **N writes the headline variants** in `drills/src/headlines.ts` |
 | 5.1 Nexus | **built, not yet hosted** | `nexus/`: clock, Incursion Meter, Tribunal, live feed, all read in the browser from the mirror node (DECISIONS 019); checked against a live drill at desktop and phone width. Vercel deploy is N's call |
 | 5.2 Collapse drill | **recorded once; the exit pace proven** | a real 35.0% crash with no news: Petrov Switch → Midnight in 8 s; dip-buys held, sealed, then let through at a quarter size at Dusk. Found and fixed an agent retry bug (the vault's daily cap contained it). The exit pace is proven by the scripted live check: inside the pace settles in Eclipse, past it is refused `OverExitPace` |
+| 5.3 The 2024 BlackRock replay | **recorded once** | the true HBAR Foundation post and the real Binance price path (1 h per minute) on our pool, Tribunal off: 2 of 5 agents bought on the post, none chased the pump, no herd, no halt (`docs/DEPLOYMENTS.md`) |
 | 5.4 Our own pool and the v2 redeploy | **done** | WHBAR/DUSD on SaucerSwap V2 `0.0.11730405` at the mainnet price; v2 Clock `0.0.11730449` + 5 Bunkers, verified, funded, synced; live check passed (`docs/DEPLOYMENTS.md`, DECISIONS 017) |
 
 ---
@@ -138,7 +139,7 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 |---|---|---|---|
 | 7.1 | Record 20+ Mirage drill runs | C runs, N watches some | Raw log committed |
 | 7.2 | The 2x2 table: no Tribunal / always halt / Doomsday, on real and fake news | C | Measured numbers in the README, honest even if they're bad |
-| 7.3 | Hardening: rate limits, judge timeouts default to the safe state, restart scripts; `npm run topup` before each campaign (a vault swap costs ~1M gas ≈ 1.7 HBAR) | C | 30-minute soak with no crash |
+| 7.3 | Hardening: a keeper that pokes the Clock at least every 10 minutes (DECISIONS 011 assumes one; none runs yet, and without it a crash during a quiet spell is re-anchored instead of caught); rate limits, judge timeouts default to the safe state, restart scripts; `npm run topup` before each campaign (a vault swap costs ~1M gas ≈ 1.7 HBAR) | C | 30-minute soak with no crash |
 | 7.4 | **Feature freeze, Sun 10:30 IST (H56)** | N and C | Nothing new after this |
 
 ## Phase 8: Submit (H56–H70)
