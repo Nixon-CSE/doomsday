@@ -21,7 +21,7 @@ This is the working checklist. IMPLEMENTATION.md has the hour plan and the fallb
 
 ## Progress
 
-Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHASE1.md`.
+Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PHASE1.md`.
 
 | Item | Status | Proof |
 |---|---|---|
@@ -40,11 +40,12 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 2.5 Tests | done | 56 unit and fuzz tests + all 8 invariants (128 runs × 64 calls); I3 and I5 fail on deliberately broken contracts, as they should |
 | 2.6 Fork tests and live deploy | done | Clock `0.0.11724790` + 5 Bunkers on Hedera testnet; fork tests against the real pool (DECISIONS 014) |
 | 2.7 Live check | **done (H14 gate passed)** | settled ×2, held + Midnight, `Sealed` refusal; `docs/DEPLOYMENTS.md` |
-| 2.8 Contract fixes for the 5.4 redeploy | next | (a) `sync()` so every bound vault's value counts in the herd share (the live share read 100%, true 60%); (b) a per-token Exit Hatch, so one blocked token can't trap the other (AUDIT-PHASE2-3 M-6) |
+| 2.8 Contract fixes for the 5.4 redeploy | next | (a) `sync()` so every bound vault's value counts in the herd share (the live share read 100%, true 60%); (b) a per-token Exit Hatch, so one blocked token can't trap the other (AUDIT-PHASE2-3 M-6); (c) `votesFor` returns which judges voted as a bitmask under the names `real`/`mirage`: return counts, or rename to masks |
 | 3.1 HCS topics | done | Chronicle `0.0.11727739`, Verdicts `0.0.11727740`, Herald log `0.0.11727741`, with role submit keys |
 | 3.2 Herald | done | x402 reads, RSS relay (Cointelegraph, Decrypt, The Block), signed publishing with replay protection, HCS anchoring; 17 tests |
 | 3.3 Model client | done | Gemini, gpt-oss on Groq, local Qwen; strict schema; retries and timeouts |
 | 3.4–3.5 Variants | done | first real herd run: all 5 sold on a fake headline, 2 filled, 1 held + Midnight, 2 refused (`docs/DEPLOYMENTS.md`). Personas rewritten (4 Dec) and dry-run on three headlines: all 5 sell a fake exploit; on a macro dip Beta buys and the rest mostly hold; good news splits them |
+| 4.1–4.4 Tribunal and Mirage drill | **done (H30 gate passed at ~H20)** | full loop on testnet, twice: herd → Midnight at +29 s / +27 s → 3 of 3 judges MIRAGE → Midnight extended to its 15-min cap at +45 s / +46 s (`docs/DEPLOYMENTS.md`). Watcher picked up the Incursion in under 5 s. Tests: 53 unit, 26 live (`npm run test:live`: testnet, mainnet mirror, feeds, x402, all three models), 5 fork tests on the deployed Clock. **N writes the headline variants** in `drills/src/headlines.ts` |
 
 ---
 

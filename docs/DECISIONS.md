@@ -2,6 +2,21 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 016 · How the Tribunal judges (4 Dec)
+
+This is how D4 (DECISIONS 012) and M5 turned out in code (`tribunal/`):
+- **The headline comes from the herd's own records.** On an Incursion, the Tribunal reads the agents' Chronicle decisions from the 3 minutes before the trip and takes the item most agents on the herd's side cited, each agent counted once. No one tells the judges which headline to look at.
+- **Each judge pays Herald for its own copy,** from its own account, like any other reader. Its schema drops the `drill` label: a judge has to catch a fake on evidence, not on our tag.
+- **The model fills a template and nothing more:** claim kind (`network_halt`, `price_move`, `other`), subject, direction, size, and key terms. Key terms that aren't really in the headline are thrown away.
+- **Three checks, all code.** Source: the outlet named on the item carries it in its own feed; an outlet with no feed fails. Corroboration: two other allowlisted outlets carry the same story. On-chain: a claimed halt against the age of Hedera **mainnet's** newest block, and a claimed price move against swaps on SaucerSwap's **mainnet** HBAR/USDC pool over the last 24 hours.
+- **The ledger checks read mainnet, not our testnet.** Headlines are about the real network and the real market. Our testnet pool is only our trading venue, priced by whoever last traded it (1 HBAR ≈ $2.13 there), so checking a real price headline against it could "refute" true news. Both reads are public and read-only, through the mainnet mirror node. The first drill ran before this change and checked testnet's block age; every run since checks mainnet.
+- **Corroboration never fails.** Real news can take minutes to reach a second outlet, so "not yet" is unknown, not false. A feed or mirror-node outage is unknown too: an outage must never turn into a Mirage.
+- **The rule:** Mirage if any check fails; Real only if the source and corroboration pass and the ledger doesn't refute it; otherwise no vote, and the Clock's own default (Midnight, then Eclipse) stands. A judge whose model fails doesn't vote.
+- **Reasoning first, then the vote.** Each ruling, with all three checks, goes to the Verdicts topic as one message of at most 1 KB, then the vote goes to the Clock. A judge that the Clock would refuse (already voted) stays silent.
+- **Feeds and ledger are read once per Incursion** and shared by the three judges. The checks are deterministic, so reading them three times would only add load; the independence that matters is in the three model families.
+- **A hearing that fails before any judge rules** (headline lookup, evidence) is retried every 15 s while the Incursion is still votable. Judges that already voted are skipped, so a retry can't double-vote.
+- **ALERT is deferred.** The Clock supports it, but alerts share the 3-a-day restriction budget with Mirage extensions. Until phase 7 measures how often real headlines would trigger one, the budget stays for Mirage verdicts.
+
 ### 015 · How the agents use the Agent Kit (4 Dec)
 
 This is how DECISIONS 005 turned out in practice:

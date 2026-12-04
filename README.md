@@ -24,7 +24,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-**Phases 1 and 2 are done.** Every risky assumption is proven on testnet, and the Clock and five Bunkers are live on Hedera testnet, wired to SaucerSwap's own router and pool. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+**Phases 1 to 4 are done.** The Clock and five Bunkers are live on Hedera testnet, wired to SaucerSwap's own router and pool, and the full loop runs there: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 | What we proved | Where | Proof |
 |---|---|---|
@@ -32,6 +32,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | An agent pays the Herald per read with x402, with no human in the loop | Hedera testnet | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784%401796331123.642799060) |
 | The real Doomsday contracts on Hedera: two agents' buys settle on SaucerSwap, the third completes a herd and is held while the Clock strikes Midnight, a fourth agent is refused with `Sealed` | Hedera testnet | [settled](https://hashscan.io/testnet/transaction/0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28), [held + Midnight](https://hashscan.io/testnet/transaction/0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8), [refused](https://hashscan.io/testnet/transaction/0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7) |
 | Five AI agents on three vendors (Gemini, gpt-oss, Qwen) pay for one fake headline and all decide to sell; two sells fill, the third trips Midnight and is held, the last two are refused. Decisions are on HCS | Hedera testnet | [Chronicle topic](https://hashscan.io/testnet/topic/0.0.11727739), [held](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7), [refused](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
+| **The full Mirage drill.** A fake headline; the herd trips Midnight at +29 s; three judges on three model families each find it unsourced and refuted by the ledger, post their reasoning to HCS and vote MIRAGE; the halt is extended to its 15-minute cap at +45 s | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0xb532639f8b5a87b50d11bcde4ddb2041cd68fe91004a335913b70a90d9ea77c5), [deciding vote](https://hashscan.io/testnet/transaction/0xd4add0f5de89ac416f8c028230c706f1aeb3aefa2fb3413d6034c7ec1548e735), [rulings](https://hashscan.io/testnet/topic/0.0.11727740) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
 ## How the agents decide
@@ -45,6 +46,18 @@ Hedera's track asks for this. Each of the five Variants runs the same loop (`var
 5. **Obey.** The Bunker asks the Clock. The trade settles, is held (it completed a herd and struck Midnight), or is refused with `Sealed`. The outcome goes to Chronicle too.
 
 The models never touch keys, limits or the Clock. They only produce a decision that code checks and the contracts enforce.
+
+## How the Tribunal judges
+
+When the Clock trips an Incursion, the Tribunal (`tribunal/`) takes over:
+
+1. **Find the headline.** It reads the agents' own Chronicle decisions from just before the trip and takes the item most of the herd cited.
+2. **Read it.** Each judge pays Herald for its own copy with x402. Judges never see the `drill` label; they have to catch a fake on evidence.
+3. **Restate it.** The judge's model (Gemini 3.5 Flash, gpt-oss-120b or local Qwen) turns the headline into checkable claims in a strict template. It doesn't say whether the headline is true.
+4. **Check it, in code.** Is the story in the named outlet's own feed? Do two other outlets carry it? Does the ledger agree? Is Hedera mainnet still producing blocks, and did SaucerSwap's mainnet HBAR/USDC pool move the way the headline says? News is about the real network, so the ledger checks read mainnet.
+5. **Vote.** Any check fails: MIRAGE. Source and corroboration pass and the ledger agrees: REAL. Otherwise no vote. The reasoning goes to the Verdicts topic first, then the vote to the Clock. Two matching votes decide. MIRAGE keeps the halt for up to 15 minutes; nothing a judge says can end a halt early.
+
+A feed or mirror-node outage makes a check "unknown", never "fail", so an outage can't produce a MIRAGE. Details: [DECISIONS 016](docs/DECISIONS.md).
 
 ## Audit trail
 
@@ -65,7 +78,8 @@ npm ci
   && forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git && forge build)   # services read the ABIs
 cp .env.example .env              # fill in your Hedera testnet account and keys; never commit it
 npm run accounts -- all           # creates the role accounts into .env.accounts (git-ignored)
-npm run typecheck && npm test
+npm run typecheck && npm test     # unit tests, no network (this is what CI runs)
+npm run test:live                 # live: testnet + mainnet mirror, RSS, x402 (~0.004 HBAR), all three models
 
 npm run herald                    # paid news feed on :4021
 npm run herald:paid-read          # in another terminal: one x402-paid read as Variant Alpha
@@ -75,13 +89,26 @@ npm run topics                    # creates the HCS topics (Chronicle, Verdicts,
 npm run variants -- --once        # five AI agents wait for the next Herald item and act on it
 npm run topup                     # tops role accounts up from the operator for drills
 npm run publish -- "headline" https://url   # Mirage posts a signed, labelled drill item
+npm run tribunal                  # three judges watch the Clock for Incursions
+npm run drill:mirage              # with herald, variants and tribunal running: the full Mirage drill
 
 cd contracts
 forge install foundry-rs/forge-std@v1.17.0 --no-git
 forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git
 forge build && forge test         # unit, fuzz and invariant tests (no network)
-FOUNDRY_PROFILE=fork forge test    # against the real SaucerSwap pool over Hedera JSON-RPC
+FOUNDRY_PROFILE=fork forge test    # the real SaucerSwap pool, and the deployed Clock's own bytecode and state
 ```
+
+## Tests
+
+| Suite | Count | What it runs against |
+|---|---|---|
+| `forge test` | 57 | Unit, fuzz and 8 invariants (128 runs × 64 calls) |
+| `FOUNDRY_PROFILE=fork forge test` | 8 | Testnet fork: the real SaucerSwap pool, and the deployed Clock running herd → Midnight → 2-of-3 MIRAGE on its own bytecode and state |
+| `npm test` | 53 | Herald, sizing, the Tribunal's checks and parsers; no network |
+| `npm run test:live` | 26 | Real services only: both mirror nodes, the three RSS feeds, an x402 payment checked on the ledger, all three judge models, full judge rulings, and every claim about the first drill re-read from the chain |
+
+The product only ever talks to real services. Unit tests use fixed inputs: Foundry's use mock tokens and pools, and one Herald test replays a feed outage with scripted responses. Everything those stand in for is exercised for real by the fork and live suites.
 
 ## Layout
 
@@ -89,7 +116,10 @@ FOUNDRY_PROFILE=fork forge test    # against the real SaucerSwap pool over Heder
 |---|---|
 | `contracts/` | Solidity (Foundry). `src/spike/` is phase 1 code, frozen as deployed |
 | `herald/` | The x402-paid news feed |
-| `shared/` | Config, Hedera client, units, logging |
+| `variants/` | The five trader agents (Hedera Agent Kit) |
+| `tribunal/` | The three judges |
+| `drills/` | Drill scripts; `runs/` keeps each run's on-chain record |
+| `shared/` | Config, Hedera client, mirror node, feeds, x402, models, logging |
 | `ops/` | One-off operations, such as creating the role accounts |
 | `ports/bloxchain/` | The Bloxchain (ParticleCS) port on Base Sepolia |
 | `docs/` | Design, plan, decisions, spike results, audits |
