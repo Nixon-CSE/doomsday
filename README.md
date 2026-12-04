@@ -24,7 +24,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-**Phases 1 to 4 are done.** The Clock and five Bunkers are live on Hedera testnet, wired to SaucerSwap's own router and pool, and the full loop runs there: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+**Phases 1 to 4 are done, and the contracts are redeployed (v2) on a SaucerSwap V2 pool of our own,** which opened at the real mainnet HBAR price. The full loop runs on testnet: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 | What we proved | Where | Proof |
 |---|---|---|
@@ -33,6 +33,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | The real Doomsday contracts on Hedera: two agents' buys settle on SaucerSwap, the third completes a herd and is held while the Clock strikes Midnight, a fourth agent is refused with `Sealed` | Hedera testnet | [settled](https://hashscan.io/testnet/transaction/0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28), [held + Midnight](https://hashscan.io/testnet/transaction/0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8), [refused](https://hashscan.io/testnet/transaction/0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7) |
 | Five AI agents on three vendors (Gemini, gpt-oss, Qwen) pay for one fake headline and all decide to sell; two sells fill, the third trips Midnight and is held, the last two are refused. Decisions are on HCS | Hedera testnet | [Chronicle topic](https://hashscan.io/testnet/topic/0.0.11727739), [held](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7), [refused](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
 | **The full Mirage drill.** A fake headline; the herd trips Midnight at +29 s; three judges on three model families each find it unsourced and refuted by the ledger, post their reasoning to HCS and vote MIRAGE; the halt is extended to its 15-minute cap at +45 s | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0xb532639f8b5a87b50d11bcde4ddb2041cd68fe91004a335913b70a90d9ea77c5), [deciding vote](https://hashscan.io/testnet/transaction/0xd4add0f5de89ac416f8c028230c706f1aeb3aefa2fb3413d6034c7ec1548e735), [rulings](https://hashscan.io/testnet/topic/0.0.11727740) |
+| **v2 on our own pool.** A WHBAR/DUSD pool made through SaucerSwap's own factory at the mainnet price; the redeployed Clock measures the herd against every synced Bunker (60.53%, not 100%), holds the third buy, and refuses the fourth | Hedera testnet | [pool](https://hashscan.io/testnet/contract/0.0.11730405), [held + Midnight](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f), [refused](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
 ## How the agents decide
@@ -40,9 +41,9 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 Hedera's track asks for this. Each of the five Variants runs the same loop (`variants/src/agent.ts`):
 
 1. **Read.** Check Herald's free `/health` for new items; if there are any, pay 0.001 HBAR with x402 for the page.
-2. **Decide.** Its model (Gemini, gpt-oss or Qwen, one per agent) gets the agent's persona, its book (USDC, HBAR, pool price) and the new items, quoted as untrusted data. It must answer with a strict schema: `buy`, `sell` or `hold`, a size in USDC, the item ids it relied on, and a one-line reason. A timeout or an off-schema answer means hold.
+2. **Decide.** Its model (Gemini, gpt-oss or Qwen, one per agent) gets the agent's persona, its book (dollars, HBAR, pool price) and the new items, quoted as untrusted data. It must answer with a strict schema: `buy`, `sell` or `hold`, a size in USDC, the item ids it relied on, and a one-line reason. A timeout or an off-schema answer means hold.
 3. **Record.** The decision, model and reason go to the Chronicle topic, signed by the agent.
-4. **Act.** A buy or sell runs the Hedera Agent Kit tool `bunker_swap`. The tool clamps the size to the vault's per-trade cap and sets a 3% slippage floor from the pool price. It can only call the agent's own Bunker, and the kit's `HcsAuditTrailHook` logs the call with its transaction id and outcome.
+4. **Act.** A buy or sell runs the Hedera Agent Kit tool `bunker_swap`. The tool clamps the size to the vault's per-trade cap and sets a slippage floor 3% under what the pool itself would pay for that size. It can only call the agent's own Bunker, and the kit's `HcsAuditTrailHook` logs the call with its transaction id and outcome.
 5. **Obey.** The Bunker asks the Clock. The trade settles, is held (it completed a herd and struck Midnight), or is refused with `Sealed`. The outcome goes to Chronicle too.
 
 The models never touch keys, limits or the Clock. They only produce a decision that code checks and the contracts enforce.
@@ -66,7 +67,7 @@ A feed or mirror-node outage makes a check "unknown", never "fail", so an outage
 | Agent decisions and trade outcomes | HCS [`0.0.11727739`](https://hashscan.io/testnet/topic/0.0.11727739) (Chronicle; any one of the five agents can write) |
 | Tribunal verdicts | HCS [`0.0.11727740`](https://hashscan.io/testnet/topic/0.0.11727740) (any one of the three judges) |
 | News item hashes | HCS [`0.0.11727741`](https://hashscan.io/testnet/topic/0.0.11727741) (Herald only) |
-| Contracts | Clock [`0.0.11724790`](https://hashscan.io/testnet/contract/0.0.11724790) and five Bunkers, source verified on Sourcify (exact match); list in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
+| Contracts | v2 Clock [`0.0.11730449`](https://hashscan.io/testnet/contract/0.0.11730449) and five Bunkers on the drill pool [`0.0.11730405`](https://hashscan.io/testnet/contract/0.0.11730405), source verified on Sourcify (exact match); v1 and the list in [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
 
 ## Run it
 
@@ -84,7 +85,8 @@ npm run test:live                 # live: testnet + mainnet mirror, RSS, x402 (~
 npm run herald                    # paid news feed on :4021
 npm run herald:paid-read          # in another terminal: one x402-paid read as Variant Alpha
 npm run evm-addresses             # checks role EVM addresses against the mirror node
-npm run live-check                # funds the live Bunkers and runs the herd drill on testnet
+npm run drill-pool                # creates DUSD and the drill pool on SaucerSwap V2 (idempotent)
+npm run live-check                # funds and syncs the live Bunkers, then runs the herd drill on testnet
 npm run topics                    # creates the HCS topics (Chronicle, Verdicts, Herald log)
 npm run variants -- --once        # five AI agents wait for the next Herald item and act on it
 npm run topup                     # tops role accounts up from the operator for drills

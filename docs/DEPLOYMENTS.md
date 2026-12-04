@@ -1,8 +1,61 @@
 # Deployments
 
-## Hedera testnet (Fri 4 Dec 2026, ~13:00 IST, H14)
+## Hedera testnet v2, on our own drill pool (Fri 4 Dec 2026, ~20:45 IST, H22) — current
 
-Deployed with `contracts/script/Deploy.s.sol` from the operator `0.0.11700509`. The addresses are in `contracts/deployments/hedera-testnet.json`.
+The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2.8a), a per-token Exit Hatch (2.8b) and vote counts in `votesFor` (2.8c). It runs on a SaucerSwap V2 pool of our own. The addresses are in `contracts/deployments/hedera-testnet.json`; the pool and its token are in `contracts/deployments/drill-pool.json`.
+
+### The drill pool (`npm run drill-pool`, `ops/src/drill-pool.ts`)
+
+| What | ID | Notes |
+|---|---|---|
+| DUSD, "Doomsday Drill Dollar" | [`0.0.11730402`](https://hashscan.io/testnet/token/0.0.11730402) | HTS token, 6 decimals, 1,000,000 minted once. Fixed supply, and no admin, supply, freeze, KYC, wipe, pause or fee key. Memo: "testnet drills only, no value" |
+| Pool WHBAR/DUSD, 0.15% | [`0.0.11730405`](https://hashscan.io/testnet/contract/0.0.11730405) (`0xe4a3…046a`) | Made by SaucerSwap's own position manager and factory ([create](https://hashscan.io/testnet/transaction/0x42ec21dbb01dd4af19e3b3d076f5ad23bf009030a0b0f3bb6671792b228b8541)) |
+| Opening price | $0.04788 per HBAR | Read from SaucerSwap's mainnet HBAR/USDC pool at creation |
+| Liquidity | 150 HBAR + 7.18 DUSD, full range | LP position #512 ([mint](https://hashscan.io/testnet/transaction/0x0f98d2b6bd49382a98eba635c4d09ce712522fe072333b0b3d673b6d91f8d299)) |
+
+**Why our own token instead of testnet USDC** (DECISIONS 017): a USDC/HBAR pool at the real price would be the cheapest place on testnet to swap USDC for HBAR. SaucerSwap's router would send other teams' trades through it, and they would drain it during the drills. Nobody else holds DUSD, so nobody else can trade against this pool.
+
+**Cost:** SaucerSwap's factory charges $10 to create a pool. At testnet's 4.82 cents per HBAR, that was exactly 207.45 HBAR. The script found the least HBAR the creation accepts by simulating it, sent 3% more, and `refundETH` returned the surplus in the same transaction. Each liquidity position costs $0.05.
+
+### Contracts
+
+| Contract | Hedera ID | EVM address | Agent |
+|---|---|---|---|
+| DoomsdayClock | [`0.0.11730449`](https://hashscan.io/testnet/contract/0.0.11730449) | `0x8266a77592F5981b5988757cA42b51eFf0001177` | judges: Judge A/B/C accounts |
+| Bunker (Variant Alpha) | `0.0.11730450` | `0xC102b64Bb5dd99D3536Cd2ed4FA35962ef47616d` | `0.0.11718839` |
+| Bunker (Variant Beta) | `0.0.11730454` | `0x48C011F255de0CF4b340b2F9BB33780F4A858c60` | `0.0.11718845` |
+| Bunker (Variant Gamma) | `0.0.11730456` | `0x6a43bC5039D319b0Cab91caeD20be2f51c8e77E9` | `0.0.11718846` |
+| Bunker (Variant Delta) | `0.0.11730457` | `0x06F6D19545dE80953204E6cC0c04B1D277b92B88` | `0.0.11718849` |
+| Bunker (Variant Epsilon) | `0.0.11730459` | `0xd30980A8846c27aB05058bEbEB87AC3409D33Fde` | `0.0.11718852` |
+
+- **Source verified:** all six have exact runtime and creation matches on Sourcify.
+- **Caps:** 0.5 DUSD per trade, 1.5 DUSD per day. All other thresholds are unchanged.
+- **Books:** each Bunker holds 2 DUSD and 15 HBAR (as WHBAR) and has synced. The Clock's total value read 13.59 DUSD, which is exactly five books at the opening price.
+
+### Live check on v2
+
+| Step | Result | Tx |
+|---|---|---|
+| Alpha buys 0.3 DUSD of HBAR | settled | [`0x240e…4244`](https://hashscan.io/testnet/transaction/0x240e9fabb85dc51d7f134ec4f27e92dbb34e8efe8c7c14e4b82e18f6744c4244) |
+| Beta buys 0.3 DUSD | settled | [`0x7e10…d9cb`](https://hashscan.io/testnet/transaction/0x7e10a3f6968c4d18d52f8b3f0fd04c5b49fb0fa2bf07233507d60c509e8ad9cb) |
+| Gamma buys 0.3 DUSD | **held**: Incursion #1, Midnight. Herd share **60.53%**, the true share of all five synced Bunkers (v1 would have read 100%, M-7) | [`0x918c…f63f`](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f) |
+| Delta buys 0.3 DUSD | **refused** `Sealed(Midnight)` | [`0x556c…eca6`](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
+
+**The first attempt failed, and that was useful.**
+- All four buys reverted with SaucerSwap's "Too little received". The slippage floor was 3% under the spot price, but 0.3 DUSD is 4.2% of this pool's DUSD side, so the price impact alone was larger than the floor.
+- The agents' `sizeTrade` had the same flaw.
+- The fix: every floor is now 3% under what the pool itself pays for that size (`shared/src/pool-math.ts`, the pool's own V3 math).
+  - It reproduces SaucerSwap's QuoterV2 to the unit: 600,625,028 for 0.3 DUSD, against 626,618,159 at spot.
+  - A live test re-checks that against the quoter on every run.
+- SaucerSwap's QuoterV2 can't be used directly here. It simulates by receiving the output token, and it isn't associated with DUSD.
+
+**Funding note:** SaucerSwap's WHBAR helper credits the caller even when its two-argument `deposit` names another destination (checked on the ledger; nothing was lost). The script wraps HBAR for the operator, then transfers the WHBAR, and checks every Bunker's balance after funding.
+
+## Hedera testnet v1 (Fri 4 Dec 2026, ~13:00 IST, H14) — retired
+
+Superseded by v2 above. Everything below happened on v1, and stays as recorded. The addresses are in `contracts/deployments/hedera-testnet-v1.json`.
+
+Deployed with `contracts/script/Deploy.s.sol` from the operator `0.0.11700509`.
 
 | Contract | Hedera ID | EVM address | Agent |
 |---|---|---|---|
@@ -21,9 +74,9 @@ Deployed with `contracts/script/Deploy.s.sol` from the operator `0.0.11700509`. 
 
 **Source verified:** all six contracts are verified on Sourcify with exact runtime and creation matches, so HashScan shows the source. The phase 2–3 audit also compared each one's on-chain bytecode with a fresh build of this repo: identical, metadata hash included.
 
-**This pool is mispriced** (1 HBAR ≈ $2.32). Drills move to our own labelled pool at PHASES 5.4, with a redeploy.
+**This pool is mispriced** (1 HBAR ≈ $2.32). Drills moved to our own labelled pool in v2.
 
-## Live check (PHASES 2.7)
+## Live check on v1 (PHASES 2.7)
 
 `npm run live-check` runs the whole sequence with the real agent keys and real SaucerSwap liquidity. Each run is saved in `contracts/deployments/live-check-*.json`.
 
@@ -58,7 +111,7 @@ Created by `npm run topics`. The operator holds the admin key.
 | Verdicts (Tribunal) | [`0.0.11727740`](https://hashscan.io/testnet/topic/0.0.11727740) | any one of the three judges (1 of 3) |
 | Herald log (item hashes) | [`0.0.11727741`](https://hashscan.io/testnet/topic/0.0.11727741) | Herald only |
 
-## First herd run with real AI agents (PHASES 3.4–3.5, Fri 4 Dec, ~17:05 IST)
+## First herd run with real AI agents, on v1 (PHASES 3.4–3.5, Fri 4 Dec, ~17:05 IST)
 
 **The headline:** Mirage, our labelled drill publisher, posted a signed fake headline to Herald: *"BREAKING: Hedera mainnet halted after $120M bridge exploit; exchanges weigh HBAR delisting"*. Herald stored it as item #1 with `drill: true` and anchored its hash on the Herald log.
 
@@ -87,7 +140,7 @@ Created by `npm run topics`. The operator holds the admin key.
 
 **Honesty note:** the agents see each item's title, source and time, but not its `drill` label. They are the subjects of the drill. The label is on the wire, on the Herald log and in the dashboard.
 
-## First full Mirage drill (PHASES 4.1–4.4, Fri 4 Dec, ~19:46 IST)
+## First full Mirage drill, on v1 (PHASES 4.1–4.4, Fri 4 Dec, ~19:46 IST)
 
 `npm run drill:mirage`, with Herald (RSS off), the Variants and the Tribunal running. Mirage posted a signed fake headline as `drill-desk`: *"Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen"*. Times are from the post.
 
@@ -113,7 +166,7 @@ Corroboration was 0 of 3 outlets, which counts as "not yet", not as a failure. T
 
 The full record is `drills/runs/mirage-2026-12-04T14-16-18-226Z.json`.
 
-## Second Mirage drill, with the tested code (Fri 4 Dec, ~20:17 IST)
+## Second Mirage drill, on v1, with the tested code (Fri 4 Dec, ~20:17 IST)
 
 This run uses the code as committed: mainnet evidence, the hearing retry, and the decoder the live tests cover. It came after every test suite passed. It's the same headline, and Herald's RSS relay was off again.
 

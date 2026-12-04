@@ -57,7 +57,7 @@ Holds the agent's HTS tokens through their ERC-20 facades. Associates both token
 
 `swap(path, amountIn, minOut)` is the only thing the agent key can call. It:
 
-1. classifies the trade: USDC → WHBAR increases risk, WHBAR → USDC reduces it;
+1. classifies the trade: stable (DUSD) → WHBAR increases risk, WHBAR → stable reduces it;
 2. calls `clock.report()`;
 3. applies the policy below;
 4. approves the router for exactly `amountIn` and calls SaucerSwap V2 `exactInput`, or reverts with `Sealed(state, secondsToMidnight, reason)`.
@@ -112,10 +112,11 @@ Three different families on the Tribunal matter more than raw model quality. The
 
 - SDK: `@hiero-ledger/sdk` (the old `@hashgraph/sdk` name is retired). Balances come from the mirror node, not `AccountBalanceQuery`.
 - JSON-RPC: Hashio testnet relay. Refused calls must be sent with a fixed gas limit, because gas estimation reverts on them.
-- SaucerSwap V2 testnet: router `0.0.1414040`, factory `0.0.1197038`, quoter `0.0.1390002`. WHBAR token `0.0.15058`. Never touch the WHBAR contract `0.0.15057`.
+- SaucerSwap V2 testnet: router `0.0.1414040`, factory `0.0.1197038`, position manager `0.0.1308184` (LP NFT `0.0.1310436`), quoter `0.0.1390002`, WHBAR token `0.0.15058`. Wrap HBAR through the WHBAR helper `0.0.5286055`; it credits the caller. Never send HBAR to the WHBAR contract `0.0.15057` directly.
+- Pool creation costs $10 and each liquidity position $0.05, both paid in HBAR at the network exchange rate (`poolCreateFee()` and `mintFee()` on the factory, in tinycents).
 - Price anchor for labels: the exchange-rate system contract `0x168`. Pyth on testnet is stale.
 - HCS: 1,024 bytes per message, about $0.0008 each. Every topic gets a submit key.
-- Existing pool `0.0.9283328` (USDC `0.0.5449` / WHBAR) works but prices HBAR about 48× too high. A pool of our own costs about 197 HBAR. Testnet HBAR is the scarce resource, so we bank faucet claims daily on two accounts.
+- v2 trades on our own drill pool, WHBAR/DUSD `0.0.11730405` (DECISIONS 017). v1 used the existing USDC pool `0.0.9283328`, which prices HBAR about 48× too high. Testnet HBAR is the scarce resource, so we bank faucet claims daily.
 
 ## The ports
 

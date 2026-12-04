@@ -2,6 +2,17 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 017 · Our own drill pool, priced by mainnet, in a drill dollar (4 Dec)
+
+The v1 contracts traded on SaucerSwap's testnet USDC/HBAR pool, which prices HBAR about 48× too high. For v2 we made our own pool through SaucerSwap's own factory and position manager:
+- **The pair is HBAR against DUSD, a drill dollar we issue, not testnet USDC.** A USDC/HBAR pool at the real price would be the cheapest place on testnet to swap USDC for HBAR. SaucerSwap's router would send other teams' trades through it this weekend, and they would drain it mid-drill. Nobody else holds DUSD, so the pool only moves when our agents and drills trade.
+- **DUSD can't be changed by anyone, including us.** It's an HTS token with a fixed supply minted once, and no admin, supply, freeze, KYC, wipe, pause or fee key. The memo and the name say it's a testnet drill token with no value.
+- **It opened at the real price,** read from SaucerSwap's mainnet HBAR/USDC pool. From then on, its price is whatever our agents' trades make it, which is the point: a herd moves a thin pool.
+- **One full-range position (150 HBAR + 7.18 DUSD),** so there is liquidity at every price. A Collapse drill can push the price down 40% or more without the pool running dry, and our swap math is exact on it.
+- **Slippage floors come from the pool's own math, not the spot price.** On a pool this size a 0.3 DUSD trade moves the price about 4%, so a 3% floor under spot would refuse every trade. SaucerSwap's QuoterV2 can't quote into DUSD (it simulates by receiving the output token and isn't associated with it), so we compute what the pool computes, and a live test holds that to the quoter's own numbers.
+- **The ledger checks still read mainnet** (DECISIONS 016). This pool is our trading venue, not a price reference.
+- The pool cost $10 to create (207.45 HBAR at testnet's rate), and each position $0.05.
+
 ### 016 · How the Tribunal judges (4 Dec)
 
 This is how D4 (DECISIONS 012) and M5 turned out in code (`tribunal/`):
