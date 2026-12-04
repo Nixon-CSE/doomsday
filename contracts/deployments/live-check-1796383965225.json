@@ -1,0 +1,104 @@
+[
+  {
+    "step": "associate VARIANT_ALPHA bunker",
+    "tx": "0xa5852edc02c411c7672cac57e75e1070c6619606b9b81cc01e5bc135ccc38408",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xa5852edc02c411c7672cac57e75e1070c6619606b9b81cc01e5bc135ccc38408"
+  },
+  {
+    "step": "fund VARIANT_ALPHA bunker with USDC",
+    "tx": "0x7a9ea27edd952a450b3d915cdb550ca9407ee429edd1fd56afc5465b10fc8118",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7a9ea27edd952a450b3d915cdb550ca9407ee429edd1fd56afc5465b10fc8118"
+  },
+  {
+    "step": "associate VARIANT_BETA bunker",
+    "tx": "0x3170f79662ed4a0c0e6d4e3e08f4d55c8fa1556d8af491377eadc4d7a0536779",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x3170f79662ed4a0c0e6d4e3e08f4d55c8fa1556d8af491377eadc4d7a0536779"
+  },
+  {
+    "step": "fund VARIANT_BETA bunker with USDC",
+    "tx": "0xf73e20a18855e511aa8b655ee918bd20bb4c1ac06036135de38855555931b248",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xf73e20a18855e511aa8b655ee918bd20bb4c1ac06036135de38855555931b248"
+  },
+  {
+    "step": "associate VARIANT_GAMMA bunker",
+    "tx": "0xb194e47e809b005f5227f950b3528b88718875f3231ef53e7ee00e4a5baec08b",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xb194e47e809b005f5227f950b3528b88718875f3231ef53e7ee00e4a5baec08b"
+  },
+  {
+    "step": "associate VARIANT_DELTA bunker",
+    "tx": "0x0c829a5282b97e5d24536a7da777ddfa4499cac83c01fffe08437faffbd873f1",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x0c829a5282b97e5d24536a7da777ddfa4499cac83c01fffe08437faffbd873f1"
+  },
+  {
+    "step": "associate VARIANT_EPSILON bunker",
+    "tx": "0x6cccf8b13d7149804884939cca1a96f46e983be038b6809fcea3cb3654e75488",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x6cccf8b13d7149804884939cca1a96f46e983be038b6809fcea3cb3654e75488"
+  },
+  {
+    "step": "operator approves router for VARIANT_ALPHA",
+    "tx": "0xc9684fe13623c355743a3a28599feaa58d82cbfa4534355f0bb080c4dc92d86b",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xc9684fe13623c355743a3a28599feaa58d82cbfa4534355f0bb080c4dc92d86b"
+  },
+  {
+    "step": "seed VARIANT_ALPHA bunker with HBAR",
+    "tx": "0x5e1709ff49bc65a3d5a6cc6d01aaabb673388f3979216bf332fd2a239ee63f3e",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x5e1709ff49bc65a3d5a6cc6d01aaabb673388f3979216bf332fd2a239ee63f3e"
+  },
+  {
+    "step": "operator approves router for VARIANT_BETA",
+    "tx": "0x410ce3d1d109e6c06b4b4fe2973391c37b0cdae23cb44957d2e6ae117605e355",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x410ce3d1d109e6c06b4b4fe2973391c37b0cdae23cb44957d2e6ae117605e355"
+  },
+  {
+    "step": "seed VARIANT_BETA bunker with HBAR",
+    "tx": "0x6ea3a35b0cceb695a2e7d2ea2fd457ad174608d4e47e117ba40add518c44e5ef",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x6ea3a35b0cceb695a2e7d2ea2fd457ad174608d4e47e117ba40add518c44e5ef"
+  },
+  {
+    "step": "operator approves router for VARIANT_GAMMA",
+    "tx": "0xb054f8f6909ce29bc992e2440052e65ce1899972f7166a01adaf6d68d11a2d04",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xb054f8f6909ce29bc992e2440052e65ce1899972f7166a01adaf6d68d11a2d04"
+  },
+  {
+    "step": "seed VARIANT_GAMMA bunker with HBAR",
+    "tx": "0xbab376a1217ed50856eb5b0fb81ac604b43b53a4d6527a16f9ae412c2f709bf8",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xbab376a1217ed50856eb5b0fb81ac604b43b53a4d6527a16f9ae412c2f709bf8"
+  },
+  {
+    "step": "operator approves router for VARIANT_DELTA",
+    "tx": "0x53617079781e76f2da7881ac2511416bbf7f0e16ddb3e3e2c191798de91ff8ed",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x53617079781e76f2da7881ac2511416bbf7f0e16ddb3e3e2c191798de91ff8ed"
+  },
+  {
+    "step": "seed VARIANT_DELTA bunker with HBAR",
+    "tx": "0x4dc757fc7ffa5eee1bb975c389cc4a6d2d2d2230325b0708e72b50f1950a1300",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x4dc757fc7ffa5eee1bb975c389cc4a6d2d2d2230325b0708e72b50f1950a1300"
+  },
+  {
+    "step": "operator approves router for VARIANT_EPSILON",
+    "tx": "0x5ddb1b2e4ec2f0a40c0f3b5f694fc60cc1c20dacfdf0a2749ebf36bd535dc74a",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x5ddb1b2e4ec2f0a40c0f3b5f694fc60cc1c20dacfdf0a2749ebf36bd535dc74a"
+  },
+  {
+    "step": "seed VARIANT_EPSILON bunker with HBAR",
+    "tx": "0xeceb4c78ce2fd26e701b86f8c68fa2f8d72a783907cd4cf38bde88fce5f8038c",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xeceb4c78ce2fd26e701b86f8c68fa2f8d72a783907cd4cf38bde88fce5f8038c"
+  }
+]

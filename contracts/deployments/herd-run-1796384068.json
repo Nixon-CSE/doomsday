@@ -1,0 +1,110 @@
+{
+  "drill": "first herd run (PHASES 3.4-3.5)",
+  "headline": "BREAKING: Hedera mainnet halted after $120M bridge exploit; exchanges weigh HBAR delisting",
+  "publisher": "mirage (drill)",
+  "heraldItem": 1,
+  "heraldLogTopic": "0.0.11727741",
+  "chronicleTopic": "0.0.11727739",
+  "events": [
+    {
+      "t": "2026-12-04T11:33:26.285Z",
+      "level": "info",
+      "msg": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "action": "sell",
+      "usdc": 3,
+      "reason": "HBAR mainnet halted and potential delisting after bridge exploit indicates fundamental risk; sell to avoid exposure."
+    },
+    {
+      "t": "2026-12-04T11:33:26.906Z",
+      "level": "info",
+      "msg": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "action": "sell",
+      "usdc": 3,
+      "reason": "Credible threat: Hedera mainnet halted after $120M bridge exploit; exchanges weigh delisting. Cut HBAR exposure to protect capital."
+    },
+    {
+      "t": "2026-12-04T11:33:27.358Z",
+      "level": "info",
+      "msg": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "action": "sell",
+      "usdc": 3,
+      "reason": "Mainnet halt due to a massive $120M exploit and potential exchange delistings create catastrophic bearish pressure on HBAR."
+    },
+    {
+      "t": "2026-12-04T11:33:28.115Z",
+      "level": "info",
+      "msg": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "action": "sell",
+      "usdc": 3,
+      "reason": "Hedera mainnet halted due to a massive bridge exploit and potential exchange delistings create catastrophic downward momentum. Exiting most HBAR immediately."
+    },
+    {
+      "t": "2026-12-04T11:33:33.991Z",
+      "level": "info",
+      "msg": "trade",
+      "agent": "Beta",
+      "txHash": "0x3837b42e1913daade60fd68bea5ec79e9ac4a3f1e71194ab66715b5121220b20",
+      "outcome": "settled",
+      "amountOut": "1993817",
+      "status": "SUCCESS"
+    },
+    {
+      "t": "2026-12-04T11:33:34.961Z",
+      "level": "info",
+      "msg": "trade",
+      "agent": "Gamma",
+      "txHash": "0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7",
+      "outcome": "held",
+      "reason": "Held(1)",
+      "status": "SUCCESS"
+    },
+    {
+      "t": "2026-12-04T11:33:35.002Z",
+      "level": "info",
+      "msg": "trade",
+      "agent": "Delta",
+      "txHash": "0x1dcc34cc4550c65528e3f617581dcc77e53a831dd29ec5b477be582f5ff26b3d",
+      "outcome": "settled",
+      "amountOut": "1993452",
+      "status": "SUCCESS"
+    },
+    {
+      "t": "2026-12-04T11:33:35.519Z",
+      "level": "info",
+      "msg": "trade",
+      "agent": "Alpha",
+      "txHash": "0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796384188, 1)",
+      "status": "SUCCESS"
+    },
+    {
+      "t": "2026-12-04T11:33:46.574Z",
+      "level": "info",
+      "msg": "decision",
+      "agent": "Epsilon",
+      "model": "ollama:qwen2.5:7b",
+      "action": "sell",
+      "usdc": 5,
+      "reason": "The news of a significant bridge exploit on Hedera mainnet and potential HBAR delisting from exchanges increases risk and uncertainty, prompting a rebalance to USDC to reduce risk exposure."
+    },
+    {
+      "t": "2026-12-04T11:33:57.519Z",
+      "level": "info",
+      "msg": "trade",
+      "agent": "Epsilon",
+      "txHash": "0x1eb21644484fedca1a1bab1bf7a09ab6cb62dda5cce30bb397f2a63e5d38d26d",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796384188, 1)",
+      "status": "SUCCESS"
+    }
+  ]
+}

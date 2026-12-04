@@ -4,6 +4,7 @@
  *
  *   npm run live-check            # fund (if needed), then run the herd drill
  *   npm run live-check -- fund    # only associate and fund the Bunkers
+ *   npm run live-check -- seed    # fund, then give each Bunker ~3 USDC of HBAR so the herd can sell
  *
  * Writes every transaction to contracts/deployments/live-check-<timestamp>.json.
  */
@@ -43,6 +44,9 @@ const VAULT_ABI = abi("BunkerVault");
 const ERC20_ABI = [
   { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "function", name: "transfer", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
+] as const satisfies Abi;
+const APPROVE_ABI = [
+  { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
 ] as const satisfies Abi;
 const ROUTER_ABI = [
   {
@@ -163,6 +167,47 @@ async function fund(): Promise<void> {
   }
 }
 
+/** Gives each Bunker some HBAR too (operator buys it on SaucerSwap, delivered straight to the vault),
+ *  so the herd can sell as well as buy. Tops up to roughly `usdcEach` worth of HBAR. */
+async function seedHbar(usdcEach: bigint): Promise<void> {
+  const usdcPerHbar = (await client.readContract({
+    address: deployment.clock,
+    abi: CLOCK_ABI,
+    functionName: "quoteStable",
+    args: [100_000_000n],
+  })) as bigint;
+  for (const agent of AGENTS) {
+    const bunker = deployment.bunkers[agent]!;
+    const held = (await client.readContract({ address: deployment.whbar, abi: ERC20_ABI, functionName: "balanceOf", args: [bunker] })) as bigint;
+    const heldUsdc = (held * usdcPerHbar) / 100_000_000n;
+    if (heldUsdc >= usdcEach / 2n) continue;
+    const spend = usdcEach - heldUsdc;
+    await send(`operator approves router for ${agent}`, operatorWallet, {
+      to: deployment.usdc,
+      data: encodeFunctionData({ abi: APPROVE_ABI, functionName: "approve", args: [deployment.router, spend] }),
+      gas: 1_000_000n,
+    });
+    const expected = (spend * 100_000_000n) / usdcPerHbar;
+    await send(`seed ${agent} bunker with HBAR`, operatorWallet, {
+      to: deployment.router,
+      data: encodeFunctionData({
+        abi: ROUTER_ABI,
+        functionName: "exactInput",
+        args: [
+          {
+            path: encodePacked(["address", "uint24", "address"], [deployment.usdc, 3000, deployment.whbar]),
+            recipient: bunker,
+            deadline: BigInt(Math.floor(Date.now() / 1000) + 300),
+            amountIn: spend,
+            amountOutMinimum: (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n,
+          },
+        ],
+      }),
+      gas: SWAP_GAS,
+    });
+  }
+}
+
 async function buyAs(agent: (typeof AGENTS)[number], gas: bigint): Promise<Step> {
   const wallet = createWalletClient({
     account: privateKeyToAccount(hex(env[`${agent}_PRIVATE_KEY_HEX`])),
@@ -231,7 +276,8 @@ async function herdDrill(): Promise<void> {
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? "all";
   await fund();
-  if (mode !== "fund") await herdDrill();
+  if (mode === "seed") await seedHbar(3_000_000n);
+  if (mode === "all") await herdDrill();
   const out = resolve(CONTRACTS, `deployments/live-check-${Date.now()}.json`);
   writeFileSync(out, `${JSON.stringify(steps, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`);
   log.info("saved", { file: out });
