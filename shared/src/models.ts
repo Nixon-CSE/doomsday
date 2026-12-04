@@ -27,6 +27,15 @@ export const MODELS = {
 
 export const modelLabel = (spec: ModelSpec) => `${spec.vendor}:${spec.model}`;
 
+/**
+ * The Qwen model Ollama serves here. A laptop runs qwen2.5:7b; a small always-on VM runs
+ * qwen2.5:3b, which classified every test headline the same way at half the time (DECISIONS 020).
+ * The family stays the same, so the judges and the herd keep three families either way.
+ */
+export function withQwen(spec: ModelSpec, model = process.env.QWEN_MODEL): ModelSpec {
+  return spec.vendor === "ollama" && model ? { vendor: "ollama", model } : spec;
+}
+
 function languageModel(spec: ModelSpec): LanguageModel {
   switch (spec.vendor) {
     case "google": {

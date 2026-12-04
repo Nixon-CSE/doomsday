@@ -14,7 +14,7 @@ const TARGETS: Record<string, number> = {
   VARIANT_GAMMA: 40,
   VARIANT_DELTA: 40,
   VARIANT_EPSILON: 40,
-  HERALD: 10, // pays an HCS anchor (~0.005 HBAR) for every item
+  HERALD: 25, // an HCS anchor per item (~0.005 HBAR), and the keeper's pokes (~0.065 HBAR, at most ~8 HBAR a day)
   JUDGE_A: 10,
   JUDGE_B: 10,
   JUDGE_C: 10,

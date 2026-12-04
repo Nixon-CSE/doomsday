@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import {
   MODELS,
   Mirror,
+  withQwen,
   REPO_ROOT,
   accountId,
   createLogger,
@@ -81,7 +82,9 @@ const INCURSION_TOPIC = keccak256(toHex("IncursionTripped(uint64,uint8,uint256,u
 
 const read = <T>(functionName: string) => publicClient.readContract({ address: deployment.clock, abi: clockAbi, functionName }) as Promise<T>;
 
-const judges = JUDGES.map(({ name, model }) => {
+// Models resolve after loadEnv, so QWEN_MODEL from .env counts.
+const judges = JUDGES.map(({ name, model: preferred }) => {
+  const model = withQwen(preferred);
   const key = env[`JUDGE_${name}_PRIVATE_KEY_HEX`]!;
   const id = env[`JUDGE_${name}_ACCOUNT_ID`]!;
   return new Judge({
@@ -110,7 +113,7 @@ async function main(): Promise<void> {
     }
   });
   const [herdWindow, maxMidnight] = await Promise.all([read<number>("herdWindow"), read<number>("maxMidnight")]);
-  log.info("tribunal ready", { clock: deployment.clock, verdicts: topics.verdicts, judges: JUDGES.map((j) => `${j.name}:${j.model.model}`) });
+  log.info("tribunal ready", { clock: deployment.clock, verdicts: topics.verdicts, judges: judges.map((j) => j.label) });
 
   // Incursion id -> when it may be heard again (Infinity once heard).
   const heard = new Map<bigint, number>();

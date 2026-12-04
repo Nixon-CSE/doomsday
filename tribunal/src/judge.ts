@@ -69,6 +69,11 @@ export class Judge {
     this.#paidFetch = paidFetcher(cfg.accountId, cfg.privateKeyHex, cfg.maxPriceTinybars);
   }
 
+  /** "A:gemini-3.5-flash": who this judge is and which model it runs. */
+  get label(): string {
+    return `${this.#cfg.name}:${this.#cfg.model.model}`;
+  }
+
   get name(): string {
     return `judge-${this.#cfg.name.toLowerCase()}`;
   }

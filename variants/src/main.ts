@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { REPO_ROOT, accountId, createLogger, loadEnv, privateKeyHex, testnetClient } from "@doomsday/shared";
+import { REPO_ROOT, accountId, createLogger, loadEnv, privateKeyHex, testnetClient, withQwen } from "@doomsday/shared";
 import { type Abi, type Address, createPublicClient, createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { hederaTestnet } from "viem/chains";
@@ -68,7 +68,7 @@ const publicClient = createPublicClient({ chain: hederaTestnet, transport });
 const vaultAbi = abi("BunkerVault");
 const clockAbi = abi("DoomsdayClock");
 
-const variants = PERSONAS.map((persona) => {
+const variants = PERSONAS.map((p) => ({ ...p, model: withQwen(p.model) })).map((persona) => {
   const id = env[`${persona.key}_ACCOUNT_ID`]!;
   const key = env[`${persona.key}_PRIVATE_KEY_HEX`]!;
   const vault = deployment.bunkers[persona.key];
