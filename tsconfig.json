@@ -28,6 +28,8 @@
     "drills/src",
     "shared/test",
     "drills/test",
-    "ops/test"
+    "ops/test",
+    "keeper/src",
+    "keeper/test"
   ]
 }

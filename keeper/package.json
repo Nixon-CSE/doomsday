@@ -1,0 +1,11 @@
+{
+  "name": "@doomsday/keeper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@doomsday/shared": "*",
+    "viem": "2.58.8",
+    "zod": "4.6.7"
+  }
+}

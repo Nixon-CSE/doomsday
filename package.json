@@ -8,6 +8,7 @@
     "herald",
     "variants",
     "tribunal",
+    "keeper",
     "drills",
     "ports/bloxchain"
   ],
@@ -16,7 +17,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test shared/test/*.test.ts herald/test/*.test.ts variants/test/*.test.ts tribunal/test/*.test.ts",
+    "test": "node --import tsx --test shared/test/*.test.ts herald/test/*.test.ts variants/test/*.test.ts tribunal/test/*.test.ts keeper/test/*.test.ts",
     "accounts": "tsx ops/src/create-accounts.ts",
     "herald": "tsx herald/src/main.ts",
     "herald:paid-read": "tsx herald/scripts/paid-read.ts",
@@ -31,7 +32,9 @@
     "test:live": "node --import tsx --test --test-concurrency=1 shared/test/live/*.test.ts herald/test/live/*.test.ts ops/test/live/*.test.ts tribunal/test/live/*.test.ts drills/test/live/*.test.ts",
     "drill-pool": "tsx ops/src/drill-pool.ts",
     "drill:collapse": "tsx drills/src/collapse.ts",
-    "drill:replay": "tsx drills/src/replay.ts"
+    "drill:replay": "tsx drills/src/replay.ts",
+    "keeper": "tsx keeper/src/main.ts",
+    "drill:spike": "tsx drills/src/spike.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
