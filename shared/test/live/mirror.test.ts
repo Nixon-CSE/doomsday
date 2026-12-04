@@ -5,7 +5,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { keccak256, toHex } from "viem";
-import deployment from "../../../contracts/deployments/hedera-testnet.json" with { type: "json" };
+// Anchored to records on the first Clock (v1) and the testnet USDC pool it used.
+import deployment from "../../../contracts/deployments/hedera-testnet-v1.json" with { type: "json" };
 import topics from "../../../contracts/deployments/hcs-topics.json" with { type: "json" };
 import { Mirror, toSeconds } from "../../src/mirror.ts";
 

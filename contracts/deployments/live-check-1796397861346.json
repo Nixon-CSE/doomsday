@@ -1,0 +1,184 @@
+[
+  {
+    "step": "fund VARIANT_ALPHA bunker with 15 WHBAR",
+    "tx": "0x009d6c9c79d268c6c2198d85aea469438206a06bc3fbb7b71ea6f6533cf60609",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x009d6c9c79d268c6c2198d85aea469438206a06bc3fbb7b71ea6f6533cf60609"
+  },
+  {
+    "step": "sync VARIANT_ALPHA bunker",
+    "tx": "0x95d5aaca88065b0e41f4974de866bdbb4350fb69eea2eee1fd42047af2c3d19d",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x95d5aaca88065b0e41f4974de866bdbb4350fb69eea2eee1fd42047af2c3d19d",
+    "detail": {
+      "Synced": {
+        "bunker": "0xC102b64Bb5dd99D3536Cd2ed4FA35962ef47616d",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "associate VARIANT_BETA bunker",
+    "tx": "0x9d3960b28dd1c6dd9ca98fab268e68a05fa9fb7f8442ee772f3535343cd64f1b",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x9d3960b28dd1c6dd9ca98fab268e68a05fa9fb7f8442ee772f3535343cd64f1b",
+    "detail": {
+      "Associated": {
+        "token": "0x0000000000000000000000000000000000003aD2"
+      }
+    }
+  },
+  {
+    "step": "fund VARIANT_BETA bunker with DUSD",
+    "tx": "0xe8dbd9d688ef6d646255480f1db86ae789d86270fcb495c674552b68fc3631dc",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xe8dbd9d688ef6d646255480f1db86ae789d86270fcb495c674552b68fc3631dc"
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0xad03ef19ad9141bb937484dfb7567bfa8633a937c7c3d88d0d42470dc7d63c49",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xad03ef19ad9141bb937484dfb7567bfa8633a937c7c3d88d0d42470dc7d63c49"
+  },
+  {
+    "step": "fund VARIANT_BETA bunker with 15 WHBAR",
+    "tx": "0x3896b6a1b14c3cedc7a3ae93eb0bc5063eadc52687b65c97d82ba201ccaab0e3",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x3896b6a1b14c3cedc7a3ae93eb0bc5063eadc52687b65c97d82ba201ccaab0e3"
+  },
+  {
+    "step": "sync VARIANT_BETA bunker",
+    "tx": "0xd926ed52da04e7e882642f9ee61d4b1da55e609ca423d06aca437b2dfa6d0112",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xd926ed52da04e7e882642f9ee61d4b1da55e609ca423d06aca437b2dfa6d0112",
+    "detail": {
+      "Synced": {
+        "bunker": "0x48C011F255de0CF4b340b2F9BB33780F4A858c60",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "associate VARIANT_GAMMA bunker",
+    "tx": "0x45559104c8bf51ef5772d099b8b9b431ee662ca2d9f5a070bdd8e4eb98c19205",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x45559104c8bf51ef5772d099b8b9b431ee662ca2d9f5a070bdd8e4eb98c19205",
+    "detail": {
+      "Associated": {
+        "token": "0x0000000000000000000000000000000000003aD2"
+      }
+    }
+  },
+  {
+    "step": "fund VARIANT_GAMMA bunker with DUSD",
+    "tx": "0x377df15fe88f3f61be338d07f486656b7d1770a2d29d1af7bbb375780a91ba24",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x377df15fe88f3f61be338d07f486656b7d1770a2d29d1af7bbb375780a91ba24"
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0x5589add66236af6ba1d2b3617638e8d03275a8b76c5ac0a1c3f19d9acb963edc",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x5589add66236af6ba1d2b3617638e8d03275a8b76c5ac0a1c3f19d9acb963edc"
+  },
+  {
+    "step": "fund VARIANT_GAMMA bunker with 15 WHBAR",
+    "tx": "0x7fc7a86540d3ea25723fe006ba5d87838a524553df5213cc94a91ba667ae84eb",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7fc7a86540d3ea25723fe006ba5d87838a524553df5213cc94a91ba667ae84eb"
+  },
+  {
+    "step": "sync VARIANT_GAMMA bunker",
+    "tx": "0x05e935c03b9133629919d233d4ebb555d34f2174245f663ca6f5779f30f93d2a",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x05e935c03b9133629919d233d4ebb555d34f2174245f663ca6f5779f30f93d2a",
+    "detail": {
+      "Synced": {
+        "bunker": "0x6a43bC5039D319b0Cab91caeD20be2f51c8e77E9",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "associate VARIANT_DELTA bunker",
+    "tx": "0xaae1e5f12bb2c56ca57f5439043a85d88b6692b7dd60944c2b995e1802fb97f5",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xaae1e5f12bb2c56ca57f5439043a85d88b6692b7dd60944c2b995e1802fb97f5",
+    "detail": {
+      "Associated": {
+        "token": "0x0000000000000000000000000000000000003aD2"
+      }
+    }
+  },
+  {
+    "step": "fund VARIANT_DELTA bunker with DUSD",
+    "tx": "0x53986aa4991c2b7c5a8e9b2084ad59efd95ed363a7c63df8407a438e6423b968",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x53986aa4991c2b7c5a8e9b2084ad59efd95ed363a7c63df8407a438e6423b968"
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0x57f60045dbffe3c7881b200b4bf63a1d7f409a531cea60f5fdfccb1d1e56bc56",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x57f60045dbffe3c7881b200b4bf63a1d7f409a531cea60f5fdfccb1d1e56bc56"
+  },
+  {
+    "step": "fund VARIANT_DELTA bunker with 15 WHBAR",
+    "tx": "0x04081b0029e27b60a4779da03ac9fdf753fa8c45f7d0fc6642e1e505e62efa1e",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x04081b0029e27b60a4779da03ac9fdf753fa8c45f7d0fc6642e1e505e62efa1e"
+  },
+  {
+    "step": "sync VARIANT_DELTA bunker",
+    "tx": "0xbdf838235771190d8ecdb0906cbb55c49fd65d1cb5ab5638862214e806e94dbf",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xbdf838235771190d8ecdb0906cbb55c49fd65d1cb5ab5638862214e806e94dbf",
+    "detail": {
+      "Synced": {
+        "bunker": "0x06F6D19545dE80953204E6cC0c04B1D277b92B88",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "associate VARIANT_EPSILON bunker",
+    "tx": "0xfd1d8be5c1476f3e780a458e1c656b66b9bd2f7a3d5112c04f2eb92daccd4c1e",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xfd1d8be5c1476f3e780a458e1c656b66b9bd2f7a3d5112c04f2eb92daccd4c1e",
+    "detail": {
+      "Associated": {
+        "token": "0x0000000000000000000000000000000000003aD2"
+      }
+    }
+  },
+  {
+    "step": "fund VARIANT_EPSILON bunker with DUSD",
+    "tx": "0xbd552f7e45e15481d2674edada753b416571cbca393676b47bb6d4cb48472fe1",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xbd552f7e45e15481d2674edada753b416571cbca393676b47bb6d4cb48472fe1"
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0x1f29df1a5a4321cad5904250544117cc6a5ab321514fc4feb9c3e380cb54ffc1",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1f29df1a5a4321cad5904250544117cc6a5ab321514fc4feb9c3e380cb54ffc1"
+  },
+  {
+    "step": "fund VARIANT_EPSILON bunker with 15 WHBAR",
+    "tx": "0x1da73cf013c8669cb45cfc20fb5c9267ef86a6a70bede1e04a1955d12d809875",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1da73cf013c8669cb45cfc20fb5c9267ef86a6a70bede1e04a1955d12d809875"
+  },
+  {
+    "step": "sync VARIANT_EPSILON bunker",
+    "tx": "0xf7729820d10ff38d0e3afc6d1c5eabe2e4d0e8a628befc8c29a76cd190a44229",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xf7729820d10ff38d0e3afc6d1c5eabe2e4d0e8a628befc8c29a76cd190a44229",
+    "detail": {
+      "Synced": {
+        "bunker": "0xd30980A8846c27aB05058bEbEB87AC3409D33Fde",
+        "holdingsValue": "2718140"
+      }
+    }
+  }
+]

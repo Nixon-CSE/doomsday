@@ -16,7 +16,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test herald/test/*.test.ts variants/test/*.test.ts tribunal/test/*.test.ts",
+    "test": "node --import tsx --test shared/test/*.test.ts herald/test/*.test.ts variants/test/*.test.ts tribunal/test/*.test.ts",
     "accounts": "tsx ops/src/create-accounts.ts",
     "herald": "tsx herald/src/main.ts",
     "herald:paid-read": "tsx herald/scripts/paid-read.ts",
@@ -28,7 +28,9 @@
     "topup": "tsx ops/src/topup.ts",
     "tribunal": "tsx tribunal/src/main.ts",
     "drill:mirage": "tsx drills/src/mirage.ts",
-    "test:live": "node --import tsx --test --test-concurrency=1 shared/test/live/*.test.ts herald/test/live/*.test.ts tribunal/test/live/*.test.ts drills/test/live/*.test.ts"
+    "test:live": "node --import tsx --test --test-concurrency=1 shared/test/live/*.test.ts herald/test/live/*.test.ts ops/test/live/*.test.ts tribunal/test/live/*.test.ts drills/test/live/*.test.ts",
+    "drill-pool": "tsx ops/src/drill-pool.ts",
+    "drill:collapse": "tsx drills/src/collapse.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",

@@ -1,0 +1,147 @@
+[
+  {
+    "step": "sync VARIANT_ALPHA bunker",
+    "tx": "0xa27e1087f0bb53eb9f1ee7799eee90d00065d485d69131081dc03eb13132e790",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xa27e1087f0bb53eb9f1ee7799eee90d00065d485d69131081dc03eb13132e790",
+    "detail": {
+      "Synced": {
+        "bunker": "0xC102b64Bb5dd99D3536Cd2ed4FA35962ef47616d",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "sync VARIANT_BETA bunker",
+    "tx": "0x7495e8dbad61dba93f573f5e02c1d133e473d1113e9fa62b0f2988528a2113ad",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7495e8dbad61dba93f573f5e02c1d133e473d1113e9fa62b0f2988528a2113ad",
+    "detail": {
+      "Synced": {
+        "bunker": "0x48C011F255de0CF4b340b2F9BB33780F4A858c60",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "sync VARIANT_GAMMA bunker",
+    "tx": "0xda0051a63e5a780a3ae430add6822bc0e22593134829500935acca1065b00475",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xda0051a63e5a780a3ae430add6822bc0e22593134829500935acca1065b00475",
+    "detail": {
+      "Synced": {
+        "bunker": "0x6a43bC5039D319b0Cab91caeD20be2f51c8e77E9",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "sync VARIANT_DELTA bunker",
+    "tx": "0x1bc389f5f2cf3c0a1b5e36228508b88e8210e314e518903eabc25d4472e228f0",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1bc389f5f2cf3c0a1b5e36228508b88e8210e314e518903eabc25d4472e228f0",
+    "detail": {
+      "Synced": {
+        "bunker": "0x06F6D19545dE80953204E6cC0c04B1D277b92B88",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "sync VARIANT_EPSILON bunker",
+    "tx": "0x1bf1f470ac7a9b773c7cfb19bf67a72780ea0cb2df05f2a87ecc426a2a1d23c4",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x1bf1f470ac7a9b773c7cfb19bf67a72780ea0cb2df05f2a87ecc426a2a1d23c4",
+    "detail": {
+      "Synced": {
+        "bunker": "0xd30980A8846c27aB05058bEbEB87AC3409D33Fde",
+        "holdingsValue": "2718140"
+      }
+    }
+  },
+  {
+    "step": "poke the clock (fresh price anchor)",
+    "tx": "0xe72b8f5b309b75496284d7997c88f70f19b16f0230790ae77581b53dbdaa7a79",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xe72b8f5b309b75496284d7997c88f70f19b16f0230790ae77581b53dbdaa7a79"
+  },
+  {
+    "step": "VARIANT_ALPHA buys 0.3 DUSD of HBAR",
+    "tx": "0x240e9fabb85dc51d7f134ec4f27e92dbb34e8efe8c7c14e4b82e18f6744c4244",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x240e9fabb85dc51d7f134ec4f27e92dbb34e8efe8c7c14e4b82e18f6744c4244",
+    "detail": {
+      "Reported": {
+        "bunker": "0xC102b64Bb5dd99D3536Cd2ed4FA35962ef47616d",
+        "direction": 0,
+        "holdingsValue": "2718140",
+        "state": 0
+      },
+      "Swapped": {
+        "direction": 0,
+        "amountIn": "300000",
+        "amountOut": "600625028",
+        "state": 0
+      }
+    }
+  },
+  {
+    "step": "VARIANT_BETA buys 0.3 DUSD of HBAR",
+    "tx": "0x7e10a3f6968c4d18d52f8b3f0fd04c5b49fb0fa2bf07233507d60c509e8ad9cb",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7e10a3f6968c4d18d52f8b3f0fd04c5b49fb0fa2bf07233507d60c509e8ad9cb",
+    "detail": {
+      "Reported": {
+        "bunker": "0x48C011F255de0CF4b340b2F9BB33780F4A858c60",
+        "direction": 0,
+        "holdingsValue": "2779300",
+        "state": 0
+      },
+      "Swapped": {
+        "direction": 0,
+        "amountIn": "300000",
+        "amountOut": "554376821",
+        "state": 0
+      }
+    }
+  },
+  {
+    "step": "VARIANT_GAMMA buys 0.3 DUSD of HBAR",
+    "tx": "0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f",
+    "detail": {
+      "IncursionTripped": {
+        "id": "1",
+        "direction": 0,
+        "herd": "3",
+        "shareBps": "6053"
+      },
+      "Raised": {
+        "level": 3,
+        "until": "1796398527"
+      },
+      "Reported": {
+        "bunker": "0x6a43bC5039D319b0Cab91caeD20be2f51c8e77E9",
+        "direction": 0,
+        "holdingsValue": "2842958",
+        "state": 3
+      },
+      "Held": {
+        "direction": 0,
+        "amountIn": "300000",
+        "state": 3,
+        "reason": 1
+      }
+    }
+  },
+  {
+    "step": "VARIANT_DELTA buys 0.3 DUSD of HBAR",
+    "tx": "0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6",
+    "status": "reverted",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6",
+    "detail": {
+      "revert": "Sealed(3, 1796398527, 1)"
+    }
+  }
+]

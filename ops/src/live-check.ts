@@ -1,15 +1,15 @@
 /**
- * PHASES 2.7: the deployed contracts on Hedera testnet, end to end, with real agents and real
- * SaucerSwap liquidity. Nothing is simulated.
+ * The deployed contracts on Hedera testnet, end to end, against the drill pool's real liquidity.
+ * Nothing is simulated.
  *
- *   npm run live-check            # fund (if needed), then run the herd drill
- *   npm run live-check -- fund    # only associate and fund the Bunkers
- *   npm run live-check -- seed    # fund, then give each Bunker ~3 USDC of HBAR so the herd can sell
+ *   npm run live-check            # fund (if needed), then the herd drill
+ *   npm run live-check -- fund    # associate, fund and sync the Bunkers only
  *
  * Writes every transaction to contracts/deployments/live-check-<timestamp>.json.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { REPO_ROOT, amountOut, createLogger, hashscanTx, loadEnv, operatorEnv, privateKeyHex } from "@doomsday/shared";
 import {
   type Abi,
   type Address,
@@ -18,81 +18,54 @@ import {
   createWalletClient,
   decodeErrorResult,
   encodeFunctionData,
-  encodePacked,
   http,
-  parseEther,
+  parseAbi,
   parseEventLogs,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { hederaTestnet } from "viem/chains";
-import { REPO_ROOT, createLogger, loadEnv, operatorEnv } from "@doomsday/shared";
 import { z } from "zod";
 
 const log = createLogger("live-check");
 const CONTRACTS = resolve(REPO_ROOT, "contracts");
 const deployment = JSON.parse(readFileSync(resolve(CONTRACTS, "deployments/hedera-testnet.json"), "utf8")) as {
   clock: Address;
-  router: Address;
-  usdc: Address;
-  whbar: Address;
+  stable: Address;
+  risk: Address;
+  pool: Address;
+  poolFee: number;
   bunkers: Record<string, Address>;
 };
 const abi = (name: string): Abi =>
   JSON.parse(readFileSync(resolve(CONTRACTS, `out/${name}.sol/${name}.json`), "utf8")).abi as Abi;
 const CLOCK_ABI = abi("DoomsdayClock");
 const VAULT_ABI = abi("BunkerVault");
-const ERC20_ABI = [
-  { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
-  { type: "function", name: "transfer", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
-] as const satisfies Abi;
-const APPROVE_ABI = [
-  { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
-] as const satisfies Abi;
-const ROUTER_ABI = [
-  {
-    type: "function",
-    name: "exactInput",
-    stateMutability: "payable",
-    inputs: [
-      {
-        type: "tuple",
-        components: [
-          { name: "path", type: "bytes" },
-          { name: "recipient", type: "address" },
-          { name: "deadline", type: "uint256" },
-          { name: "amountIn", type: "uint256" },
-          { name: "amountOutMinimum", type: "uint256" },
-        ],
-      },
-    ],
-    outputs: [{ type: "uint256" }],
-  },
-  { type: "function", name: "refundETH", stateMutability: "payable", inputs: [], outputs: [] },
-  { type: "function", name: "multicall", stateMutability: "payable", inputs: [{ type: "bytes[]" }], outputs: [{ type: "bytes[]" }] },
-] as const satisfies Abi;
+const ERC20_ABI = parseAbi(["function balanceOf(address) view returns (uint256)", "function transfer(address,uint256) returns (bool)"]);
+// SaucerSwap's WHBAR helper (0.0.5286055) wraps HBAR into WHBAR for the caller, no swap involved.
+// (Its two-argument deposit also credits the caller, whatever `dst` says: checked on the ledger.)
+const WHBAR_HELPER = "0x000000000000000000000000000000000050a8a7" as const;
+const HELPER_ABI = parseAbi(["function deposit() payable"]);
+const POOL_ABI = parseAbi([
+  "function slot0() view returns (uint160 sqrtPriceX96, int24 tick, uint16, uint16, uint16, uint8, bool)",
+  "function liquidity() view returns (uint128)",
+]);
 
 const AGENTS = ["VARIANT_ALPHA", "VARIANT_BETA", "VARIANT_GAMMA", "VARIANT_DELTA", "VARIANT_EPSILON"] as const;
-const FUND_PER_BUNKER = 6_000_000n; // 6 USDC: three buys of the 2 USDC per-trade cap
-const BUY = 1_000_000n; // 1 USDC
+// Each Bunker's book: 2 DUSD and 15 HBAR (about 0.7 DUSD at the opening price).
+const BOOK_DUSD = 2_000_000n;
+const BOOK_WHBAR = 15n * 100_000_000n;
+const BUY = 300_000n; // 0.3 DUSD
 const SLIPPAGE_BPS = 300n;
 const SWAP_GAS = 2_000_000n;
 const REFUSAL_GAS = 400_000n; // fixed: estimation reverts on a refusal, and we want it mined
-const HASHSCAN = "https://hashscan.io/testnet/transaction/";
+const WEIBARS_PER_TINYBAR = 10_000_000_000n;
 
-const key = z.string().regex(/^(0x)?[0-9a-fA-F]{64}$/);
 const env = loadEnv(
-  operatorEnv.extend({
-    VARIANT_ALPHA_PRIVATE_KEY_HEX: key,
-    VARIANT_BETA_PRIVATE_KEY_HEX: key,
-    VARIANT_GAMMA_PRIVATE_KEY_HEX: key,
-    VARIANT_DELTA_PRIVATE_KEY_HEX: key,
-    VARIANT_EPSILON_PRIVATE_KEY_HEX: key,
-  }),
-);
-const hex = (k: string) => `0x${k.replace(/^0x/i, "")}` as Hex;
+  operatorEnv.extend(Object.fromEntries(AGENTS.map((a) => [`${a}_PRIVATE_KEY_HEX`, privateKeyHex])) as Record<string, typeof privateKeyHex>),
+) as z.infer<typeof operatorEnv> & Record<string, string>;
 const transport = http(process.env.HEDERA_JSON_RPC ?? "https://testnet.hashio.io/api");
 const client = createPublicClient({ chain: hederaTestnet, transport });
-const operator = privateKeyToAccount(hex(env.HEDERA_PRIVATE_KEY_HEX));
+const operator = privateKeyToAccount(`0x${env.HEDERA_PRIVATE_KEY_HEX}`);
 const operatorWallet = createWalletClient({ account: operator, chain: hederaTestnet, transport });
 
 type Step = { step: string; tx: Hex; status: string; hashscan: string; detail?: Record<string, unknown> };
@@ -102,148 +75,104 @@ async function send(
   label: string,
   wallet: ReturnType<typeof createWalletClient>,
   req: { to: Address; data: Hex; value?: bigint; gas: bigint },
-  detail?: (logs: readonly { address: Address; data: Hex; topics: readonly Hex[] }[]) => Record<string, unknown>,
 ): Promise<Step> {
   const hash = await wallet.sendTransaction({ ...req, account: wallet.account!, chain: hederaTestnet });
   const receipt = await client.waitForTransactionReceipt({ hash });
-  const step: Step = { step: label, tx: hash, status: receipt.status, hashscan: HASHSCAN + hash };
-  if (detail) step.detail = detail(receipt.logs as never);
+  const events = parseEventLogs({ abi: [...VAULT_ABI, ...CLOCK_ABI], logs: receipt.logs });
+  const step: Step = { step: label, tx: hash, status: receipt.status, hashscan: hashscanTx(hash) };
+  if (events.length > 0) step.detail = Object.fromEntries(events.map((e) => [e.eventName, e.args]));
   steps.push(step);
-  log.info(label, { status: receipt.status, tx: step.hashscan, ...step.detail });
+  log.info(label, { status: receipt.status, tx: step.hashscan });
   return step;
 }
 
-const usdcBalance = (who: Address) =>
-  client.readContract({ address: deployment.usdc, abi: ERC20_ABI, functionName: "balanceOf", args: [who] });
+const balanceOf = (token: Address, who: Address) => client.readContract({ address: token, abi: ERC20_ABI, functionName: "balanceOf", args: [who] });
 
-/** Buys USDC for the operator on SaucerSwap with HBAR, if it doesn't hold enough to fund the fleet. */
-async function ensureOperatorUsdc(need: bigint): Promise<void> {
-  const have = await usdcBalance(operator.address);
-  if (have >= need) return;
-  // msg.value reaches the router in tinybars; the relay takes weibars (18 dp). 30 HBAR is plenty.
-  const hbar = 30n;
-  const swap = encodeFunctionData({
-    abi: ROUTER_ABI,
-    functionName: "exactInput",
-    args: [
-      {
-        path: encodePacked(["address", "uint24", "address"], [deployment.whbar, 3000, deployment.usdc]),
-        recipient: operator.address,
-        deadline: BigInt(Math.floor(Date.now() / 1000) + 300),
-        amountIn: hbar * 100_000_000n,
-        amountOutMinimum: need - have,
-      },
-    ],
-  });
-  const refund = encodeFunctionData({ abi: ROUTER_ABI, functionName: "refundETH" });
-  await send("operator buys USDC with 30 HBAR on SaucerSwap", operatorWallet, {
-    to: deployment.router,
-    data: encodeFunctionData({ abi: ROUTER_ABI, functionName: "multicall", args: [[swap, refund]] }),
-    value: parseEther(hbar.toString()),
-    gas: SWAP_GAS,
-  });
+async function associated(bunker: Address): Promise<boolean> {
+  const res = await fetch(`${env.HEDERA_MIRROR}/api/v1/accounts/${bunker}/tokens?limit=100`);
+  if (!res.ok) return false;
+  const { tokens } = (await res.json()) as { tokens: { token_id: string }[] };
+  const want = [deployment.stable, deployment.risk].map((a) => `0.0.${BigInt(a)}`);
+  return want.every((id) => tokens.some((t) => t.token_id === id));
 }
 
+/** Associates both tokens, tops each Bunker up to its book, then syncs it so the herd share counts it. */
 async function fund(): Promise<void> {
-  const bunkers = AGENTS.map((a) => deployment.bunkers[a]!);
-  const balances = await Promise.all(bunkers.map(usdcBalance));
-  const shortfall = balances.reduce((sum, b) => sum + (b < FUND_PER_BUNKER ? FUND_PER_BUNKER - b : 0n), 0n);
-  if (shortfall > 0n) await ensureOperatorUsdc(shortfall);
-
-  for (const [i, bunker] of bunkers.entries()) {
-    await send(`associate ${AGENTS[i]} bunker`, operatorWallet, {
-      to: bunker,
-      data: encodeFunctionData({ abi: VAULT_ABI, functionName: "associate" }),
-      gas: 2_500_000n,
-    });
-    const gap = FUND_PER_BUNKER - balances[i]!;
-    if (gap > 0n) {
-      await send(`fund ${AGENTS[i]} bunker with USDC`, operatorWallet, {
-        to: deployment.usdc,
+  for (const agent of AGENTS) {
+    const bunker = deployment.bunkers[agent]!;
+    if (!(await associated(bunker))) {
+      await send(`associate ${agent} bunker`, operatorWallet, {
+        to: bunker,
+        data: encodeFunctionData({ abi: VAULT_ABI, functionName: "associate" }),
+        gas: 2_500_000n,
+      });
+    }
+    const [dusd, whbar] = await Promise.all([balanceOf(deployment.stable, bunker), balanceOf(deployment.risk, bunker)]);
+    if (dusd < BOOK_DUSD) {
+      await send(`fund ${agent} bunker with DUSD`, operatorWallet, {
+        to: deployment.stable,
+        data: encodeFunctionData({ abi: ERC20_ABI, functionName: "transfer", args: [bunker, BOOK_DUSD - dusd] }),
+        gas: 1_000_000n,
+      });
+    }
+    if (whbar < BOOK_WHBAR) {
+      const gap = BOOK_WHBAR - whbar;
+      const wrapped = await balanceOf(deployment.risk, operator.address);
+      if (wrapped < gap) {
+        await send(`wrap ${Number(gap - wrapped) / 1e8} HBAR for the operator`, operatorWallet, {
+          to: WHBAR_HELPER,
+          data: encodeFunctionData({ abi: HELPER_ABI, functionName: "deposit" }),
+          value: (gap - wrapped) * WEIBARS_PER_TINYBAR,
+          gas: 1_000_000n,
+        });
+      }
+      await send(`fund ${agent} bunker with ${Number(gap) / 1e8} WHBAR`, operatorWallet, {
+        to: deployment.risk,
         data: encodeFunctionData({ abi: ERC20_ABI, functionName: "transfer", args: [bunker, gap] }),
         gas: 1_000_000n,
       });
     }
-  }
-}
+    await send(`sync ${agent} bunker`, operatorWallet, {
+      to: bunker,
+      data: encodeFunctionData({ abi: VAULT_ABI, functionName: "sync" }),
+      gas: 400_000n,
+    });
 
-/** Gives each Bunker some HBAR too (operator buys it on SaucerSwap, delivered straight to the vault),
- *  so the herd can sell as well as buy. Tops up to roughly `usdcEach` worth of HBAR. */
-async function seedHbar(usdcEach: bigint): Promise<void> {
-  const usdcPerHbar = (await client.readContract({
-    address: deployment.clock,
-    abi: CLOCK_ABI,
-    functionName: "quoteStable",
-    args: [100_000_000n],
-  })) as bigint;
-  for (const agent of AGENTS) {
-    const bunker = deployment.bunkers[agent]!;
-    const held = (await client.readContract({ address: deployment.whbar, abi: ERC20_ABI, functionName: "balanceOf", args: [bunker] })) as bigint;
-    const heldUsdc = (held * usdcPerHbar) / 100_000_000n;
-    if (heldUsdc >= usdcEach / 2n) continue;
-    const spend = usdcEach - heldUsdc;
-    await send(`operator approves router for ${agent}`, operatorWallet, {
-      to: deployment.usdc,
-      data: encodeFunctionData({ abi: APPROVE_ABI, functionName: "approve", args: [deployment.router, spend] }),
-      gas: 1_000_000n,
-    });
-    const expected = (spend * 100_000_000n) / usdcPerHbar;
-    await send(`seed ${agent} bunker with HBAR`, operatorWallet, {
-      to: deployment.router,
-      data: encodeFunctionData({
-        abi: ROUTER_ABI,
-        functionName: "exactInput",
-        args: [
-          {
-            path: encodePacked(["address", "uint24", "address"], [deployment.usdc, 3000, deployment.whbar]),
-            recipient: bunker,
-            deadline: BigInt(Math.floor(Date.now() / 1000) + 300),
-            amountIn: spend,
-            amountOutMinimum: (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n,
-          },
-        ],
-      }),
-      gas: SWAP_GAS,
-    });
+    // Trust the ledger, not the calls: the book must actually be there.
+    const [d, w] = await Promise.all([balanceOf(deployment.stable, bunker), balanceOf(deployment.risk, bunker)]);
+    if (d < BOOK_DUSD || w < BOOK_WHBAR) throw new Error(`${agent} bunker holds ${d} DUSD and ${w} WHBAR after funding`);
   }
+  const total = (await client.readContract({ address: deployment.clock, abi: CLOCK_ABI, functionName: "totalValue" })) as bigint;
+  log.info("bunkers funded and synced", { clockTotalValueDusd: Number(total) / 1e6 });
 }
 
 async function buyAs(agent: (typeof AGENTS)[number], gas: bigint): Promise<Step> {
   const wallet = createWalletClient({
-    account: privateKeyToAccount(hex(env[`${agent}_PRIVATE_KEY_HEX`])),
+    account: privateKeyToAccount(`0x${env[`${agent}_PRIVATE_KEY_HEX`]}`),
     chain: hederaTestnet,
     transport,
   });
-  // Slippage floor from the live pool price: 1 HBAR is worth quoteStable(1e8) USDC.
-  const usdcPerHbar = (await client.readContract({
-    address: deployment.clock,
-    abi: CLOCK_ABI,
-    functionName: "quoteStable",
-    args: [100_000_000n],
-  })) as bigint;
-  const expectedWhbar = (BUY * 100_000_000n) / usdcPerHbar;
-  const minOut = (expectedWhbar * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-
-  return send(
-    `${agent} buys 1 USDC of HBAR`,
-    wallet,
-    {
-      to: deployment.bunkers[agent]!,
-      data: encodeFunctionData({ abi: VAULT_ABI, functionName: "swap", args: [deployment.usdc, BUY, minOut] }),
-      gas,
-    },
-    (logs) => {
-      const events = parseEventLogs({ abi: [...VAULT_ABI, ...CLOCK_ABI], logs: logs as never });
-      return Object.fromEntries(events.map((e) => [e.eventName, e.args]));
-    },
-  );
+  // Slippage floor 3% under what the pool itself pays for this size, price impact included.
+  const [[sqrtPriceX96], liquidity] = await Promise.all([
+    client.readContract({ address: deployment.pool, abi: POOL_ABI, functionName: "slot0" }),
+    client.readContract({ address: deployment.pool, abi: POOL_ABI, functionName: "liquidity" }),
+  ]);
+  const stableIsToken0 = BigInt(deployment.stable) < BigInt(deployment.risk);
+  const expected = amountOut({ sqrtPriceX96, liquidity, fee: deployment.poolFee }, stableIsToken0, BUY);
+  const minOut = (expected * (10_000n - SLIPPAGE_BPS)) / 10_000n;
+  return send(`${agent} buys 0.3 DUSD of HBAR`, wallet, {
+    to: deployment.bunkers[agent]!,
+    data: encodeFunctionData({ abi: VAULT_ABI, functionName: "swap", args: [deployment.stable, BUY, minOut] }),
+    gas,
+  });
 }
 
 async function explainRevert(hash: Hex): Promise<string> {
   for (let attempt = 0; attempt < 10; attempt++) {
     const res = await fetch(`${env.HEDERA_MIRROR}/api/v1/contracts/results/${hash}`);
     if (res.ok) {
-      const body = (await res.json()) as { error_message?: Hex; result?: string };
+      const body = (await res.json()) as { error_message?: Hex };
+      if (body.error_message === "0x") return "no revert data (out of gas?)";
       if (body.error_message) {
         const e = decodeErrorResult({ abi: VAULT_ABI, data: body.error_message });
         return `${e.errorName}(${(e.args ?? []).map(String).join(", ")})`;
@@ -254,29 +183,27 @@ async function explainRevert(hash: Hex): Promise<string> {
   return "unknown";
 }
 
+/** Three buys in a row: two settle, the third completes a herd and is held; a fourth vault is refused. */
 async function herdDrill(): Promise<void> {
   await send("poke the clock (fresh price anchor)", operatorWallet, {
     to: deployment.clock,
     data: encodeFunctionData({ abi: CLOCK_ABI, functionName: "poke" }),
     gas: 300_000n,
   });
-
   await buyAs("VARIANT_ALPHA", SWAP_GAS);
   await buyAs("VARIANT_BETA", SWAP_GAS);
-  const third = await buyAs("VARIANT_GAMMA", SWAP_GAS); // completes the herd: held, Midnight
+  const third = await buyAs("VARIANT_GAMMA", SWAP_GAS);
   const state = (await client.readContract({ address: deployment.clock, abi: CLOCK_ABI, functionName: "state" })) as number;
   log.info("clock after the third buy", { state: ["Dawn", "Dusk", "Eclipse", "Midnight"][state], held: "Held" in (third.detail ?? {}) });
 
-  const refused = await buyAs("VARIANT_DELTA", REFUSAL_GAS); // a separate tx, another vault: must obey
-  const reason = await explainRevert(refused.tx);
-  refused.detail = { ...refused.detail, revert: reason };
-  log.info("VARIANT_DELTA refused", { revert: reason, tx: refused.hashscan });
+  const refused = await buyAs("VARIANT_DELTA", REFUSAL_GAS);
+  refused.detail = { ...refused.detail, revert: await explainRevert(refused.tx) };
+  log.info("VARIANT_DELTA refused", { revert: refused.detail.revert, tx: refused.hashscan });
 }
 
 async function main(): Promise<void> {
   const mode = process.argv[2] ?? "all";
   await fund();
-  if (mode === "seed") await seedHbar(3_000_000n);
   if (mode === "all") await herdDrill();
   const out = resolve(CONTRACTS, `deployments/live-check-${Date.now()}.json`);
   writeFileSync(out, `${JSON.stringify(steps, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`);

@@ -1,0 +1,34 @@
+{
+  "network": "hedera-testnet",
+  "label": "Doomsday drill pool: HBAR/DUSD on SaucerSwap V2, testnet drills only",
+  "dusd": {
+    "tokenId": "0.0.11730402",
+    "address": "0x0000000000000000000000000000000000b2Fde2",
+    "decimals": 6,
+    "supply": "1000000000000",
+    "createTx": "0.0.11700509@1796397324.184230652"
+  },
+  "pool": {
+    "address": "0xe4a39e20633a9BE036f2C608aa95b5A86cB2046a",
+    "contractId": "0.0.11730405",
+    "fee": 1500,
+    "token0": "0x0000000000000000000000000000000000003aD2",
+    "token1": "0x0000000000000000000000000000000000b2Fde2",
+    "createTx": "0x42ec21dbb01dd4af19e3b3d076f5ad23bf009030a0b0f3bb6671792b228b8541"
+  },
+  "opening": {
+    "usdPerHbar": 0.04787604628231244,
+    "sqrtPriceX96": "1733559382317653595958132956",
+    "mainnetReference": "0xC5B707348dA504E9Be1bD4E21525459830e7B11d",
+    "readAt": "2026-12-04T15:15:45.092Z"
+  },
+  "position": {
+    "tokenSN": "512",
+    "liquidity": "328208890",
+    "whbar": "14999998005",
+    "dusd": "7181406",
+    "tickLower": -887250,
+    "tickUpper": 887250,
+    "mintTx": "0x0f98d2b6bd49382a98eba635c4d09ce712522fe072333b0b3d673b6d91f8d299"
+  }
+}

@@ -27,6 +27,7 @@
     "tribunal/test",
     "drills/src",
     "shared/test",
-    "drills/test"
+    "drills/test",
+    "ops/test"
   ]
 }
