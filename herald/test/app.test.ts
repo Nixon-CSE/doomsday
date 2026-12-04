@@ -4,11 +4,15 @@ import { after, before, describe, it } from "node:test";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { x402ResourceServer } from "@x402/express";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { createApp } from "../src/app.ts";
+import { PublisherRegistry, publishMessage } from "../src/publish.ts";
 import { ItemStore } from "../src/store.ts";
 
 // No facilitator is reachable here: these tests only cover what Herald does before payment.
 // The paid path is exercised against testnet by scripts/paid-read.ts.
+const mirage = privateKeyToAccount(generatePrivateKey());
+const stranger = privateKeyToAccount(generatePrivateKey());
 let base = "";
 let close = () => {};
 
@@ -21,6 +25,7 @@ before(async () => {
   );
   const app = createApp({
     store,
+    publishers: new PublisherRegistry([{ address: mirage.address, name: "mirage", drill: true }]),
     resourceServer,
     payTo: "0.0.1234",
     priceTinybars: 100_000n,
@@ -61,8 +66,42 @@ describe("Herald HTTP", () => {
     assert.notEqual(res.status, 200);
   });
 
+  it("accepts a signed post from a registered publisher and labels it as a drill", async () => {
+    const res = await post(await signed(mirage, "HBAR bridge drained"));
+    assert.equal(res.status, 201);
+    const item = (await res.json()) as { seq: number; drill: boolean; publisher: string };
+    assert.equal(item.drill, true);
+    assert.equal(item.publisher, "mirage");
+  });
+
+  it("rejects unknown publishers, replays, stale timestamps and bad bodies", async () => {
+    assert.equal((await post(await signed(stranger, "x"))).status, 403);
+
+    const once = await signed(mirage, "only once");
+    assert.equal((await post(once)).status, 201);
+    assert.equal((await post(once)).status, 409);
+
+    const stale = await signed(mirage, "old news", Math.floor(Date.now() / 1000) - 3_600);
+    assert.equal((await post(stale)).status, 401);
+
+    assert.equal((await post({ title: "no signature" })).status, 400);
+  });
+
   it("does not advertise the framework", async () => {
     const res = await fetch(`${base}/health`);
     assert.equal(res.headers.get("x-powered-by"), null);
   });
 });
+
+async function signed(account: typeof mirage, title: string, issuedAt = Math.floor(Date.now() / 1000)) {
+  const body = { title, url: "https://example.com/drill", source: "drill-desk", issuedAt };
+  return { ...body, signature: await account.signMessage({ message: publishMessage(body) }) };
+}
+
+function post(body: unknown) {
+  return fetch(`${base}/publish`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}

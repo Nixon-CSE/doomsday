@@ -2,10 +2,12 @@ import express, { type Express } from "express";
 import { paymentMiddleware, type x402ResourceServer } from "@x402/express";
 import { NETWORK } from "@doomsday/shared";
 import { z } from "zod";
+import { PublishError, type PublisherRegistry, publishBody } from "./publish.ts";
 import type { ItemStore } from "./store.ts";
 
 export interface HeraldOptions {
   store: ItemStore;
+  publishers: PublisherRegistry;
   resourceServer: x402ResourceServer;
   /** Herald's own account; reads are paid to it. */
   payTo: string;
@@ -28,6 +30,27 @@ export function createApp(opts: HeraldOptions): Express {
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true, latestSeq: opts.store.latestSeq });
+  });
+
+  // Registered publishers post signed items. Free, but only for keys Herald knows.
+  app.post("/publish", express.json({ limit: "4kb" }), async (req, res) => {
+    const parsed = publishBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "bad body", issues: parsed.error.issues.map((i) => i.message) });
+      return;
+    }
+    try {
+      const publisher = await opts.publishers.verify(parsed.data);
+      const { title, url, source } = parsed.data;
+      const item = opts.store.publish({ title, url, source, drill: publisher.drill, publisher: publisher.name });
+      res.status(201).json(item);
+    } catch (err) {
+      if (err instanceof PublishError) {
+        res.status(err.status).json({ error: err.message });
+        return;
+      }
+      res.status(400).json({ error: (err as Error).message });
+    }
   });
 
   // Validate before the paywall: a malformed request must be refused for free, never billed.
