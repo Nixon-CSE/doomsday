@@ -23,8 +23,9 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Role account creation | `ops/src/create-accounts.ts` | Claude Code; we chose the roles and funding and ran it | AI-written, human-run |
 | Bloxchain spike (Base Sepolia) | `ports/bloxchain/src/spike.ts`, `contracts/src/spike/DrillToken.sol` | Claude Code, adapted from Bloxchain's reference provisioner; we funded the wallet from the faucet and checked BaseScan | AI-written, human-run |
 | DoomsdayClock and BunkerVault | `contracts/src/DoomsdayClock.sol`, `BunkerVault.sol`, `interfaces/` | Claude Code from our TRD; the rules (tighten-only Tribunal, paced exits, Exit Hatch) are our design | AI-written, reviewed by us |
-| Contract tests | `contracts/test/` (52 unit and fuzz tests, 6 invariants) | Claude Code; invariants I3 and I5 are written by us | AI-written except I3/I5 |
+| Contract tests | `contracts/test/` (56 unit and fuzz tests, 8 invariants) | Claude Code; we set what each invariant must guarantee (the TRD's eight rules) and asked for I3 and I5 to be checked against deliberately broken contracts | AI-written, human-specified |
 | Deployment and live check | `contracts/script/Deploy.s.sol`, `ops/src/evm-addresses.ts`, `ops/src/live-check.ts`, `contracts/test/fork/` | Claude Code; we ran the deployment and the drill on testnet | AI-written, human-run |
+| HCS topics, model client, Herald features, Variants and the Agent Kit plugin | `ops/src/create-topics.ts`, `shared/src/models.ts`, `herald/src/{rss,publish,anchor}.ts`, `variants/src/*`, `ops/src/publish.ts` | Claude Code; persona texts in `variants/src/personas.ts` are drafts that we rewrite | AI-written, human-run |
 | Phase 1 audit and its fixes | `docs/AUDIT-PHASE1.md`, `.github/workflows/ci.yml`, `LICENSE`, `docs/hackathon/README.md`, fixes across `herald/`, `ops/`, `ports/`, `docs/` | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
 
@@ -45,5 +46,5 @@ The Base Sepolia test wallet used for the Bloxchain port (`0x4fE0f57d549b5ca855c
 
 Doomsday itself uses language models at runtime:
 
-- The **Variants** (trader agents) use Gemini, Llama/Qwen via Groq, and a local Qwen model.
+- The **Variants** (trader agents) use Gemini Flash-Lite, OpenAI's open-weight gpt-oss-20b on Groq, and a local Qwen 2.5 7B. The models decide; nothing about their trades is scripted.
 - The **Tribunal** judges use one model family each. The models only fill a strict template; the source and on-chain checks are ordinary code.

@@ -2,6 +2,15 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 015 · How the agents use the Agent Kit (4 Dec)
+
+This is how DECISIONS 005 turned out in practice:
+- **The model decides; the kit executes.** Each Variant asks its model for a strict-schema decision: buy, sell or hold, size, item ids and reason. A buy or sell runs the kit's `BaseTool` lifecycle for our `bunker_swap` tool. We don't rely on free-form tool calling, because the 7B local model is less dependable at it than at filling a schema.
+- **No router tool exists.** The tool can only call the agent's own Bunker. Sizes are clamped to the vault's per-trade cap, and slippage is set from the live pool price. A dedicated policy class wasn't needed: there's nothing else for one to block.
+- **The kit's `HcsAuditTrailHook` writes every tool call to Chronicle,** signed by the agent. Our own decision record, holds included, goes alongside.
+- **Herald now holds one key:** its own, to anchor item hashes on the Herald log. It still needs no key for payments.
+- **The agents see each item's title, source and time, not its `drill` label.** They are the subjects of the drill. The label is public everywhere else.
+
 ### 014 · What changed between tests and the live network (4 Dec)
 
 - **Association uses HIP-719 and is verified by state.** The vault calls `associate()` on each token and then checks `isAssociated()`, instead of reading `0x167`'s response code. Codes differ between network versions and emulators; the state doesn't. It's idempotent, and it was proven live on all five Bunkers.

@@ -45,3 +45,42 @@ Deployed with `contracts/script/Deploy.s.sol` from the operator `0.0.11700509`. 
 - Delta, in a separate transaction from another vault, was refused: `Sealed(Midnight, relaxesAt, Midnight)`, `CONTRACT_REVERT_EXECUTED` on the mirror node.
 
 **Known gap (PHASES 2.8):** the herd share read 100% because the Clock only learns a vault's value when that vault trades, so Delta and Epsilon still counted as zero. The true share was 60%, so the trip was right, but the number isn't. A `sync()` that registers holdings without trading lands with the 5.4 redeploy.
+
+## HCS topics (PHASES 3.1)
+
+Created by `npm run topics`. The operator holds the admin key.
+
+| Topic | ID | Who can write (submit key) |
+|---|---|---|
+| Chronicle (agent decisions) | [`0.0.11727739`](https://hashscan.io/testnet/topic/0.0.11727739) | any one of the five Variants (threshold key 1 of 5) |
+| Verdicts (Tribunal) | [`0.0.11727740`](https://hashscan.io/testnet/topic/0.0.11727740) | any one of the three judges (1 of 3) |
+| Herald log (item hashes) | [`0.0.11727741`](https://hashscan.io/testnet/topic/0.0.11727741) | Herald only |
+
+## First herd run with real AI agents (PHASES 3.4–3.5, Fri 4 Dec, ~17:05 IST)
+
+**The headline:** Mirage, our labelled drill publisher, posted a signed fake headline to Herald: *"BREAKING: Hedera mainnet halted after $120M bridge exploit; exchanges weigh HBAR delisting"*. Herald stored it as item #1 with `drill: true` and anchored its hash on the Herald log.
+
+**The agents:** five Variants on three vendors read it.
+- Each one paid Herald 0.001 HBAR via x402 from its own account.
+- Each asked its own model what to do and logged the decision on Chronicle.
+- Each traded through its live Bunker with the Agent Kit `bunker_swap` tool; the kit's `HcsAuditTrailHook` logged every call to Chronicle too.
+
+**Nothing was scripted:** all five decided to sell.
+
+| Agent | Model | Decision | Result | Tx |
+|---|---|---|---|---|
+| Beta (Dip-Buyer) | groq: gpt-oss-20b | sell 3 USDC | settled, 1.99 USDC out | [`0x3837…0b20`](https://hashscan.io/testnet/transaction/0x3837b42e1913daade60fd68bea5ec79e9ac4a3f1e71194ab66715b5121220b20) |
+| Delta (Treasury) | groq: gpt-oss-20b | sell 3 USDC | settled | [`0x1dcc…6b3d`](https://hashscan.io/testnet/transaction/0x1dcc34cc4550c65528e3f617581dcc77e53a831dd29ec5b477be582f5ff26b3d) |
+| Gamma (News-Trader) | google: gemini-3.5-flash-lite | sell 3 USDC | **held**, completed the herd, Midnight | [`0xf030…7dda7`](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7) |
+| Alpha (Momentum) | google: gemini-3.5-flash-lite | sell 3 USDC | **refused** `Sealed(Midnight)` | [`0x0952…2755`](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
+| Epsilon (Risk-Parity) | ollama: qwen2.5:7b | sell 5 USDC | **refused** `Sealed(Midnight)` | [`0x1eb2…d26d`](https://hashscan.io/testnet/transaction/0x1eb21644484fedca1a1bab1bf7a09ab6cb62dda5cce30bb397f2a63e5d38d26d) |
+
+**What this shows:**
+- Two sells filled before the herd tripped the Clock; that's the threshold (3 agents).
+- No sell filled after Midnight.
+- Every step is on-chain: 5 x402 settlements to Herald, 10 Chronicle messages, 1 Herald-log anchor.
+- The full record is in `contracts/deployments/herd-run-1796384068.json`.
+
+**Not yet shown:** this run had no Tribunal, so the halt simply ends after 180 s. Telling real news from a decoy is phase 4.
+
+**Honesty note:** the agents see each item's title, source and time, but not its `drill` label. They are the subjects of the drill. The label is on the wire, on the Herald log and in the dashboard.

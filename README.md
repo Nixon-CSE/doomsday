@@ -31,6 +31,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | A contract can hold HTS tokens, swap on SaucerSwap V2, and refuse with a readable `Sealed(...)` error | Hedera testnet | [swap](https://hashscan.io/testnet/transaction/0xa6315520da49ab6cd69af16fd9aeee8606a5ccd74c2e893370a3f46e5f544d44), [refusal](https://hashscan.io/testnet/transaction/0x1f56bf217cb547300d92628fc07e4a2e84d5941d35fc5b126a46159b98c06a6d) |
 | An agent pays the Herald per read with x402, with no human in the loop | Hedera testnet | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784%401796331123.642799060) |
 | The real Doomsday contracts on Hedera: two agents' buys settle on SaucerSwap, the third completes a herd and is held while the Clock strikes Midnight, a fourth agent is refused with `Sealed` | Hedera testnet | [settled](https://hashscan.io/testnet/transaction/0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28), [held + Midnight](https://hashscan.io/testnet/transaction/0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8), [refused](https://hashscan.io/testnet/transaction/0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7) |
+| Five AI agents on three vendors (Gemini, gpt-oss, Qwen) pay for one fake headline and all decide to sell; two sells fill, the third trips Midnight and is held, the last two are refused. Decisions are on HCS | Hedera testnet | [Chronicle topic](https://hashscan.io/testnet/topic/0.0.11727739), [held](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7), [refused](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
 ## Run it
@@ -47,6 +48,9 @@ npm run herald                    # paid news feed on :4021
 npm run herald:paid-read          # in another terminal: one x402-paid read as Variant Alpha
 npm run evm-addresses             # checks role EVM addresses against the mirror node
 npm run live-check                # funds the live Bunkers and runs the herd drill on testnet
+npm run topics                    # creates the HCS topics (Chronicle, Verdicts, Herald log)
+npm run variants -- --once        # five AI agents wait for the next Herald item and act on it
+npm run publish -- "headline" https://url   # Mirage posts a signed, labelled drill item
 
 cd contracts
 forge install foundry-rs/forge-std@v1.17.0 --no-git

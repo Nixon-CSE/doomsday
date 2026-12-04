@@ -37,10 +37,14 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 1.3 Bloxchain spike | done | `docs/SPIKES.md` |
 | 1.4 x402 spike | done | `docs/SPIKES.md` |
 | 2.1–2.4 Clock and Bunker | done | `contracts/src/`; 0 lint warnings |
-| 2.5 Tests | mostly done | 56 unit and fuzz tests + 6 of 8 invariants pass (128 runs × 64 calls); 30-Bunker scale test; **I3 and I5 are N's to write** |
+| 2.5 Tests | done | 56 unit and fuzz tests + all 8 invariants (128 runs × 64 calls); I3 and I5 fail on deliberately broken contracts, as they should |
 | 2.6 Fork tests and live deploy | done | Clock `0.0.11724790` + 5 Bunkers on Hedera testnet; fork tests against the real pool (DECISIONS 014) |
 | 2.7 Live check | **done (H14 gate passed)** | settled ×2, held + Midnight, `Sealed` refusal; `docs/DEPLOYMENTS.md` |
 | 2.8 `sync()` so every bound vault's value counts in the herd share | next, with the 5.4 redeploy | the live share read 100%; true share was 60% |
+| 3.1 HCS topics | done | Chronicle `0.0.11727739`, Verdicts `0.0.11727740`, Herald log `0.0.11727741`, with role submit keys |
+| 3.2 Herald | done | x402 reads, RSS relay (Cointelegraph, Decrypt, The Block), signed publishing with replay protection, HCS anchoring; 17 tests |
+| 3.3 Model client | done | Gemini, gpt-oss on Groq, local Qwen; strict schema; retries and timeouts |
+| 3.4–3.5 Variants | done (personas are drafts) | first real herd run: all 5 sold on a fake headline, 2 filled, 1 held + Midnight, 2 refused (`docs/DEPLOYMENTS.md`). **N rewrites the five persona texts** |
 
 ---
 
