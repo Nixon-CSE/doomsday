@@ -2,6 +2,14 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 019 · Nexus is static and reads only the mirror node (4 Dec)
+
+The dashboard (`nexus/`) is a static Next.js export with no backend:
+- **The browser reads everything from Hedera testnet's public mirror node.** The Clock's state, the herd figures and the votes come through `contracts/call`, and the agents' and judges' records come from their HCS topics.
+- **There's no server to run, no key to hold, and nothing in between that could stage a number.** Anyone can check the page against HashScan.
+- **The Incursion Meter is computed the way the Clock computes it:** the Bunkers that reported each way within the herd window, and their share of bound value.
+- **Topics outlive deployments,** so the page shows only records since the current Clock was deployed.
+
 ### 018 · Agents watch their own price, and wait out the Clock (4 Dec)
 
 The Collapse drill needed three changes to the agents (`variants/src/agent.ts`, `variants/src/plugin.ts`):

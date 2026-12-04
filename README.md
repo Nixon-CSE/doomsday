@@ -36,15 +36,25 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | **v2 on our own pool.** A WHBAR/DUSD pool made through SaucerSwap's own factory at the mainnet price; the redeployed Clock measures the herd against every synced Bunker (60.53%, not 100%), holds the third buy, and refuses the fourth | Hedera testnet | [pool](https://hashscan.io/testnet/contract/0.0.11730405), [held + Midnight](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f), [refused](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
+## Nexus, the dashboard
+
+One screen, `nexus/` (`cd nexus && npm ci && npm run dev`):
+- the Clock's dial and state;
+- the Incursion Meter, computed the way the Clock computes it;
+- the Tribunal's rulings on the latest Incursion, and the votes on the Clock;
+- a live feed of every agent decision and trade, with HashScan and payment links.
+
+It's a static page with no backend and no keys. The browser reads everything from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics. So nothing on it can be staged.
+
 ## How the agents decide
 
 Hedera's track asks for this. Each of the five Variants runs the same loop (`variants/src/agent.ts`):
 
-1. **Read.** Check Herald's free `/health` for new items; if there are any, pay 0.001 HBAR with x402 for the page.
+1. **Read.** Check Herald's free `/health` for new items; if there are any, pay 0.001 HBAR with x402 for the page. A move of 10% in the agent's own pool price also counts as news, headline or not.
 2. **Decide.** Its model (Gemini, gpt-oss or Qwen, one per agent) gets the agent's persona, its book (dollars, HBAR, pool price) and the new items, quoted as untrusted data. It must answer with a strict schema: `buy`, `sell` or `hold`, a size in USDC, the item ids it relied on, and a one-line reason. A timeout or an off-schema answer means hold.
 3. **Record.** The decision, model and reason go to the Chronicle topic, signed by the agent.
 4. **Act.** A buy or sell runs the Hedera Agent Kit tool `bunker_swap`. The tool clamps the size to the vault's per-trade cap and sets a slippage floor 3% under what the pool itself would pay for that size. It can only call the agent's own Bunker, and the kit's `HcsAuditTrailHook` logs the call with its transaction id and outcome.
-5. **Obey.** The Bunker asks the Clock. The trade settles, is held (it completed a herd and struck Midnight), or is refused with `Sealed`. The outcome goes to Chronicle too.
+5. **Obey.** The Bunker asks the Clock. The trade settles, is held (it completed a herd and struck Midnight), or is refused with `Sealed`. The outcome goes to Chronicle too. A trade refused for now (Midnight, buys sealed, exit pace) waits for the Clock to relax and is tried again, spread over 20 seconds so a waiting herd doesn't rush the gate.
 
 The models never touch keys, limits or the Clock. They only produce a decision that code checks and the contracts enforce.
 
@@ -105,10 +115,10 @@ FOUNDRY_PROFILE=fork forge test    # the real SaucerSwap pool, and the deployed 
 
 | Suite | Count | What it runs against |
 |---|---|---|
-| `forge test` | 57 | Unit, fuzz and 8 invariants (128 runs × 64 calls) |
-| `FOUNDRY_PROFILE=fork forge test` | 8 | Testnet fork: the real SaucerSwap pool, and the deployed Clock running herd → Midnight → 2-of-3 MIRAGE on its own bytecode and state |
-| `npm test` | 53 | Herald, sizing, the Tribunal's checks and parsers; no network |
-| `npm run test:live` | 26 | Real services only: both mirror nodes, the three RSS feeds, an x402 payment checked on the ledger, all three judge models, full judge rulings, and every claim about the first drill re-read from the chain |
+| `forge test` | 62 | Unit, fuzz and 8 invariants (128 runs × 64 calls) |
+| `FOUNDRY_PROFILE=fork forge test` | 8 | Testnet fork: our drill pool on SaucerSwap, and the deployed Clock running herd → Midnight → 2-of-3 MIRAGE on its own bytecode and state |
+| `npm test` | 71 | Herald, pool math, trade sizing and the Clock's rules for agents, the Tribunal's checks and parsers; no network |
+| `npm run test:live` | 30 | Real services only: both mirror nodes, the three RSS feeds, an x402 payment checked on the ledger, our pool math against SaucerSwap's quoter, all three judge models, full judge rulings, and every claim about the first drill re-read from the chain |
 
 The product only ever talks to real services. Unit tests use fixed inputs: Foundry's use mock tokens and pools, and one Herald test replays a feed outage with scripted responses. Everything those stand in for is exercised for real by the fork and live suites.
 
@@ -117,6 +127,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 | Path | What's there |
 |---|---|
 | `contracts/` | Solidity (Foundry). `src/spike/` is phase 1 code, frozen as deployed |
+| `nexus/` | The dashboard: a static Next.js page that reads everything from the mirror node |
 | `herald/` | The x402-paid news feed |
 | `variants/` | The five trader agents (Hedera Agent Kit) |
 | `tribunal/` | The three judges |

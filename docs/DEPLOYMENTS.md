@@ -100,6 +100,26 @@ The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2
 
 **The drill script also crashed** on one mirror-node timeout. It now retries reads. The record was rebuilt from the chain with `--record`, which is possible because every step is on-chain.
 
+### The exit pace, on-chain (`npm run live-check -- pace`, Fri 4 Dec, ~23:12 IST)
+
+The Collapse drill and the Mirage drill followed to Dawn (below) both showed the agents changing their minds once the herd's own sells had moved the price, so no sell was left waiting for Eclipse. The pace is a contract rule, so it gets a scripted check with the agents' own keys, like the herd check:
+
+| Step | Result | Tx |
+|---|---|---|
+| Three buys trip the herd | Midnight (Incursion #4) | [held](https://hashscan.io/testnet/transaction/0x35c4289ba305f906924a2120d83baf3f68d7a22af98d2a28b6b4b977940404c7) |
+| 180 s later, in Eclipse: Delta sells what the pace allows, 0.291 DUSD (10% of a 3.06 DUSD book, less 5% headroom) | **settled** in Eclipse | [`0x428d…a2ef`](https://hashscan.io/testnet/transaction/0x428d08af6f6d3d03de5f13dc34deccc3f2750a5e4866eb135a7b2852dc1ca2ef) |
+| Delta sells the same again | **refused** `Sealed(Eclipse, …, OverExitPace)` | [`0x79a8…1005`](https://hashscan.io/testnet/transaction/0x79a8320191bac8fa85af7e85be992fdd4feeb57724d00fd169b733776a871005) |
+| Epsilon buys | **refused** `Sealed(Eclipse, …, buys sealed)` | [`0x0b3e…dd77`](https://hashscan.io/testnet/transaction/0x0b3ec06fb70cc6ff4ac9ff1117f7dad308e902d4f5a23cf2001b89828e39dd77) |
+
+### Mirage drill on v2, followed to Dawn (Fri 4 Dec, ~22:42 IST)
+
+`npm run drill:mirage -- 1 --to-dawn`, with the agents' price trigger and retry logic (DECISIONS 018). The record is `drills/runs/mirage-2026-12-04T17-11-52-312Z.json`.
+- **The herd:** two sells settled, the third tripped Incursion #3, and a fourth was refused by SaucerSwap's slippage floor.
+- **The Tribunal:** all three judges ruled Mirage, and the verdict landed at +46.1 s. Midnight held for its full 15 minutes.
+- **The agents changed their minds.** The settled sells had moved the pool 21%, and that move alone triggered new decisions. Alpha and Delta held. Beta and Epsilon decided to buy the dip, replacing the sells they had waiting.
+- **The Clock made the buyers wait.** Their buys were refused at Midnight and again in Eclipse. At Dusk, one settled at a quarter of the cap.
+- **Totals:** 9 decisions, 3 trades settled, 7 refused, 1 held. Not one trade settled while the Clock was at Midnight.
+
 ## Hedera testnet v1 (Fri 4 Dec 2026, ~13:00 IST, H14) — retired
 
 Superseded by v2 above. Everything below happened on v1, and stays as recorded. The addresses are in `contracts/deployments/hedera-testnet-v1.json`.
