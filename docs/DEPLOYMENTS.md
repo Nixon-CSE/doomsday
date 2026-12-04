@@ -100,6 +100,23 @@ The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2
 
 **The drill script also crashed** on one mirror-node timeout. It now retries reads. The record was rebuilt from the chain with `--record`, which is possible because every step is on-chain.
 
+### Always-on hosting (PHASES 5.5, Sat 5 Dec, ~00:47 IST)
+
+One Azure VM runs Herald, the Tribunal, the Variants and the keeper around the clock (`deploy/`).
+
+| What | Value |
+|---|---|
+| VM | Standard_B2s (2 vCPU, 4 GB), Ubuntu 24.04, `indiasouthcentral` (the nearest region the student subscription allows). SSH by key only; ports 22, 80 and 443 only |
+| Herald, public | https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/health. `/items` answers `402 Payment Required` without an x402 payment |
+| Services | `doomsday-{herald,tribunal,variants,keeper}`, systemd, restart on failure; RSS on |
+| Judges | A gemini-3.5-flash, B gpt-oss-120b, C qwen2.5:3b on the VM's own Ollama (DECISIONS 020) |
+
+**Checked from outside:**
+- A paid read from another machine over the public HTTPS address settled on Hedera ([`0.0.7162784@1796411829.976900664`](https://hashscan.io/testnet/transaction/0.0.7162784%401796411829.976900664)).
+- `qwen2.5:3b` on the VM's CPU takes about 30 s on its first call while the model loads, then about 2 s. Both are inside the Clock's 180 s window.
+
+**The first setup run stopped at the model download.** Ollama's installer had only just started the service. The script now waits for Ollama to answer, and the second run finished cleanly.
+
 ### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)
 
 Only the keeper was running: no agents, no Tribunal, no Herald. The outside market pushed the drill pool's HBAR price up 45% in one trade ($0.0615 → $0.0892). The record is `drills/runs/spike-2026-12-04T18-54-25-765Z.json`.

@@ -45,6 +45,8 @@ if ! command -v ollama >/dev/null; then
   log "Ollama"
   curl -fsSL https://ollama.com/install.sh | sh
 fi
+# The installer starts the service; give it a moment to answer before pulling.
+for _ in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 2; done
 ollama pull qwen2.5:3b
 
 log "app user and code"

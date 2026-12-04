@@ -36,6 +36,10 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | **v2 on our own pool.** A WHBAR/DUSD pool made through SaucerSwap's own factory at the mainnet price; the redeployed Clock measures the herd against every synced Bunker (60.53%, not 100%), holds the third buy, and refuses the fourth | Hedera testnet | [pool](https://hashscan.io/testnet/contract/0.0.11730405), [held + Midnight](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f), [refused](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
+## Live services
+
+Herald, the Tribunal, the five agents and the keeper run around the clock on an Azure VM (`deploy/`). Herald is public at https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com: `/health` is free, and `/items` costs 0.001 HBAR through x402.
+
 ## Nexus, the dashboard
 
 One screen, `nexus/` (`cd nexus && npm ci && npm run dev`):
