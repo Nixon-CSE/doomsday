@@ -126,6 +126,36 @@ contract DoomsdayClockTest is DoomsdayBase {
         _assertState(DAWN);
     }
 
+    function test_sync_countsEveryBoundVaultInTheHerdShare() public {
+        // The same book as above, registered by sync instead of by trading.
+        stable.mint(address(bunkers[3]), 10 * START_BALANCE);
+        for (uint256 i; i < N; ++i) {
+            bunkers[i].sync();
+        }
+        assertEq(clock.totalValue(), 15 * START_BALANCE);
+
+        _report(0, INCREASE);
+        _report(1, INCREASE);
+        _report(2, INCREASE);
+        _assertState(DAWN);
+        assertEq(clock.incursionCount(), 0);
+    }
+
+    function test_sync_onlyBoundBunkersAndNoTradeIsRecorded() public {
+        vm.expectRevert(abi.encodeWithSelector(DoomsdayClock.NotBound.selector, address(this)));
+        clock.sync(1);
+
+        vm.expectEmit(address(clock));
+        emit DoomsdayClock.Synced(address(bunkers[0]), START_BALANCE);
+        bunkers[0].sync(); // anyone can ask; the vault computes the value itself
+
+        (,, uint64 lastIncrease, uint64 lastReduce, uint128 value) = clock.bunkers(address(bunkers[0]));
+        assertEq(value, START_BALANCE);
+        assertEq(lastIncrease, 0);
+        assertEq(lastReduce, 0);
+        _assertState(DAWN);
+    }
+
     function test_herd_ignoresReportsOutsideWindow() public {
         _report(0, INCREASE);
         _report(1, INCREASE);
@@ -288,6 +318,16 @@ contract DoomsdayClockTest is DoomsdayBase {
         emit DoomsdayClock.VerdictReached(id, REAL, false);
         _vote(judgeB, id, REAL);
         assertEq(clock.strictUntil(MIDNIGHT), before, "real news can't end a halt early");
+    }
+
+    function test_votesFor_countsJudgesEachWay() public {
+        uint64 id = _trip();
+        _vote(judgeA, id, MIRAGE);
+        _vote(judgeC, id, MIRAGE);
+        _vote(judgeB, id, REAL);
+        (uint256 real, uint256 mirage) = clock.votesFor(id);
+        assertEq(real, 1);
+        assertEq(mirage, 2);
     }
 
     function test_vote_oneVotePerJudgePerIncursion() public {

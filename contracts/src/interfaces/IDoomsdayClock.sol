@@ -28,6 +28,10 @@ interface IDoomsdayClock {
     /// @return the state after this report, which may be stricter than before.
     function report(Direction direction, uint256 holdingsValue) external returns (State);
 
+    /// @notice A bound Bunker refreshes its holdings without trading, so the herd share is
+    /// measured against every bound Bunker's value, not only the ones that traded recently.
+    function sync(uint256 holdingsValue) external;
+
     /// @notice Values `riskAmount` of the risk asset in stable-token units at the pool's spot price.
     function quoteStable(uint256 riskAmount) external view returns (uint256);
 

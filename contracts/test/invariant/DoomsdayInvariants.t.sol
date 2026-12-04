@@ -94,7 +94,7 @@ contract Handler is Test {
         if (count == 0) return;
         uint64 id = uint64(bound(idSeed, 1, count));
         DoomsdayClock.Verdict verdict = mirage ? DoomsdayClock.Verdict.Mirage : DoomsdayClock.Verdict.Real;
-        (uint8 real, uint8 mir) = clock.votesFor(id);
+        (uint256 real, uint256 mir) = clock.votesFor(id);
         bool wasEmpty = (mirage ? mir : real) == 0;
 
         (uint64[4] memory before, uint256 left, uint64 incursions) = _snapshot();
@@ -156,11 +156,16 @@ contract Handler is Test {
     function ownerExits(uint256 i) external {
         i = bound(i, 0, 4);
         uint64 incursions = clock.incursionCount();
-        vm.prank(owners[i]);
-        try bunkers[i].exitHatch() {}
+        vm.startPrank(owners[i]);
+        try bunkers[i].exitHatch(address(stable)) {}
         catch {
             exitHatchFailed = true;
         }
+        try bunkers[i].exitHatch(bunkers[i].risk()) {}
+        catch {
+            exitHatchFailed = true;
+        }
+        vm.stopPrank();
         if (clock.incursionCount() != incursions) incursionWithoutReport = true;
         stable.mint(address(bunkers[i]), 1_000e6); // keep the herd trading
     }
@@ -168,7 +173,7 @@ contract Handler is Test {
     function agentTriesOwnerFunctions(uint256 i) external {
         i = bound(i, 0, 4);
         vm.startPrank(agents[i]);
-        try bunkers[i].exitHatch() {
+        try bunkers[i].exitHatch(address(stable)) {
             agentReachedOwnerFunction = true;
         } catch {}
         try bunkers[i].setCaps(type(uint256).max, type(uint256).max) {

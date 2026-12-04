@@ -104,6 +104,7 @@ contract DoomsdayClock is IDoomsdayClock {
     event Bound(address indexed bunker);
     event Unbound(address indexed bunker);
     event Reported(address indexed bunker, Direction direction, uint256 holdingsValue, State state);
+    event Synced(address indexed bunker, uint256 holdingsValue);
     event IncursionTripped(uint64 indexed id, Direction direction, uint256 herd, uint256 shareBps);
     event PetrovPending(int24 fromTick, int24 toTick);
     event PetrovSwitch(int24 fromTick, int24 toTick);
@@ -203,9 +204,10 @@ contract DoomsdayClock is IDoomsdayClock {
         return _bunkerList;
     }
 
-    function votesFor(uint64 incursionId) external view returns (uint8 real, uint8 mirage) {
+    /// @notice How many judges have voted each way on an Incursion.
+    function votesFor(uint64 incursionId) external view returns (uint256 real, uint256 mirage) {
         uint8[2] storage t = _tally[incursionId];
-        return (t[0], t[1]);
+        return (_popcount(t[0]), _popcount(t[1]));
     }
 
     function restrictionsLeft() external view returns (uint256 left) {
@@ -248,13 +250,8 @@ contract DoomsdayClock is IDoomsdayClock {
     // ---------------------------------------------------------------- bunkers
 
     function report(Direction direction, uint256 holdingsValue) external override returns (State s) {
-        Bunker storage b = bunkers[msg.sender];
-        if (!b.bound) revert NotBound(msg.sender);
-        if (holdingsValue > type(uint128).max) revert ValueTooLarge(holdingsValue);
-
+        Bunker storage b = _setValue(holdingsValue);
         uint64 t = uint64(block.timestamp);
-        totalValue = totalValue - b.value + holdingsValue;
-        b.value = uint128(holdingsValue);
         if (direction == Direction.Increase) b.lastIncreaseAt = t;
         else b.lastReduceAt = t;
 
@@ -263,6 +260,11 @@ contract DoomsdayClock is IDoomsdayClock {
 
         s = state();
         emit Reported(msg.sender, direction, holdingsValue, s);
+    }
+
+    function sync(uint256 holdingsValue) external override {
+        _setValue(holdingsValue);
+        emit Synced(msg.sender, holdingsValue);
     }
 
     /// @notice Refreshes the price observation. Anyone may call it; it can only tighten.
@@ -315,6 +317,15 @@ contract DoomsdayClock is IDoomsdayClock {
     }
 
     // ---------------------------------------------------------------- internals
+
+    /// @dev The caller's Bunker, after recording its new holdings value.
+    function _setValue(uint256 holdingsValue) private returns (Bunker storage b) {
+        b = bunkers[msg.sender];
+        if (!b.bound) revert NotBound(msg.sender);
+        if (holdingsValue > type(uint128).max) revert ValueTooLarge(holdingsValue);
+        totalValue = totalValue - b.value + holdingsValue;
+        b.value = uint128(holdingsValue);
+    }
 
     /// @dev `lastTick` is the last accepted price. A jump past `petrovTicks` must still be there on a
     /// later read (a later consensus second) before it counts, so one push on a thin pool can't halt

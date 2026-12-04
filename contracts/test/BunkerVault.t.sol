@@ -44,7 +44,7 @@ contract BunkerVaultTest is DoomsdayBase {
     function test_agentCannotTouchOwnerFunctions() public {
         vm.startPrank(agents[0]);
         vm.expectRevert(BunkerVault.NotOwner.selector);
-        vault.exitHatch();
+        vault.exitHatch(address(stable));
         vm.expectRevert(BunkerVault.NotOwner.selector);
         vault.setCaps(type(uint256).max, type(uint256).max);
         vm.expectRevert(BunkerVault.NotOwner.selector);
@@ -196,8 +196,11 @@ contract BunkerVaultTest is DoomsdayBase {
         vm.deal(address(vault), 3 ether);
         _trip();
 
-        vm.prank(owners[0]);
-        vault.exitHatch();
+        vm.startPrank(owners[0]);
+        vault.exitHatch(address(stable));
+        vault.exitHatch(address(risk));
+        vault.exitHatch(address(0));
+        vm.stopPrank();
 
         assertEq(stable.balanceOf(owners[0]), START_BALANCE - 50e6);
         assertEq(risk.balanceOf(owners[0]), bought);
@@ -205,11 +208,32 @@ contract BunkerVaultTest is DoomsdayBase {
         assertEq(vault.holdingsValue(), 0);
     }
 
-    function test_exitHatch_revertsLoudlyIfATokenRefuses() public {
+    function test_exitHatch_aTokenThatRefusesCannotTrapTheOther() public {
+        uint256 bought = _buy(0, 50e6);
         stable.setFailTransfers(true);
-        vm.prank(owners[0]);
+
+        vm.startPrank(owners[0]);
         vm.expectRevert(abi.encodeWithSelector(BunkerVault.TokenCallFailed.selector, address(stable)));
-        vault.exitHatch();
+        vault.exitHatch(address(stable));
+        vault.exitHatch(address(risk));
+        vm.stopPrank();
+
+        assertEq(risk.balanceOf(owners[0]), bought);
+        assertEq(stable.balanceOf(address(vault)), START_BALANCE - 50e6, "the stuck token stays put, safe");
+    }
+
+    function test_exitHatch_onlyTheVaultsOwnAssets() public {
+        vm.prank(owners[0]);
+        vm.expectRevert(abi.encodeWithSelector(BunkerVault.UnknownToken.selector, address(0xBEEF)));
+        vault.exitHatch(address(0xBEEF));
+    }
+
+    function test_exitHatch_emptyAssetIsANoOp() public {
+        vm.startPrank(owners[0]);
+        vault.exitHatch(address(risk));
+        vault.exitHatch(address(0));
+        vm.stopPrank();
+        assertEq(risk.balanceOf(owners[0]), 0);
     }
 
     // ------------------------------------------------------------ hedera association

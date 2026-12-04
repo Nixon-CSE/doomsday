@@ -147,20 +147,36 @@ contract BunkerVault is ReentrancyGuardTransient {
         emit CapsSet(perTradeCap_, dailyCap_);
     }
 
-    /// @notice Sends everything to the owner. Never consults the Clock.
-    function exitHatch() external nonReentrant onlyOwner {
-        _sweep(stable);
-        _sweep(risk);
-        uint256 hbar = address(this).balance;
-        if (hbar > 0) {
+    /// @notice Sends all of one asset to the owner: `stable`, `risk`, or address(0) for HBAR.
+    /// Never consults the Clock. One asset per call, so a token that can't move (frozen, paused,
+    /// or not associated with the owner) can't trap the other.
+    function exitHatch(address token) external nonReentrant onlyOwner {
+        if (token == address(0)) {
+            uint256 hbar = address(this).balance;
+            if (hbar == 0) return;
             (bool ok,) = owner.call{value: hbar}("");
             if (!ok) revert HbarTransferFailed();
             // forge-lint: disable-next-line(reentrancy-events)
             emit ExitHatch(address(0), hbar);
+            return;
         }
+        if (token != stable && token != risk) revert UnknownToken(token);
+        uint256 bal = IHtsToken(token).balanceOf(address(this));
+        if (bal == 0) return;
+        if (!IHtsToken(token).transfer(owner, bal)) revert TokenCallFailed(token);
+        // forge-lint: disable-next-line(reentrancy-events)
+        emit ExitHatch(token, bal);
     }
 
     receive() external payable {}
+
+    // ---------------------------------------------------------------- anyone
+
+    /// @notice Tells the Clock what this vault holds now, without trading. Run after funding, so the
+    /// herd share counts this vault from the start. The value is computed here, not supplied.
+    function sync() external {
+        clock.sync(holdingsValue());
+    }
 
     // ---------------------------------------------------------------- views
 
@@ -240,13 +256,5 @@ contract BunkerVault is ReentrancyGuardTransient {
         if (!IHRC719(token).isAssociated()) revert AssociateFailed(token);
         // forge-lint: disable-next-line(reentrancy-events)
         emit Associated(token);
-    }
-
-    function _sweep(address token) private {
-        uint256 bal = IHtsToken(token).balanceOf(address(this));
-        if (bal == 0) return;
-        if (!IHtsToken(token).transfer(owner, bal)) revert TokenCallFailed(token);
-        // forge-lint: disable-next-line(reentrancy-events)
-        emit ExitHatch(token, bal);
     }
 }
