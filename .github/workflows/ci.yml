@@ -34,3 +34,21 @@ jobs:
       - run: forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git
       - run: forge fmt --check
       - run: forge build --sizes
+      - run: forge test # unit, fuzz and invariants; the fork suite needs the network and runs by hand
+
+  nexus:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nexus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: nexus/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
