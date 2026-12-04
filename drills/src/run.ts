@@ -65,7 +65,15 @@ export async function followClock(
   let latest: ClockEvent | undefined;
   while (Date.now() / 1000 - fromS < maxS) {
     await new Promise((r) => setTimeout(r, 3_000));
-    for (const l of await d.mirror.logs(d.deployment.clock, after, (Date.now() / 1000).toFixed(9))) {
+    let logs;
+    try {
+      logs = await d.mirror.logs(d.deployment.clock, after, (Date.now() / 1000).toFixed(9));
+    } catch (err) {
+      // One slow mirror read isn't the end of a drill: the logs are still there on the next pass.
+      d.log.warn("mirror read failed; retrying", { error: err instanceof Error ? err.message : String(err) });
+      continue;
+    }
+    for (const l of logs) {
       after = l.timestamp;
       const e = decodeClockEvent(d.clockAbi, d.agentOf, l);
       if (!e) continue;
@@ -73,7 +81,7 @@ export async function followClock(
       latest = e;
       d.log.info(e.name, { t: `+${(e.atS - fromS).toFixed(1)}s`, ...e.args, tx: hashscanTx(e.tx) });
     }
-    if (await stop(latest)) break;
+    if (await Promise.resolve(stop(latest)).catch(() => false)) break;
   }
   return events;
 }

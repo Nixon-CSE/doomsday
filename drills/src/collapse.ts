@@ -9,6 +9,8 @@
  *
  *   npm run drill:collapse            # a 35% fall
  *   npm run drill:collapse -- 45      # a 45% fall
+ *   npm run drill:collapse -- --record <startedAt> <dumpTx>
+ *                                     # rebuild a run's record from the chain, e.g. after a crash
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -21,7 +23,7 @@ import topics from "../../contracts/deployments/hcs-topics.json" with { type: "j
 import { type ClockEvent, decodeClockEvent } from "./clock-events.ts";
 import { clockState, drill, followClock, requireDawn, saveRun } from "./run.ts";
 
-const MAX_FOLLOW_S = 16 * 60; // Midnight 180 s + Eclipse 300 s + Dusk 300 s, and slack
+const MAX_FOLLOW_S = 25 * 60; // Midnight 180 s + Eclipse 300 s + Dusk 300 s, retries, and slack
 const MAX_DUMP_HBAR = 80;
 const ONE_HBAR = 100_000_000n;
 const WEIBARS_PER_TINYBAR = 10_000_000_000n;
@@ -107,11 +109,18 @@ async function main(): Promise<void> {
   log.info("price after the dump", { usdPerHbar: Number(after) / 1e6, fall: `${(fall * 100).toFixed(1)}%` });
 
   // Two reads in different consensus seconds: the first marks the jump, the second confirms it.
-  const first = await poke("first read after the dump");
+  // Any report counts as a read, so an agent reacting to the crash may confirm it before we do.
+  await poke("first read after the dump");
   await new Promise((r) => setTimeout(r, 5_000));
-  const second = await poke("second read");
-  if (!second.events.includes("PetrovSwitch")) log.warn("no Petrov Switch on the second read", { first: first.events, second: second.events });
+  await poke("second read");
+  const state = await clockState(d);
+  if (state !== "Midnight") log.warn("the Clock didn't strike Midnight", { state });
 
+  await record(startedS, { hbar: Number(dump) / 1e8, tx: dumpTx.tx, usdPerHbarBefore: Number(before) / 1e6, usdPerHbarAfter: Number(after) / 1e6 }, fall);
+}
+
+/** Follows the Clock back to Dawn, then collects the run from the chain: Clock and vault events, and Chronicle. */
+async function record(startedS: number, dump: Record<string, unknown>, fall?: number): Promise<void> {
   const clockEvents = await followClock(d, startedS, MAX_FOLLOW_S, async () => Date.now() / 1000 - startedS > 120 && (await clockState(d)) === "Dawn");
 
   const endS = Date.now() / 1000;
@@ -134,7 +143,7 @@ async function main(): Promise<void> {
 
   const trades = chronicle.filter((r) => r.type === "trade") as unknown as { outcome?: string }[];
   const outcome = {
-    fall: Number((fall * 100).toFixed(1)),
+    ...(fall === undefined ? {} : { fall: Number((fall * 100).toFixed(1)) }),
     petrovSwitch: clockEvents.some((e) => e.name === "PetrovSwitch"),
     decisions: chronicle.filter((r) => r.type === "decision").length,
     settled: trades.filter((t) => t.outcome === "settled").length,
@@ -148,7 +157,7 @@ async function main(): Promise<void> {
   log.info("drill finished", outcome);
   log.info("saved", {
     file: saveRun("collapse", startedS, {
-      dump: { hbar: Number(dump) / 1e8, tx: dumpTx.tx, usdPerHbarBefore: Number(before) / 1e6, usdPerHbarAfter: Number(after) / 1e6 },
+      dump,
       outcome,
       clockEvents,
       vaultEvents,
@@ -157,7 +166,12 @@ async function main(): Promise<void> {
   });
 }
 
-main().catch((err: unknown) => {
+const run =
+  process.argv[2] === "--record"
+    ? () => record(Number(process.argv[3]), { tx: process.argv[4] ?? null, note: "record rebuilt from the chain after the drill" })
+    : main;
+
+run().catch((err: unknown) => {
   log.error("drill failed", { error: err instanceof Error ? err.message : String(err) });
   process.exitCode = 1;
 });

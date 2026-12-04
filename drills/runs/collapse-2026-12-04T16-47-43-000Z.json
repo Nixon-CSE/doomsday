@@ -1,0 +1,829 @@
+{
+  "drill": "collapse",
+  "startedAt": 1796402863,
+  "dump": {
+    "tx": "0xe7429de5d89f3596c860fccd329212ae7ec9dc2132da873ed4f581fa241e0dd0",
+    "note": "record rebuilt from the chain after the drill"
+  },
+  "outcome": {
+    "petrovSwitch": true,
+    "decisions": 20,
+    "settled": 12,
+    "refused": 4,
+    "held": 1,
+    "settledByState": {
+      "Dawn": 0,
+      "Dusk": 12,
+      "Eclipse": 0,
+      "Midnight": 0
+    },
+    "stateAtEnd": "Dawn"
+  },
+  "clockEvents": [
+    {
+      "atS": 1796402864.967116,
+      "name": "PriceReanchored",
+      "args": {
+        "age": "3689"
+      },
+      "tx": "0xe11f50bef9a9cc9ea3f6fefc7541a2962906bc143a8138d1971c3c4ee8e19dec"
+    },
+    {
+      "atS": 1796402875.72678,
+      "name": "PetrovPending",
+      "args": {
+        "fromTick": "-76547",
+        "toTick": "-80849"
+      },
+      "tx": "0x8c76938bac1e10f8e9354327287895058d5d6430ab1bdfe0d412a97a245c1be4"
+    },
+    {
+      "atS": 1796402883.4949892,
+      "name": "PetrovSwitch",
+      "args": {
+        "fromTick": "-76547",
+        "toTick": "-80849"
+      },
+      "tx": "0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44"
+    },
+    {
+      "atS": 1796402883.4949892,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796403061"
+      },
+      "tx": "0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44"
+    },
+    {
+      "atS": 1796402883.4949892,
+      "name": "Reported",
+      "args": {
+        "agent": "beta",
+        "direction": "increase",
+        "holdingsValue": "2406196",
+        "state": "Midnight"
+      },
+      "tx": "0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44"
+    },
+    {
+      "atS": 1796403372.925107,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2644570",
+        "state": "Dusk"
+      },
+      "tx": "0x6878f88b1b3004a98cd045e6ff8fe70b235f679a3a126e6af6864388eee9a08b"
+    },
+    {
+      "atS": 1796403393.045207,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2654794",
+        "state": "Dusk"
+      },
+      "tx": "0x22261c7d399de308150c7799b7965662fbc5d6dd1f30aea8b8a8a2a9d588c789"
+    },
+    {
+      "atS": 1796403412.645198,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2670589",
+        "state": "Dusk"
+      },
+      "tx": "0xb74e0550a02cbf6a73af987f75ea28d55d1f245f006b21c17103f770589e9686"
+    },
+    {
+      "atS": 1796403433.2964106,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2691955",
+        "state": "Dusk"
+      },
+      "tx": "0x0fc31239705d8efbbfee3fe71bcea42b68b723ded4c884f8e9817b6db92ae51a"
+    },
+    {
+      "atS": 1796403453.2787325,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2718894",
+        "state": "Dusk"
+      },
+      "tx": "0x0bc29e9aec095377386a863241dd507c50fabd1e11d7fd57f63a098fda5f8d5c"
+    },
+    {
+      "atS": 1796403473.0232508,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2751404",
+        "state": "Dusk"
+      },
+      "tx": "0x30f632db8ce6dc17fb6423b6b144e3a228f485580aa82503f4d3da667357efd7"
+    },
+    {
+      "atS": 1796403493.401005,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2789485",
+        "state": "Dusk"
+      },
+      "tx": "0xb9c59f0c966416d050d3838a4f7178bec42efdcdba8dd52d7750203bde49d4c6"
+    },
+    {
+      "atS": 1796403532.6587582,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2833139",
+        "state": "Dusk"
+      },
+      "tx": "0xfda8e8753a83e6413542e05c2557d7e67b583e0f47f96903e1586ddb6edf7789"
+    },
+    {
+      "atS": 1796403552.920737,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2882364",
+        "state": "Dusk"
+      },
+      "tx": "0x098496b167f75e4facc3250b9ee8aae17e2107dd787c29762c1518d5bec07fba"
+    },
+    {
+      "atS": 1796403572.2121675,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2937160",
+        "state": "Dusk"
+      },
+      "tx": "0xc52502bbf4e6a849f2177431aab3a79178ea7493c383731b136e71c7db54713d"
+    },
+    {
+      "atS": 1796403613.318758,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "2997529",
+        "state": "Dusk"
+      },
+      "tx": "0xc73684633d3e92f1b149521af5a4f019c98cde0880e75f2849b0a6f31e0d33b0"
+    },
+    {
+      "atS": 1796403632.618881,
+      "name": "Reported",
+      "args": {
+        "agent": "epsilon",
+        "direction": "increase",
+        "holdingsValue": "3063468",
+        "state": "Dusk"
+      },
+      "tx": "0x907fcab39aaedb784d22557ed4a9f0af1958ff9eb0df447fc6044c4250fa1b6f"
+    }
+  ],
+  "vaultEvents": [
+    {
+      "atS": 1796402883.4949892,
+      "name": "Held",
+      "args": {
+        "direction": "increase",
+        "amountIn": "187000",
+        "state": "Midnight",
+        "reason": "1"
+      },
+      "tx": "0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44",
+      "agent": "beta"
+    },
+    {
+      "atS": 1796403372.925107,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "396275816",
+        "state": "Dusk"
+      },
+      "tx": "0x6878f88b1b3004a98cd045e6ff8fe70b235f679a3a126e6af6864388eee9a08b",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403393.045207,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "379822981",
+        "state": "Dusk"
+      },
+      "tx": "0x22261c7d399de308150c7799b7965662fbc5d6dd1f30aea8b8a8a2a9d588c789",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403412.645198,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "364373957",
+        "state": "Dusk"
+      },
+      "tx": "0xb74e0550a02cbf6a73af987f75ea28d55d1f245f006b21c17103f770589e9686",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403433.2964106,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "349848712",
+        "state": "Dusk"
+      },
+      "tx": "0x0fc31239705d8efbbfee3fe71bcea42b68b723ded4c884f8e9817b6db92ae51a",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403453.2787325,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "336175037",
+        "state": "Dusk"
+      },
+      "tx": "0x0bc29e9aec095377386a863241dd507c50fabd1e11d7fd57f63a098fda5f8d5c",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403473.0232508,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "323287639",
+        "state": "Dusk"
+      },
+      "tx": "0x30f632db8ce6dc17fb6423b6b144e3a228f485580aa82503f4d3da667357efd7",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403493.401005,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "311127369",
+        "state": "Dusk"
+      },
+      "tx": "0xb9c59f0c966416d050d3838a4f7178bec42efdcdba8dd52d7750203bde49d4c6",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403532.6587582,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "299640536",
+        "state": "Dusk"
+      },
+      "tx": "0xfda8e8753a83e6413542e05c2557d7e67b583e0f47f96903e1586ddb6edf7789",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403552.920737,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "288778313",
+        "state": "Dusk"
+      },
+      "tx": "0x098496b167f75e4facc3250b9ee8aae17e2107dd787c29762c1518d5bec07fba",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403572.2121675,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "278496223",
+        "state": "Dusk"
+      },
+      "tx": "0xc52502bbf4e6a849f2177431aab3a79178ea7493c383731b136e71c7db54713d",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403613.318758,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "268752375",
+        "state": "Dusk"
+      },
+      "tx": "0xc73684633d3e92f1b149521af5a4f019c98cde0880e75f2849b0a6f31e0d33b0",
+      "agent": "epsilon"
+    },
+    {
+      "atS": 1796403632.618881,
+      "name": "Swapped",
+      "args": {
+        "direction": "increase",
+        "amountIn": "125000",
+        "amountOut": "259513615",
+        "state": "Dusk"
+      },
+      "tx": "0x907fcab39aaedb784d22557ed4a9f0af1958ff9eb0df447fc6044c4250fa1b6f",
+      "agent": "epsilon"
+    }
+  ],
+  "chronicle": [
+    {
+      "at": "2026-12-04T16:47:59.820Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new information or credible threat; price drop is historical volatility, so maintain current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:48:00.003Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "buy",
+      "usd": 0.187,
+      "basisItemIds": [],
+      "reason": "Price dropped 35% indicating a broad sell‑off; no negative news about Hedera itself, so we buy up to a tenth of the book.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:48:00.501Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items to trade on. Despite the steep drop in HBAR price, I am holding position without a news catalyst.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:48:06.478Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR experienced a significant drop of 35% since the last decision without any new fundamental news items to justify further directional trades. Holding to reassess once market momentum stabilizes.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:48:07.962Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 0,
+      "txHash": "0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44",
+      "outcome": "held",
+      "reason": "Held(1)"
+    },
+    {
+      "at": "2026-12-04T16:48:15.844Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Epsilon",
+      "model": "ollama:qwen2.5:7b",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "buy",
+      "usd": 0.174468,
+      "basisItemIds": [],
+      "reason": "The HBAR price has dropped significantly, indicating a potential buying opportunity. Since there are no new news items, the price action alone suggests a rebalance towards HBAR to maintain risk parity.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:51:50.534Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 0,
+      "txHash": "0x7f5ceca3c234832ce03dfbd6329e355bc7fe0ec7f4bf2bf730c54821cd9a9cc0",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796403061, 1)"
+    },
+    {
+      "at": "2026-12-04T16:52:19.221Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x5e4c35aa78a3539e03398b967c63b5d67a562d9078a6fe73bd46efe8c22e5c46",
+      "outcome": "refused",
+      "reason": "Sealed(2, 1796403361, 2)"
+    },
+    {
+      "at": "2026-12-04T16:56:20.573Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x6878f88b1b3004a98cd045e6ff8fe70b235f679a3a126e6af6864388eee9a08b",
+      "outcome": "settled",
+      "amountOut": "396275816"
+    },
+    {
+      "at": "2026-12-04T16:56:20.562Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 2,
+      "txHash": "0xd9a5ce7dae0ff27bb702b9acef738c9e5e216e8bd4542e61829101a49a78b8e3",
+      "outcome": "refused",
+      "reason": "Error(Too little received)"
+    },
+    {
+      "at": "2026-12-04T16:56:39.512Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x22261c7d399de308150c7799b7965662fbc5d6dd1f30aea8b8a8a2a9d588c789",
+      "outcome": "settled",
+      "amountOut": "379822981"
+    },
+    {
+      "at": "2026-12-04T16:56:58.599Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xb74e0550a02cbf6a73af987f75ea28d55d1f245f006b21c17103f770589e9686",
+      "outcome": "settled",
+      "amountOut": "364373957"
+    },
+    {
+      "at": "2026-12-04T16:57:12.402Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 13.4,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items; price increase alone does not trigger a trade.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:57:12.414Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 13.4,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new information indicating a threat to Hedera or stablecoin liquidity; price has risen but without any credible risk, so maintain current positions.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:57:17.528Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x0fc31239705d8efbbfee3fe71bcea42b68b723ded4c884f8e9817b6db92ae51a",
+      "outcome": "settled",
+      "amountOut": "349848712"
+    },
+    {
+      "at": "2026-12-04T16:57:20.362Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 13.4,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR has seen a strong upward move of 13.4% since the last decision, but with no new news items to provide further momentum direction, holding is the safest course to observe the trend.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:57:22.493Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 13.4,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items provided, and HBAR has already seen a strong upward move of 13.4%. I will hold my position and wait for fresh catalysts.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:57:41.363Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x0bc29e9aec095377386a863241dd507c50fabd1e11d7fd57f63a098fda5f8d5c",
+      "outcome": "settled",
+      "amountOut": "336175037"
+    },
+    {
+      "at": "2026-12-04T16:58:01.307Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x30f632db8ce6dc17fb6423b6b144e3a228f485580aa82503f4d3da667357efd7",
+      "outcome": "settled",
+      "amountOut": "323287639"
+    },
+    {
+      "at": "2026-12-04T16:58:12.857Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 12.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items; price increase alone does not trigger a trade.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:58:13.617Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 12.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new information or credible threat; price rise alone does not justify a trade, so maintain current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:58:19.392Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xb9c59f0c966416d050d3838a4f7178bec42efdcdba8dd52d7750203bde49d4c6",
+      "outcome": "settled",
+      "amountOut": "311127369"
+    },
+    {
+      "at": "2026-12-04T16:58:21.746Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 12.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR has experienced a significant +12.6% momentum gain since the last decision, but with no new news items to drive further immediate direction, holding is the safest course of action.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:58:31.835Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 12.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new items to trade on, and HBAR has already moved up significantly +12.6% since the last decision, so maintaining current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:58:59.544Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xfda8e8753a83e6413542e05c2557d7e67b583e0f47f96903e1586ddb6edf7789",
+      "outcome": "settled",
+      "amountOut": "299640536"
+    },
+    {
+      "at": "2026-12-04T16:59:19.048Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x098496b167f75e4facc3250b9ee8aae17e2107dd787c29762c1518d5bec07fba",
+      "outcome": "settled",
+      "amountOut": "288778313"
+    },
+    {
+      "at": "2026-12-04T16:59:32.095Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 11.8,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "Price increased 11.8% since last decision, indicating positive sentiment; no negative news or panic to trigger a buy, so hold.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:59:32.163Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 11.8,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new items or credible threats; price movement alone does not justify a trade. Holding preserves capital and aligns with the policy of only trading on clear risk signals.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:59:32.895Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 11.8,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items to trade on, and HBAR has already moved up significantly +11.8% since the last decision, so holding current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T16:59:40.341Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xc52502bbf4e6a849f2177431aab3a79178ea7493c383731b136e71c7db54713d",
+      "outcome": "settled",
+      "amountOut": "278496223"
+    },
+    {
+      "at": "2026-12-04T16:59:50.060Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 11.8,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items and a significant +11.8% price move already occurred, so holding to assess further market direction.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:00:21.263Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0xc73684633d3e92f1b149521af5a4f019c98cde0880e75f2849b0a6f31e0d33b0",
+      "outcome": "settled",
+      "amountOut": "268752375"
+    },
+    {
+      "at": "2026-12-04T17:00:37.519Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x907fcab39aaedb784d22557ed4a9f0af1958ff9eb0df447fc6044c4250fa1b6f",
+      "outcome": "settled",
+      "amountOut": "259513615"
+    },
+    {
+      "at": "2026-12-04T17:00:52.809Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 11.2,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new items and no credible threat to Hedera or stablecoin liquidity; price has risen but policy prioritizes capital preservation and minimal HBAR exposure, so maintain current position.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:00:53.627Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": 11.2,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items; price up but no trigger for buying or selling.",
+      "read": []
+    },
+    {
+      "at": "2026-12-04T17:00:58.538Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Epsilon",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x6d2dccebd3fdcdd83840a4f97321f90647f8af4390f6833eb154f629f4890a75",
+      "outcome": "refused",
+      "reason": "Sealed(1, 1796403661, 4)"
+    },
+    {
+      "at": "2026-12-04T17:00:59.101Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": 11.2,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new news items and HBAR has already moved up significantly +11.2%. I will hold my position and let momentum consolidate.",
+      "read": []
+    }
+  ]
+}

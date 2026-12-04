@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { PRICE_TRIGGER, isWaitable, priceMove } from "../src/agent.ts";
+import { type Decision, PRICE_TRIGGER, afterTrade, isWaitable, priceMove } from "../src/agent.ts";
 import { tradeLimit } from "../src/plugin.ts";
 
 const DAWN = 0;
@@ -64,5 +64,25 @@ describe("price trigger", () => {
     assert.ok(Math.abs(priceMove(56_000n, 36_400n)) >= PRICE_TRIGGER);
     assert.ok(Math.abs(priceMove(56_000n, 53_000n)) < PRICE_TRIGGER);
     assert.equal(priceMove(0n, 1n), 0);
+  });
+});
+
+describe("afterTrade", () => {
+  const decision: Decision = { action: "buy", usd: 0.2, basisItemIds: [], reason: "dip" };
+  const base = { decision, attempt: 0, decidedAtS: 1_000, relaxesAt: 1_180, nowS: 1_010 };
+
+  it("is done once a trade settles, even a retry: never the same trade twice", () => {
+    assert.equal(afterTrade({ ...base, attempt: 1, outcome: { txHash: "0x1", outcome: "settled", amountOut: "9" } }), undefined);
+  });
+
+  it("waits for the Clock to relax after a refusal for now", () => {
+    const next = afterTrade({ ...base, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } });
+    assert.deepEqual(next, { decision, attempts: 1, retryAtS: 1_183, decidedAtS: 1_000 });
+  });
+
+  it("gives up after the last try, and on refusals time won't fix", () => {
+    assert.equal(afterTrade({ ...base, attempt: 2, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } }), undefined);
+    assert.equal(afterTrade({ ...base, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(1, 1180, 4)" } }), undefined);
+    assert.equal(afterTrade({ ...base, outcome: { error: "no HBAR to sell" } }), undefined);
   });
 });

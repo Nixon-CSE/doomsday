@@ -30,6 +30,23 @@ export type TickResult =
   | { status: "idle" }
   | { status: "decided"; action: Decision["action"]; outcome?: SwapOutcome | { error: string } };
 
+/**
+ * What's left to do after a trade: nothing once it settled or failed for good, or the same trade
+ * again once the Clock relaxes, if it was refused for now and has tries left.
+ */
+export function afterTrade(i: {
+  decision: Decision;
+  outcome: SwapOutcome | { error: string };
+  attempt: number;
+  decidedAtS: number;
+  relaxesAt: number;
+  nowS: number;
+}): Pending | undefined {
+  if (!isWaitable(i.outcome) || i.attempt + 1 >= RETRY_LIMIT) return undefined;
+  const retryAtS = i.relaxesAt > 0 ? i.relaxesAt + 3 : i.nowS + 30;
+  return { decision: i.decision, attempts: i.attempt + 1, retryAtS, decidedAtS: i.decidedAtS };
+}
+
 /** Fractional change from `from` to `to`: -0.35 is a 35% fall. */
 export function priceMove(from: bigint, to: bigint): number {
   return from === 0n ? 0 : Number(to - from) / Number(from);
@@ -52,7 +69,7 @@ const decisionSchema = z.object({
   basisItemIds: z.array(z.number().int().positive()).max(10),
   reason: z.string().min(1).max(280),
 });
-type Decision = z.infer<typeof decisionSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
 
 const ONE_HBAR = 100_000_000n;
 /** A move this large in the agent's own pool is news in itself, headline or not. */
@@ -61,7 +78,7 @@ export const PRICE_TRIGGER = 0.1;
 const RETRY_LIMIT = 3;
 const RETRY_EXPIRY_S = 15 * 60;
 
-interface Pending {
+export interface Pending {
   decision: Decision;
   attempts: number;
   retryAtS: number;
@@ -179,20 +196,13 @@ export class Variant {
     log.info("trade", { agent: persona.name, attempt, ...outcome });
     await this.#chronicle({ type: "trade", agent: persona.name, side, attempt, ...outcome });
 
-    if ("outcome" in outcome && outcome.outcome === "settled") {
-      // Our own trade moved the price; that isn't news.
-      this.#lastPrice = await this.#price();
-      return { status: "decided", action: side, outcome };
-    }
-    // Refused for now (Midnight, buys sealed, exit pace): wait for the Clock to relax, then try again.
-    if (isWaitable(outcome) && attempt + 1 < RETRY_LIMIT) {
-      const relaxesAt = Number(await bunker.publicClient.readContract({ address: bunker.clock, abi: bunker.clockAbi, functionName: "relaxesAt" }));
-      const retryAtS = relaxesAt > 0 ? relaxesAt + 3 : Date.now() / 1000 + 30;
-      this.#pending = { decision, attempts: attempt + 1, retryAtS, decidedAtS };
-      log.info("waiting for the clock", { agent: persona.name, retryAt: new Date(retryAtS * 1000).toISOString() });
-    } else {
-      this.#pending = undefined;
-    }
+    const relaxesAt = isWaitable(outcome)
+      ? Number(await bunker.publicClient.readContract({ address: bunker.clock, abi: bunker.clockAbi, functionName: "relaxesAt" }))
+      : 0;
+    this.#pending = afterTrade({ decision, outcome, attempt, decidedAtS, relaxesAt, nowS: Date.now() / 1000 });
+    if (this.#pending) log.info("waiting for the clock", { agent: persona.name, retryAt: new Date(this.#pending.retryAtS * 1000).toISOString() });
+    // Our own trade moved the price; that isn't news.
+    if ("outcome" in outcome && outcome.outcome === "settled") this.#lastPrice = await this.#price();
     return { status: "decided", action: side, outcome };
   }
 
