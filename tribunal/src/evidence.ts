@@ -82,8 +82,16 @@ const decisionRecord = z.object({
   agent: z.string(),
   action: z.enum(["buy", "sell", "hold"]),
   basisItemIds: z.array(z.number().int().positive()),
+  // Since the agents started recording it (older records have no hashes).
+  basis: z.array(z.object({ seq: z.number().int().positive(), hash: z.string() })).optional(),
 });
 export type DecisionRecord = z.infer<typeof decisionRecord>;
+
+export interface Cited {
+  seq: number;
+  /** The item's hash as the herd recorded it, when it did. */
+  hash?: string;
+}
 
 /** Decision records from the Chronicle. Anything else on the topic (the kit's audit lines) is skipped. */
 export function parseDecisions(texts: readonly string[]): DecisionRecord[] {
@@ -99,19 +107,24 @@ export function parseDecisions(texts: readonly string[]): DecisionRecord[] {
 
 /**
  * The item most cited by agents that moved in the herd's direction; on a tie, the newest. Each agent
- * counts once per item, so one agent repeating itself can't pick the headline.
+ * counts once per item, so one agent repeating itself can't pick the headline. Comes with the hash
+ * the herd recorded for it, so the judges can make sure they read the same item.
  */
-export function citedHeadline(decisions: readonly DecisionRecord[], side: "buy" | "sell"): number | null {
+export function citedHeadline(decisions: readonly DecisionRecord[], side: "buy" | "sell"): Cited | null {
   const votes = new Map<number, Set<string>>();
+  const hashes = new Map<number, string>();
   for (const d of decisions) {
     if (d.action !== side) continue;
     for (const id of d.basisItemIds) votes.set(id, (votes.get(id) ?? new Set()).add(d.agent));
+    for (const b of d.basis ?? []) hashes.set(b.seq, b.hash);
   }
   let best: { id: number; n: number } | null = null;
   for (const [id, agents] of votes) {
     if (!best || agents.size > best.n || (agents.size === best.n && id > best.id)) best = { id, n: agents.size };
   }
-  return best?.id ?? null;
+  if (!best) return null;
+  const hash = hashes.get(best.id);
+  return hash ? { seq: best.id, hash } : { seq: best.id };
 }
 
 export async function herdHeadline(
@@ -119,7 +132,7 @@ export async function herdHeadline(
   chronicle: string,
   incursion: { trippedAt: ConsensusTimestamp; side: "buy" | "sell" },
   lookbackS: number,
-): Promise<number | null> {
+): Promise<Cited | null> {
   const from = (toSeconds(incursion.trippedAt) - lookbackS).toFixed(9);
   const messages = await mirror.messages(chronicle, from, incursion.trippedAt);
   return citedHeadline(
@@ -140,11 +153,18 @@ export const heraldItem = z.object({
   url: z.string(),
   source: z.string(),
   publishedAt: z.string(),
+  hash: z.string(),
 });
 
-export function parseItemPage(body: unknown, seq: number): HeadlineItem {
+/**
+ * The cited item from a Herald page. If the herd recorded the item's hash, Herald's item must carry
+ * the same one: Herald numbers items afresh when it restarts, so #3 now may not be the #3 the herd read.
+ */
+export function parseItemPage(body: unknown, cited: Cited): HeadlineItem {
   const page = z.object({ items: z.array(heraldItem) }).parse(body);
-  const item = page.items.find((i) => i.seq === seq);
-  if (!item) throw new Error(`Herald has no item ${seq}`);
-  return item;
+  const item = page.items.find((i) => i.seq === cited.seq);
+  if (!item) throw new Error(`Herald has no item ${cited.seq}`);
+  if (cited.hash && item.hash !== cited.hash) throw new Error(`Herald's item ${cited.seq} isn't the one the herd read (Herald restarted since?)`);
+  const { hash: _, ...rest } = item;
+  return rest;
 }

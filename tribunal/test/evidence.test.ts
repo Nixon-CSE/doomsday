@@ -35,16 +35,16 @@ describe("which headline moved the herd", () => {
 
   it("picks the item most agents on the herd's side cited", () => {
     const decisions = [d("Alpha", "sell", [4]), d("Gamma", "sell", [4, 5]), d("Delta", "sell", [5, 4]), d("Beta", "buy", [5]), d("Beta", "buy", [5])];
-    assert.equal(citedHeadline(decisions, "sell"), 4);
-    assert.equal(citedHeadline(decisions, "buy"), 5);
+    assert.equal(citedHeadline(decisions, "sell")?.seq, 4);
+    assert.equal(citedHeadline(decisions, "buy")?.seq, 5);
   });
 
   it("counts each agent once, so one agent repeating itself can't decide", () => {
-    assert.equal(citedHeadline([d("Alpha", "sell", [3]), d("Alpha", "sell", [3]), d("Gamma", "sell", [2]), d("Delta", "sell", [2])], "sell"), 2);
+    assert.equal(citedHeadline([d("Alpha", "sell", [3]), d("Alpha", "sell", [3]), d("Gamma", "sell", [2]), d("Delta", "sell", [2])], "sell")?.seq, 2);
   });
 
   it("prefers the newest item on a tie, and returns null with nothing cited", () => {
-    assert.equal(citedHeadline([d("Alpha", "sell", [2]), d("Gamma", "sell", [3])], "sell"), 3);
+    assert.equal(citedHeadline([d("Alpha", "sell", [2]), d("Gamma", "sell", [3])], "sell")?.seq, 3);
     assert.equal(citedHeadline([d("Alpha", "hold", [2]), d("Gamma", "sell", [])], "sell"), null);
   });
 
@@ -61,11 +61,11 @@ describe("which headline moved the herd", () => {
 describe("the item a judge reads", () => {
   it("drops the drill label: a judge must catch a fake on evidence alone", () => {
     const page = {
-      items: [{ seq: 9, title: "t", url: "https://drill.doomsday.invalid/x", source: "drill-desk", publishedAt: "p", drill: true, publisher: "mirage", hash: "h" }],
+      items: [{ seq: 9, title: "t", url: "https://drill.doomsday.invalid/x", source: "drill-desk", publishedAt: "p", drill: true, publisher: "mirage", hash: "h1" }],
     };
-    const item = parseItemPage(page, 9);
+    const item = parseItemPage(page, { seq: 9 });
     assert.deepEqual(Object.keys(item).sort(), ["publishedAt", "seq", "source", "title", "url"]);
-    assert.throws(() => parseItemPage(page, 10), /no item 10/);
+    assert.throws(() => parseItemPage(page, { seq: 10 }), /no item 10/);
   });
 });
 
@@ -86,5 +86,31 @@ describe("rationale", () => {
     const message = rationale(ruling);
     assert.ok(Buffer.byteLength(message) <= 1024);
     assert.equal(JSON.parse(message).verdict, "mirage");
+  });
+});
+
+describe("judging the item the herd read", () => {
+  const page = { items: [{ seq: 3, title: "t", url: "https://drill.doomsday.invalid/x", source: "drill-desk", publishedAt: "p", hash: "abc" }] };
+  const d = (agent: string, seq: number, hash?: string): DecisionRecord => ({
+    v: 2,
+    type: "decision",
+    agent,
+    action: "sell",
+    basisItemIds: [seq],
+    ...(hash ? { basis: [{ seq, hash }] } : {}),
+  });
+
+  it("carries the hash the herd recorded for the item it cited", () => {
+    assert.deepEqual(citedHeadline([d("Alpha", 3, "abc"), d("Gamma", 3, "abc")], "sell"), { seq: 3, hash: "abc" });
+  });
+
+  it("accepts Herald's item when the hash matches, and refuses a different item under the same number", () => {
+    assert.equal(parseItemPage(page, { seq: 3, hash: "abc" }).title, "t");
+    assert.throws(() => parseItemPage(page, { seq: 3, hash: "def" }), /isn't the one the herd read/);
+  });
+
+  it("still reads records from before the agents recorded hashes", () => {
+    assert.deepEqual(citedHeadline([d("Alpha", 3), d("Gamma", 3)], "sell"), { seq: 3 });
+    assert.equal(parseItemPage(page, { seq: 3 }).title, "t");
   });
 });

@@ -73,8 +73,8 @@ function judge(name: "A" | "B" | "C", heraldUrl: string): Judge {
 
 describe("evidence, live", { timeout: 60_000 }, () => {
   it("finds the headline each herd cited, from the agents' own Chronicle records", async () => {
-    assert.equal(await herdHeadline(testnet, topics.chronicle, { trippedAt: HERD_RUN_TRIP, side: "sell" }, 180), 1);
-    assert.equal(await herdHeadline(testnet, topics.chronicle, { trippedAt: DRILL_TRIP, side: "sell" }, 180), 1);
+    assert.equal((await herdHeadline(testnet, topics.chronicle, { trippedAt: HERD_RUN_TRIP, side: "sell" }, 180))?.seq, 1);
+    assert.equal((await herdHeadline(testnet, topics.chronicle, { trippedAt: DRILL_TRIP, side: "sell" }, 180))?.seq, 1);
     // Nobody in those herds bought on that news.
     assert.equal(await herdHeadline(testnet, topics.chronicle, { trippedAt: DRILL_TRIP, side: "buy" }, 180), null);
   });
@@ -129,7 +129,7 @@ describe("a full ruling, live", { timeout: 300_000 }, () => {
   after(() => herald.close());
 
   it("every judge pays for the item, finds it unsourced and refuted by mainnet, and rules Mirage", async () => {
-    const rulings = await Promise.all(JUDGES.map(({ name }) => judge(name, herald.url).rule({ id: 0n, side: "sell" }, seq, evidence)));
+    const rulings = await Promise.all(JUDGES.map(({ name }) => judge(name, herald.url).rule({ id: 0n, side: "sell" }, { seq }, evidence)));
     for (const r of rulings) {
       assert.equal(r.verdict, "mirage", `${r.judge}: ${JSON.stringify(r.checks ?? r.note)}`);
       assert.equal(r.item.title, DRILL_HEADLINE);

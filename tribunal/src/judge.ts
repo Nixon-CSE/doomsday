@@ -14,7 +14,7 @@ import {
   keyTokens,
   verdictOf,
 } from "./checks.ts";
-import { parseItemPage } from "./evidence.ts";
+import { type Cited, parseItemPage } from "./evidence.ts";
 
 export interface JudgeConfig {
   name: "A" | "B" | "C";
@@ -96,10 +96,10 @@ export class Judge {
   }
 
   /** Reads the item (paying Herald like anyone else), has the model restate it as claims, runs the checks. */
-  async rule(incursion: Incursion, seq: number, evidence: Evidence): Promise<Ruling> {
-    const { res, settlement } = await this.#paidFetch(`${this.#cfg.heraldUrl}/items?since=${seq - 1}&limit=1`);
+  async rule(incursion: Incursion, cited: Cited, evidence: Evidence): Promise<Ruling> {
+    const { res, settlement } = await this.#paidFetch(`${this.#cfg.heraldUrl}/items?since=${cited.seq - 1}&limit=1`);
     if (!res.ok) throw new Error(`herald read ${res.status}`);
-    const item = parseItemPage(await res.json(), seq);
+    const item = parseItemPage(await res.json(), cited);
     const base = {
       judge: this.name,
       incursion: incursion.id.toString(),

@@ -12,6 +12,8 @@ export interface HeraldItem {
   title: string;
   source: string;
   publishedAt: string;
+  /** Herald's hash of the item, also anchored on the Herald log topic. */
+  hash: string;
 }
 
 export interface VariantConfig {
@@ -180,6 +182,8 @@ export class Variant {
       trigger,
       priceMovePct: Number((move * 100).toFixed(1)),
       ...decision,
+      // Which exact items: Herald's numbering restarts if Herald does, the hashes don't.
+      basis: decision.basisItemIds.map((seq) => ({ seq, hash: items.find((i) => i.seq === seq)!.hash })),
       read: items.map((i) => i.seq),
       x402: settlement,
     });

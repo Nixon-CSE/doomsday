@@ -122,17 +122,17 @@ async function main(): Promise<void> {
     const eligible = (await Promise.all(judges.map(async (j) => ((await j.canVote(incursion)) ? j : null)))).filter((j) => j !== null);
     if (eligible.length === 0) return;
 
-    const seq = await herdHeadline(mirror, topics.chronicle, { trippedAt, side: incursion.side }, herdWindow + 120);
-    if (seq === null) {
+    const cited = await herdHeadline(mirror, topics.chronicle, { trippedAt, side: incursion.side }, herdWindow + 120);
+    if (cited === null) {
       log.warn("no headline cited by the herd; nothing to judge", { incursion: incursion.id.toString() });
       return;
     }
     const [feeds, chain] = await Promise.all([snapshotFeeds(), chainFacts(mainnet, MAINNET_HBAR_USDC, trippedAt, log)]);
-    log.info("hearing", { incursion: incursion.id.toString(), item: seq, feedsRead: feeds.filter((f) => f.entries).length, ...chain });
+    log.info("hearing", { incursion: incursion.id.toString(), item: cited.seq, hashChecked: Boolean(cited.hash), feedsRead: feeds.filter((f) => f.entries).length, ...chain });
 
     const results = await Promise.allSettled(
       eligible.map(async (judge) => {
-        const ruling = await judge.rule(incursion, seq, { feeds, chain });
+        const ruling = await judge.rule(incursion, cited, { feeds, chain });
         log.info("ruling", { judge: judge.name, model: ruling.model, verdict: ruling.verdict, checks: ruling.checks, note: ruling.note });
         await judge.deliver(incursion, ruling);
       }),
