@@ -140,6 +140,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 | `shared/` | Config, Hedera client, mirror node, feeds, x402, models, logging |
 | `ops/` | One-off operations, such as creating the role accounts |
 | `ports/bloxchain/` | The Bloxchain (ParticleCS) port on Base Sepolia |
+| `deploy/` | Always-on hosting: VM setup, systemd services, HTTPS for Herald |
 | `docs/` | Design, plan, decisions, spike results, audits |
 | `docs/hackathon/` | Research from before kickoff, kept as a record (see its README) |
 

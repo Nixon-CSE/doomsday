@@ -1,0 +1,19 @@
+[Unit]
+Description=Doomsday keeper: pokes the Clock on price jumps and stale readings
+After=network-online.target 
+Wants=network-online.target
+
+[Service]
+User=doomsday
+WorkingDirectory=/opt/doomsday
+ExecStart=/usr/bin/npm run -s keeper
+# Real environment variables win over .env (shared/src/env.ts): server-only settings live here.
+Environment=NODE_ENV=production
+Environment=QWEN_MODEL=qwen2.5:3b
+Environment=HERALD_RSS=on
+Environment=HERALD_URL=http://localhost:4021
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

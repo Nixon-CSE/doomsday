@@ -1,0 +1,48 @@
+# Always-on hosting (PHASES 5.5)
+
+One small Azure VM runs everything that has to stay up while judges look:
+- **Herald**, the paid news feed, served over HTTPS with Caddy and a Let's Encrypt certificate;
+- the **Tribunal**, the **Variants** and the **keeper**, as systemd services that restart themselves;
+- **Ollama** serving `qwen2.5:3b` for judge C and Epsilon (DECISIONS 020).
+
+Nexus, the dashboard, doesn't need the VM: it's a static site that reads the mirror node.
+
+## 1. Create the VM (from your machine)
+
+```bash
+az login
+LOCATION=centralindia bash deploy/create-vm.sh     # prints the IP and the DNS name
+```
+
+The VM is a Standard_B2s (2 vCPU, 4 GB) running Ubuntu 24.04. SSH is by key only (`~/.ssh/doomsday_azure`), and only ports 22, 80 and 443 are open.
+
+## 2. Copy the keys (never through git)
+
+```bash
+VM=azureuser@<dns name>
+scp -i ~/.ssh/doomsday_azure .env .env.accounts deploy/setup.sh $VM:~
+```
+
+The setup script moves both into `/opt/doomsday`, owned by the service user and mode 600.
+
+## 3. Set it up
+
+```bash
+ssh -i ~/.ssh/doomsday_azure $VM 'sudo DOMAIN=<dns name> bash ~/setup.sh'
+```
+
+The setup script clones `main` from GitHub, installs Node 20, Foundry (for the contract ABIs), Ollama and Caddy, then starts the four services. Run it again to deploy a new commit.
+
+## Check and operate
+
+```bash
+curl https://<dns name>/health                       # {"ok":true,"latestSeq":…}
+ssh ... 'systemctl status doomsday-*'                # all four active
+ssh ... 'journalctl -u doomsday-tribunal -f'         # one service's log
+```
+
+**Before a drill campaign, top up the role accounts from your machine** (`npm run topup`). The agents pay gas for every trade, and Herald pays for anchors and the keeper's pokes.
+
+**What runs here and what doesn't.**
+- RSS is on, so the agents react to real headlines all day.
+- Drills are still started from your machine (`npm run drill:*`); they post to this Herald through `HERALD_URL`.
