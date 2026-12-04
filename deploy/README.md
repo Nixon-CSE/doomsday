@@ -16,14 +16,16 @@ LOCATION=centralindia bash deploy/create-vm.sh     # prints the IP and the DNS n
 
 The VM is a Standard_B2s (2 vCPU, 4 GB) running Ubuntu 24.04. SSH is by key only (`~/.ssh/doomsday_azure`), and only ports 22, 80 and 443 are open.
 
-## 2. Copy the keys (never through git)
+## 2. Copy only the keys the server needs (never through git)
 
 ```bash
 VM=azureuser@<dns name>
-scp -i ~/.ssh/doomsday_azure .env .env.accounts deploy/setup.sh $VM:~
+bash deploy/vm-env.sh > /tmp/doomsday-vm.env        # an allowlist of what the four services read
+scp -i ~/.ssh/doomsday_azure /tmp/doomsday-vm.env $VM:~/.env && rm -P /tmp/doomsday-vm.env
+scp -i ~/.ssh/doomsday_azure deploy/setup.sh $VM:~
 ```
 
-The setup script moves both into `/opt/doomsday`, owned by the service user and mode 600.
+**Never on the server:** the operator key (it owns the contracts and the treasury), the drill publisher's key, and the Bloxchain keys. The setup script refuses to start if `.env` holds any of them. It moves `.env` into `/opt/doomsday`, owned by the service user and mode 600.
 
 ## 3. Set it up
 

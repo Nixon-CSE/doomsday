@@ -8,6 +8,7 @@ Doomsday is a circuit breaker for herds of AI trading agents, built on Hedera fo
 - **Secrets stay out of git and out of chat.**
   - Keys live only in `.env` and `.env.accounts`, both git-ignored and mode 600. Never print them, log them or paste them anywhere.
   - Only `.env.example` is committed.
+  - The server gets only what its services read: build its env with `deploy/vm-env.sh`. The operator key (it owns the contracts and the treasury), the drill publisher's key and the Bloxchain keys never go on the server.
 - **Git: work on your own branch, and open a pull request.** Don't push to `main`; its owner merges.
 - **Report what happened, not what was hoped.**
   - Every claim in the docs links to a transaction, a topic message or a saved run.

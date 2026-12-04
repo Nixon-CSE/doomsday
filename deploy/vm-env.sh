@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Builds the server's .env from yours: only the variables its four services read (Herald, the
+# Tribunal, the Variants, the keeper). An allowlist, not a denylist, so a key added later stays off
+# the server by default. The operator key, the drill publisher's key and the Bloxchain keys never
+# leave your machine.
+#
+#   bash deploy/vm-env.sh > /tmp/doomsday-vm.env      # then scp it to the VM (deploy/README.md)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+ALLOW='^(HERALD_(ACCOUNT_ID|PRIVATE_KEY_HEX|EVM_ADDRESS|PORT|PRICE_TINYBARS|MAX_PRICE_TINYBARS)'\
+'|MIRAGE_EVM_ADDRESS'\
+'|JUDGE_[ABC]_(ACCOUNT_ID|PRIVATE_KEY_HEX|EVM_ADDRESS)'\
+'|VARIANT_(ALPHA|BETA|GAMMA|DELTA|EPSILON)_(ACCOUNT_ID|PRIVATE_KEY_HEX|EVM_ADDRESS)'\
+'|GEMINI_API_KEY|GROQ_API_KEY'\
+'|HEDERA_MIRROR|HEDERA_JSON_RPC|X402_FACILITATOR_URL|VARIANT_INTERVAL_MS|TRIBUNAL_POLL_MS|KEEPER_[A-Z_]+|OLLAMA_URL)='
+
+umask 077
+echo "# Doomsday server env, built by deploy/vm-env.sh on $(date -u +%Y-%m-%dT%H:%MZ). Services only."
+cat .env .env.accounts | grep -E "$ALLOW" | sort -u

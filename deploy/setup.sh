@@ -5,8 +5,8 @@
 #
 #   sudo DOMAIN=<label>.<region>.cloudapp.azure.com bash setup.sh
 #
-# The keys never come from git: scp .env and .env.accounts to your home folder on the VM first; this
-# moves them into place (deploy/README.md).
+# The keys never come from git: build the server's .env with deploy/vm-env.sh (only what the services
+# read) and scp it to your home folder on the VM first; this moves it into place (deploy/README.md).
 set -euo pipefail
 
 : "${DOMAIN:?set DOMAIN to the DNS name of the VM}"
@@ -62,14 +62,19 @@ else
 fi
 
 HOME_OF_CALLER=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)
-for f in .env .env.accounts; do
-  if [ -f "$HOME_OF_CALLER/$f" ]; then mv "$HOME_OF_CALLER/$f" "$APP/$f"; fi
-  if [ ! -f "$APP/$f" ]; then
-    echo "missing $f: scp it to your home folder on the VM first (deploy/README.md)" >&2
-    exit 1
-  fi
-  chown "$RUNAS:$RUNAS" "$APP/$f" && chmod 600 "$APP/$f"
-done
+if [ -f "$HOME_OF_CALLER/.env" ]; then mv "$HOME_OF_CALLER/.env" "$APP/.env"; fi
+if [ ! -f "$APP/.env" ]; then
+  echo "missing .env: build it with deploy/vm-env.sh and scp it to your home folder on the VM (deploy/README.md)" >&2
+  exit 1
+fi
+# Everything lives in the one allowlisted .env; an older full copy of the accounts file goes.
+for f in "$APP/.env.accounts" "$HOME_OF_CALLER/.env.accounts"; do [ -f "$f" ] && shred -u "$f"; done
+# Keys that must never be on a server: the operator owns the contracts and the treasury.
+if grep -qE '^(HEDERA_PRIVATE_KEY_HEX|MIRAGE_PRIVATE_KEY_HEX|BASE_SEPOLIA_PRIVATE_KEY|BLOX_[A-Z_]+)=' "$APP/.env"; then
+  echo ".env holds a key the server must not have: rebuild it with deploy/vm-env.sh" >&2
+  exit 1
+fi
+chown "$RUNAS:$RUNAS" "$APP/.env" && chmod 600 "$APP/.env"
 
 log "dependencies and contract ABIs"
 sudo -u "$RUNAS" bash -c "cd $APP && npm ci --no-audit --no-fund"
