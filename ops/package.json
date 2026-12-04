@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@doomsday/shared": "*",
-    "@hiero-ledger/sdk": "2.90.1"
+    "@hiero-ledger/sdk": "2.90.1",
+    "viem": "2.58.8"
   }
 }

@@ -16,7 +16,9 @@
     "test": "node --import tsx --test herald/test/*.test.ts",
     "accounts": "tsx ops/src/create-accounts.ts",
     "herald": "tsx herald/src/main.ts",
-    "herald:paid-read": "tsx herald/scripts/paid-read.ts"
+    "herald:paid-read": "tsx herald/scripts/paid-read.ts",
+    "evm-addresses": "tsx ops/src/evm-addresses.ts",
+    "live-check": "tsx ops/src/live-check.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
