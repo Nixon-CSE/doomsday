@@ -102,7 +102,11 @@ npm run variants -- --once        # five AI agents wait for the next Herald item
 npm run topup                     # tops role accounts up from the operator for drills
 npm run publish -- "headline" https://url   # Mirage posts a signed, labelled drill item
 npm run tribunal                  # three judges watch the Clock for Incursions
+npm run keeper                    # pokes the Clock when the pool jumps, or its price reading gets old
 npm run drill:mirage              # with herald, variants and tribunal running: the full Mirage drill
+npm run drill:collapse            # a real 35% crash on the drill pool, no news
+npm run drill:replay              # 23 April 2024, the BlackRock misread, on the drill pool (Tribunal off)
+npm run drill:spike               # with only the keeper running: a 45% jump it must catch alone
 
 cd contracts
 forge install foundry-rs/forge-std@v1.17.0 --no-git
@@ -131,6 +135,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 | `herald/` | The x402-paid news feed |
 | `variants/` | The five trader agents (Hedera Agent Kit) |
 | `tribunal/` | The three judges |
+| `keeper/` | Pokes the Clock so a crash is caught even when no agent is trading |
 | `drills/` | Drill scripts; `runs/` keeps each run's on-chain record |
 | `shared/` | Config, Hedera client, mirror node, feeds, x402, models, logging |
 | `ops/` | One-off operations, such as creating the role accounts |

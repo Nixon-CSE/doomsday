@@ -94,6 +94,7 @@ Shared code lives in `shared/` (validated config, Hedera client, units, logging)
 | Variants | `variants/` | Five trader personas (Momentum, Dip-Buyer, News-Trader, Treasury, Risk-Parity) in one process, built on the Hedera Agent Kit (DECISIONS 005). Each pays to read the Herald, asks its model for a decision as strict JSON, writes `{decision, basisItemIds, model}` to the Chronicle topic, then calls its Bunker through the kit's `bunker_swap` tool |
 | Tribunal | `tribunal/` | Watches for `IncursionTripped` on the mirror node and finds the headline the herd cited on Chronicle. Each judge pays Herald for the item, and its model turns the headline into checkable claims (strict JSON). Our code runs the checks: the named source's own feed, at least two independent feeds, and on-chain state from Hedera mainnet's mirror node (block age, SaucerSwap mainnet HBAR/USDC moves over 24 h), because news is about the real network and market. Code, not the model, sets the verdict (DECISIONS 016); the rationale (≤ 1 KB) goes to the Verdicts topic, then the vote goes to the Clock. The three judges run independently, with no debate between them |
 | Nexus | `nexus/` | Next.js on Vercel. Reads the mirror node and HCS |
+| Keeper | `keeper/` | Reads the pool every 4 s for free and calls the Clock's `poke()` only to mark a jump past the Petrov threshold, to confirm it a few seconds later, or to keep the price reading under 12 minutes old. Signs with Herald's key (DECISIONS 020) |
 | Drills | `drills/` | Scripts for Mirage, Collapse and the 2024 replay. Every drill item is tagged `drill` |
 
 ### Models (free or open, no paid keys)
@@ -137,11 +138,12 @@ Three different families on the Tribunal matter more than raw model quality. The
 | Party | Can | Can't |
 |---|---|---|
 | Operator | Bind and unbind Bunkers on the Clock | Change any threshold, limit or judge (all fixed at deploy); move anyone's tokens |
-| Bunker (bound) | Report its own trades and holdings value; the Clock trusts that value | Trade for another vault |
+| Bunker (bound) | Report its own trades and holdings value, and `sync()` its value without trading; the Clock trusts that value | Trade for another vault |
 | Agent key | Call `swap` on its own vault | Withdraw, change caps, re-associate, or reach the router directly |
 | Owner | Withdraw everything through the Exit Hatch at any time; set caps | Bypass the Clock with the agent key |
 | Judges (each) | Vote once per Incursion; flag a subject once | Move the Clock alone, relax any state, or exceed the daily restriction budget |
 | Herald | Relay RSS headlines and accept signed posts from registered publishers | Hold payment keys (it only names its account as payTo) |
+| Keeper (Herald's key) | Call the Clock's `poke()`, which anyone may call, so it can only make the Clock read the price | Trade, vote, move tokens, or make the Clock looser: a price read can only tighten |
 
 ## Risks we're watching
 

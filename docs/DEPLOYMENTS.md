@@ -100,6 +100,23 @@ The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2
 
 **The drill script also crashed** on one mirror-node timeout. It now retries reads. The record was rebuilt from the chain with `--record`, which is possible because every step is on-chain.
 
+### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)
+
+Only the keeper was running: no agents, no Tribunal, no Herald. The outside market pushed the drill pool's HBAR price up 45% in one trade ($0.0615 → $0.0892). The record is `drills/runs/spike-2026-12-04T18-54-25-765Z.json`.
+
+| t | What happened | Tx |
+|---|---|---|
+| 0 s | The spike lands | (in the record) |
+| +6.8 s | The keeper sees it and pokes: `PetrovPending` | [`0x0529…9c2c`](https://hashscan.io/testnet/transaction/0x0529296e0e0838547b1352f395a44c43c1b82644593000bb4b1d4fc3888e9c2c) |
+| +10.8 s | The keeper pokes again: `PetrovSwitch`, **Midnight** | [`0xd110…7dc9`](https://hashscan.io/testnet/transaction/0xd110405c4c99ad612a89b629615124e99bcfc9cc607ce67f7afd074214847dc9) |
+
+- **Who confirmed it:** both pokes came from Herald's account, which is the keeper. The price was then put back in two steps, with a read between them, to exactly where it started.
+- **An earlier run had the same result** (marked at +7.1 s, Midnight at +14.8 s), recorded in `drills/runs/spike-2026-12-04T18-40-53-361Z.json`. Its summary got two fields wrong:
+  - It named the confirming account by its account-number address, so it reported "not Herald".
+  - It read the restored price too early: the relay answers from the mirror node, a few seconds behind consensus.
+
+  Both are fixed in the script; the transactions on the chain are the same either way.
+
 ### The 23 April 2024 replay (PHASES 5.3, Fri 4 Dec, ~23:28 IST)
 
 `npm run drill:replay`, with Herald (RSS off) and the Variants running and the **Tribunal deliberately off**. The record is `drills/runs/replay-2026-12-04T17-58-15-125Z.json`.

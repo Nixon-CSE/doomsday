@@ -2,6 +2,23 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 020 · A keeper watches the price; Qwen runs on the server (5 Dec)
+
+**The keeper (`keeper/`).**
+- **The gap it closes.** DECISIONS 011 assumed something pokes the Clock regularly, but nothing did. The Petrov Switch only looks at the price when someone reads it, and a reading older than 15 minutes is replaced, not compared against. So a crash during a quiet spell, with no agent trading, would go unseen.
+- **What it does.** The keeper reads the pool for free every 4 seconds. It pokes only when that changes something:
+  - when the price has jumped past the threshold (to mark the jump);
+  - 3 seconds later (to confirm it, striking Midnight);
+  - once the reading is 12 minutes old (to keep it fresh).
+- **What it costs and who signs.** A poke costs about 0.065 HBAR, so at most about 8 HBAR a day, and less when agents are trading. It signs with Herald's key, which already lives on the server. A poke can't move tokens or loosen anything.
+- **Tested** by a pure, unit-tested rule and by the spike drill on testnet: a 45% jump with no agent trading was marked in 6.8 s and struck Midnight in 10.8 s, both by the keeper.
+
+**Qwen on an always-on server.**
+- **The constraint.** A small VM can't run the 7B model comfortably, and judge C and Epsilon need Qwen to keep three model families.
+- **Groq's hosted Qwen (`qwen/qwen3.8-27b`)** returned valid strict JSON for only 5 of 12 headlines, then hit the free tier's rate limit. That isn't reliable enough for a judge.
+- **`qwen2.5:3b` on Ollama** matched the 7B on every test headline (6/6 valid, 6/6 the right claim kind for the checks) at half the time: 5.0 s a call against 10.3 s on the M4.
+- **The decision.** The server runs Ollama with `QWEN_MODEL=qwen2.5:3b`, and the laptop keeps 7B. `withQwen` applies it to both judge C and Epsilon.
+
 ### 019 · Nexus is static and reads only the mirror node (4 Dec)
 
 The dashboard (`nexus/`) is a static Next.js export with no backend:
