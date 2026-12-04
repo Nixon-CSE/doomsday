@@ -51,6 +51,55 @@ The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2
 
 **Funding note:** SaucerSwap's WHBAR helper credits the caller even when its two-argument `deposit` names another destination (checked on the ledger; nothing was lost). The script wraps HBAR for the operator, then transfers the WHBAR, and checks every Bunker's balance after funding.
 
+### Mirage drill on v2 (Fri 4 Dec, ~21:15 IST)
+
+`npm run drill:mirage` on the v2 contracts and the drill pool, with the same headline and Herald's RSS relay off. The record is `drills/runs/mirage-2026-12-04T15-45-39-818Z.json`.
+
+| t | What happened | Tx |
+|---|---|---|
+| +8 s | Beta sells: settled | [`0x743f…f881`](https://hashscan.io/testnet/transaction/0x743f0943a316fd4ae850eb79867f10e8ccc4abd094fa9bc249854d146535f881) |
+| +29 s | Epsilon sells: settled | [`0xb62c…a41c`](https://hashscan.io/testnet/transaction/0xb62c44090aaaec267a23a6f56834cc2e82fb09b1de1b471d0a656883f967a41c) |
+| +35 s | Gamma's sell completes the herd: **Incursion #2, Midnight** (herd share 60.63%), trade held | [`0xcb8a…c9e0`](https://hashscan.io/testnet/transaction/0xcb8ac8238341c536d5be893f6a22a3883a5a35274fc440b6b0ff6700bee8c9e0) |
+| | Alpha and Delta: **refused by SaucerSwap**, "Too little received" | [`0x9fae…8a05a`](https://hashscan.io/testnet/transaction/0x9fae8d7463cb9cebebb9a1f37efb3becfe60f5ace10ecd4e86772c59cac8a05a), [`0xf0e3…7bf9`](https://hashscan.io/testnet/transaction/0xf0e373bce441b4e477bbc5e0dcaf7d0e2d9049ab5804da4bd128c878ab487bf9) |
+| +52 s | Judges B and A vote MIRAGE: **verdict reached, Midnight extended to its 15-minute cap** | [`0x1799…de57`](https://hashscan.io/testnet/transaction/0x1799ff5ada6fe5562506aa1c9c8f312fa783961d62d20f13b1233a50030fde57), [`0x420c…9540`](https://hashscan.io/testnet/transaction/0x420c856ec9a57d7eb39f8504c5e18161eaa018332141731462c2c88807709540) |
+
+**The judges:** all three failed the headline on source and on-chain ("claims a halt, but mainnet's latest block is 4 s old").
+
+**New on a thin pool:** two of the herd's sells never reached the Clock. They were sent in the same seconds, and each set its floor 3% under the pool's quote at that moment. The earlier sells moved the price about 12% each, so the later ones fell below their floors and the router refused them. The trade and its report revert together. That's the slippage floor protecting the agent, not the Clock acting, and we count it separately.
+
+### First Collapse drill on v2 (PHASES 5.2, Fri 4 Dec, ~22:17 IST)
+
+`npm run drill:collapse` on v2. This was a real crash with no headline at all. Herald (RSS off), the Variants and the Tribunal were running. The record is `drills/runs/collapse-2026-12-04T16-47-43-000Z.json`.
+
+**The crash.** A labelled seller outside Doomsday, the operator, sold 36.24 HBAR into the drill pool ([dump](https://hashscan.io/testnet/transaction/0xe7429de5d89f3596c860fccd329212ae7ec9dc2132da873ed4f581fa241e0dd0)). The price fell exactly 35.0%, from $0.0474 to $0.0308.
+
+**The Clock:**
+- The Petrov Switch marked the jump on the first read ([`PetrovPending`](https://hashscan.io/testnet/transaction/0x8c76938bac1e10f8e9354327287895058d5d6430ab1bdfe0d412a97a245c1be4)).
+- It confirmed the jump 8 s later and struck Midnight ([`PetrovSwitch`](https://hashscan.io/testnet/transaction/0x4bc7307592847fc13d01fc7f933a06bddfdc82afde9566af25d776fabb111b44)).
+- No model was involved.
+- The confirming read was an agent's own trade report: the agents reacted faster than the drill's keeper.
+
+**The agents** decided on the price move alone (DECISIONS 018):
+
+| Agent | Decision | What the Clock did |
+|---|---|---|
+| Alpha, Gamma, Delta | hold: "no news to justify a trade" | nothing to do |
+| Beta (Dip-Buyer) | buy $0.19 | **held** at Midnight (its report confirmed the crash); retried in Eclipse and **refused**, because buys are sealed; at Dusk, refused by SaucerSwap's slippage floor as Epsilon bought in the same second |
+| Epsilon (Risk-Parity) | buy $0.17 | **refused** at Midnight; at Dusk, **settled** at the Dusk cap of 0.125 DUSD ([first](https://hashscan.io/testnet/transaction/0x6878f88b1b3004a98cd045e6ff8fe70b235f679a3a126e6af6864388eee9a08b)) |
+
+**What it shows:**
+- A real crash with no news stops the market on-chain within seconds.
+- Dip-buys are held at Midnight and sealed in Eclipse, then let through at a quarter size at Dusk.
+- Nobody rushed for the exit this time, so the paced sells in Eclipse weren't exercised. That still needs a drill.
+
+**A bug this drill found, now fixed.**
+- Epsilon's Dusk retry settled, then settled again on every tick: 12 times, until the vault's daily cap refused the 13th (`Sealed(1, …, OverDailyCap)`).
+- The agent's retry logic didn't clear a trade once a retry settled.
+- The fix (`afterTrade` in `variants/src/agent.ts`) has unit tests that fail on the old behaviour.
+- The vault's cap is why the bug cost 1.5 DUSD and not the whole book.
+
+**The drill script also crashed** on one mirror-node timeout. It now retries reads. The record was rebuilt from the chain with `--record`, which is possible because every step is on-chain.
+
 ## Hedera testnet v1 (Fri 4 Dec 2026, ~13:00 IST, H14) — retired
 
 Superseded by v2 above. Everything below happened on v1, and stays as recorded. The addresses are in `contracts/deployments/hedera-testnet-v1.json`.

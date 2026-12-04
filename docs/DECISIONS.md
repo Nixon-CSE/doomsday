@@ -2,6 +2,15 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 018 · Agents watch their own price, and wait out the Clock (4 Dec)
+
+The Collapse drill needed three changes to the agents (`variants/src/agent.ts`, `variants/src/plugin.ts`):
+- **A 10% move in the agent's own pool is news in itself.** An agent used to act only on Herald items, so a price crash with no headline went unseen. Now a move of 10% since its last decision triggers one too. Its prompt says so, and the decision cites no items (Chronicle records the trigger: `news` or `price`). After its own trade settles, the agent re-reads the price, so its own price impact never triggers it.
+- **A trade the Clock refuses for now is kept and tried again when the Clock relaxes.** The trigger reasons are Midnight, buys sealed in Eclipse, and a spent exit pace. The agent reads `relaxesAt` and retries the same decision then, at most three tries and within 15 minutes. A fresh decision replaces it. The owner's caps and the router's slippage refusals aren't retried.
+- **The tool sizes within the Clock's current rules:** a quarter of the cap for buys at Dusk, and what's left of the exit pace (with 5% headroom) for sells in Eclipse. Outright refusals are left to the contract, on-chain: Midnight, buys in Eclipse, and an exit pace that's already spent.
+
+The contracts still enforce all of it. This only makes the agents behave like traders who can read the venue's rules.
+
 ### 017 · Our own drill pool, priced by mainnet, in a drill dollar (4 Dec)
 
 The v1 contracts traded on SaucerSwap's testnet USDC/HBAR pool, which prices HBAR about 48× too high. For v2 we made our own pool through SaucerSwap's own factory and position manager:
