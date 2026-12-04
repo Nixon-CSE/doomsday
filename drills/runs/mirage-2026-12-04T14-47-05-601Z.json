@@ -1,0 +1,115 @@
+{
+  "drill": "mirage",
+  "headline": "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen",
+  "seq": 1,
+  "startedAt": 1796395625.601,
+  "outcome": {
+    "tripped": true,
+    "verdict": "mirage",
+    "applied": true,
+    "stateAtEnd": "Midnight",
+    "secondsToVerdict": 46.4
+  },
+  "events": [
+    {
+      "atS": 1796395651.633744,
+      "name": "PriceReanchored",
+      "args": {
+        "age": "1844"
+      },
+      "tx": "0x54b86ca4d54d69af32c26fdb2b8af5b4ee30b78fd9b72aa2d54952b29ca0b554"
+    },
+    {
+      "atS": 1796395651.633744,
+      "name": "Reported",
+      "args": {
+        "agent": "delta",
+        "direction": "reduce",
+        "holdingsValue": "8970000",
+        "state": "Dawn"
+      },
+      "tx": "0x54b86ca4d54d69af32c26fdb2b8af5b4ee30b78fd9b72aa2d54952b29ca0b554"
+    },
+    {
+      "atS": 1796395652.71372,
+      "name": "Reported",
+      "args": {
+        "agent": "beta",
+        "direction": "reduce",
+        "holdingsValue": "8985440",
+        "state": "Dawn"
+      },
+      "tx": "0x375641c3dd9e4727ec451ed19eb29fa3e77255340573f6d075ad6590f9bd708a"
+    },
+    {
+      "atS": 1796395652.770029,
+      "name": "IncursionTripped",
+      "args": {
+        "id": "4",
+        "direction": "reduce",
+        "herd": "3",
+        "shareBps": "7493"
+      },
+      "tx": "0xb87685f6f2a1d670ae18805f9cc2a0be35399019f0be40c9919320cff8bf10bf"
+    },
+    {
+      "atS": 1796395652.770029,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796395830"
+      },
+      "tx": "0xb87685f6f2a1d670ae18805f9cc2a0be35399019f0be40c9919320cff8bf10bf"
+    },
+    {
+      "atS": 1796395652.770029,
+      "name": "Reported",
+      "args": {
+        "agent": "alpha",
+        "direction": "reduce",
+        "holdingsValue": "8904784",
+        "state": "Midnight"
+      },
+      "tx": "0xb87685f6f2a1d670ae18805f9cc2a0be35399019f0be40c9919320cff8bf10bf"
+    },
+    {
+      "atS": 1796395668.970128,
+      "name": "Voted",
+      "args": {
+        "judge": "0x17E038EB53956374E6D46250D54Ac3ebcfc9464b",
+        "incursionId": "4",
+        "verdict": "mirage"
+      },
+      "tx": "0x385a21808de4a0fda78b0f8211fc7f246d04bde1e3f297fd43b96f74b42d42a3"
+    },
+    {
+      "atS": 1796395671.9703915,
+      "name": "Voted",
+      "args": {
+        "judge": "0xceF86635979022E77e495D6F48abaB85020D43D4",
+        "incursionId": "4",
+        "verdict": "mirage"
+      },
+      "tx": "0xa0cadb67f0471644680e61e1f98cacfea30addf5be20c1faa4ef0f433af57d74"
+    },
+    {
+      "atS": 1796395671.9703915,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796396550"
+      },
+      "tx": "0xa0cadb67f0471644680e61e1f98cacfea30addf5be20c1faa4ef0f433af57d74"
+    },
+    {
+      "atS": 1796395671.9703915,
+      "name": "VerdictReached",
+      "args": {
+        "incursionId": "4",
+        "verdict": "mirage",
+        "applied": "true"
+      },
+      "tx": "0xa0cadb67f0471644680e61e1f98cacfea30addf5be20c1faa4ef0f433af57d74"
+    }
+  ]
+}

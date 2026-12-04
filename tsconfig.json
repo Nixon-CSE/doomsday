@@ -22,6 +22,11 @@
     "herald/test",
     "ports/bloxchain/src",
     "variants/src",
-    "variants/test"
+    "variants/test",
+    "tribunal/src",
+    "tribunal/test",
+    "drills/src",
+    "shared/test",
+    "drills/test"
   ]
 }
