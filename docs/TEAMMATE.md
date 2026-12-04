@@ -1,6 +1,6 @@
 # Teammate brief
 
-Read `CLAUDE.md` first: the ground rules apply to everything below.
+Read `CLAUDE.md` first: the ground rules apply to everything below. Set up your machine and Claude Code with `docs/SETUP.md`, then check it with `npm run doctor`.
 
 ## State at handover (Sat 5 Dec, ~02:20 IST, after `docs/AUDIT-PHASE4-5.md`)
 

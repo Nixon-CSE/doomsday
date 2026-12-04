@@ -38,3 +38,4 @@ npm run test:live                      # real services; costs a little testnet H
 - `docs/DEPLOYMENTS.md`: what ran on-chain, with links.
 - `docs/PHASES.md`: the plan and its progress.
 - `docs/TEAMMATE.md`: the brief for the work handed to a teammate.
+- `docs/SETUP.md`: tools, keys, MCP servers and plugins for a new machine; `npm run doctor` checks it.
