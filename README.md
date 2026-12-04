@@ -24,12 +24,13 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-**Phase 1 is done:** every risky assumption is proven on testnet. Phase 2 (the Clock and Bunker contracts) is next. Full transaction lists are in [docs/SPIKES.md](docs/SPIKES.md).
+**Phases 1 and 2 are done.** Every risky assumption is proven on testnet, and the Clock and five Bunkers are live on Hedera testnet, wired to SaucerSwap's own router and pool. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 | What we proved | Where | Proof |
 |---|---|---|
 | A contract can hold HTS tokens, swap on SaucerSwap V2, and refuse with a readable `Sealed(...)` error | Hedera testnet | [swap](https://hashscan.io/testnet/transaction/0xa6315520da49ab6cd69af16fd9aeee8606a5ccd74c2e893370a3f46e5f544d44), [refusal](https://hashscan.io/testnet/transaction/0x1f56bf217cb547300d92628fc07e4a2e84d5941d35fc5b126a46159b98c06a6d) |
 | An agent pays the Herald per read with x402, with no human in the loop | Hedera testnet | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784%401796331123.642799060) |
+| The real Doomsday contracts on Hedera: two agents' buys settle on SaucerSwap, the third completes a herd and is held while the Clock strikes Midnight, a fourth agent is refused with `Sealed` | Hedera testnet | [settled](https://hashscan.io/testnet/transaction/0x2d171195c2a3a1847bfdf20013ac6fead2ac2102f929657af297fb9d41a98e28), [held + Midnight](https://hashscan.io/testnet/transaction/0xeff39206d5037115ea6240102fb3b4eebfa911fb4906822873cf26aebeb5aec8), [refused](https://hashscan.io/testnet/transaction/0x60c393304c80af7dac060e249db7a9e442bd9ae216af749dd8e38f318a0ceff7) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 
 ## Run it
@@ -44,11 +45,14 @@ npm run typecheck && npm test
 
 npm run herald                    # paid news feed on :4021
 npm run herald:paid-read          # in another terminal: one x402-paid read as Variant Alpha
+npm run evm-addresses             # checks role EVM addresses against the mirror node
+npm run live-check                # funds the live Bunkers and runs the herd drill on testnet
 
 cd contracts
 forge install foundry-rs/forge-std@v1.17.0 --no-git
 forge install OpenZeppelin/openzeppelin-contracts@v5.7.0 --no-git
-forge build
+forge build && forge test         # unit, fuzz and invariant tests (no network)
+FOUNDRY_PROFILE=fork forge test    # against the real SaucerSwap pool over Hedera JSON-RPC
 ```
 
 ## Layout
@@ -69,6 +73,7 @@ forge build
 - [Technical design](docs/TRD.md)
 - [Build plan](docs/IMPLEMENTATION.md)
 - [Spike results](docs/SPIKES.md)
+- [Deployments and live check](docs/DEPLOYMENTS.md)
 - [Phase 1 audit](docs/AUDIT-PHASE1.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)

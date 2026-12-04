@@ -38,8 +38,9 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 1.4 x402 spike | done | `docs/SPIKES.md` |
 | 2.1–2.4 Clock and Bunker | done | `contracts/src/`; 0 lint warnings |
 | 2.5 Tests | mostly done | 56 unit and fuzz tests + 6 of 8 invariants pass (128 runs × 64 calls); 30-Bunker scale test; **I3 and I5 are N's to write** |
-| 2.6 Fork test against the real SaucerSwap router and pool (hedera-forking), then live deploy | next | DECISIONS 013 |
-| 2.7 Live check | next | |
+| 2.6 Fork tests and live deploy | done | Clock `0.0.11724790` + 5 Bunkers on Hedera testnet; fork tests against the real pool (DECISIONS 014) |
+| 2.7 Live check | **done (H14 gate passed)** | settled ×2, held + Midnight, `Sealed` refusal; `docs/DEPLOYMENTS.md` |
+| 2.8 `sync()` so every bound vault's value counts in the herd share | next, with the 5.4 redeploy | the live share read 100%; true share was 60% |
 
 ---
 

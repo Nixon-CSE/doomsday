@@ -2,6 +2,16 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 014 · What changed between tests and the live network (4 Dec)
+
+- **Association uses HIP-719 and is verified by state.** The vault calls `associate()` on each token and then checks `isAssociated()`, instead of reading `0x167`'s response code. Codes differ between network versions and emulators; the state doesn't. It's idempotent, and it was proven live on all five Bunkers.
+- **An old price anchor is re-anchored, not escalated.** `slot0` is always the live price; only our last reading can be old. The first version raised Dusk after 15 idle minutes, which throttles the first trade after any quiet spell and protects nothing. Now an old anchor is replaced without a Petrov comparison.
+- **Fork tests are plain JSON-RPC.** We tried Hedera's `hedera-forking` emulator (commit `3c494cd`) to run the full swap path in a fork. Two things stopped it:
+  - today's testnet token facades forward to `0x167` in a format that release doesn't parse;
+  - its `isAssociated()` rejects any account that doesn't exist on the real network, which includes every contract deployed in a fork.
+
+  Rather than plant our code at real accounts' addresses, the fork tests cover the Clock against the real pool, and `npm run live-check` proves the swap path on the live network.
+
 ### 013 · Real integrations only (4 Dec)
 
 Every integration in the product and the demo is real: Hedera testnet, SaucerSwap's real router and pools, real x402 settlements through Blocky402, real HCS topics, real model calls, and the official Bloxchain contracts on Base Sepolia. Mocks exist only inside Foundry unit tests, where the HTS system contract and SaucerSwap can't run locally, and they live in `contracts/test/utils/`. On top of the unit tests, the vault is tested against the real SaucerSwap router and pool on a Hedera testnet fork (Hedera's `hedera-forking` library emulates HTS), and then deployed live.
