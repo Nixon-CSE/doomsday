@@ -76,36 +76,13 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
   async normalizeParams(params: SwapParams): Promise<Normalised> {
     const p = swapParams.parse(params);
     const { publicClient, vault, clock, whbar, vaultAbi, clockAbi } = this.deps;
-    const [cap, usdcPerHbar] = (await Promise.all([
+    const [perTradeCap, usdcPerHbar, heldWhbar] = (await Promise.all([
       publicClient.readContract({ address: vault, abi: vaultAbi, functionName: "perTradeCap" }),
       publicClient.readContract({ address: clock, abi: clockAbi, functionName: "quoteStable", args: [ONE_HBAR] }),
-    ])) as [bigint, bigint];
-    if (usdcPerHbar === 0n) throw new Error("pool price unavailable");
+      publicClient.readContract({ address: whbar, abi: ERC20_BALANCE, functionName: "balanceOf", args: [vault] }),
+    ])) as [bigint, bigint, bigint];
 
-    // Size is clamped to the owner's per-trade cap; anything larger would only be refused.
-    const wanted = BigInt(Math.round(p.usdc * USDC_UNIT));
-    const usdcAmount = wanted < cap ? wanted : cap;
-
-    let amountIn: bigint;
-    let expectedOut: bigint;
-    if (p.side === "buy") {
-      amountIn = usdcAmount;
-      expectedOut = (usdcAmount * ONE_HBAR) / usdcPerHbar;
-    } else {
-      const held = (await publicClient.readContract({
-        address: whbar,
-        abi: ERC20_BALANCE,
-        functionName: "balanceOf",
-        args: [vault],
-      })) as bigint;
-      const wantedHbar = (usdcAmount * ONE_HBAR) / usdcPerHbar;
-      amountIn = wantedHbar < held ? wantedHbar : held;
-      if (amountIn === 0n) throw new Error("no HBAR to sell");
-      expectedOut = (amountIn * usdcPerHbar) / ONE_HBAR;
-    }
-    const minOut = (expectedOut * (10_000n - SLIPPAGE_BPS)) / 10_000n;
-    if (minOut === 0n) throw new Error("trade too small");
-
+    const { amountIn, minOut } = sizeTrade({ side: p.side, usdc: p.usdc, perTradeCap, usdcPerHbar, heldWhbar });
     return {
       ...p,
       tokenIn: p.side === "buy" ? this.deps.usdc : whbar,
@@ -125,7 +102,7 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
     };
   }
 
-  override async secondaryAction(request: { to: Address; data: Hex }): Promise<{ raw: SwapOutcome; humanMessage: string }> {
+  override async secondaryAction(request: { to: Address; data: Hex }): Promise<ToolResult> {
     const { wallet, publicClient } = this.deps;
     // Fixed gas: estimation reverts on a refusal, and a refusal must still be mined to be evidence.
     const txHash = await wallet.sendTransaction({ ...request, gas: SWAP_GAS, account: wallet.account!, chain: wallet.chain });
@@ -136,15 +113,15 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
       const swapped = events.find((e) => e.eventName === "Swapped");
       if (swapped) {
         const amountOut = String((swapped.args as { amountOut: bigint }).amountOut);
-        return { raw: { txHash, outcome: "settled", amountOut }, humanMessage: `Swap settled (${txHash}).` };
+        return result({ txHash, outcome: "settled", amountOut }, `Swap settled (${txHash}).`);
       }
       const held = events.find((e) => e.eventName === "Held");
       const reason = held ? `Held(${String((held.args as { reason: number }).reason)})` : "no swap";
-      return { raw: { txHash, outcome: "held", reason }, humanMessage: `Swap held by the Doomsday Clock (${txHash}).` };
+      return result({ txHash, outcome: "held", reason }, `Swap held by the Doomsday Clock (${txHash}).`);
     }
 
     const reason = await this.revertReason(txHash);
-    return { raw: { txHash, outcome: "refused", reason }, humanMessage: `Swap refused: ${reason} (${txHash}).` };
+    return result({ txHash, outcome: "refused", reason }, `Swap refused: ${reason} (${txHash}).`);
   }
 
   override async handleError(error: unknown): Promise<{ raw: { error: string }; humanMessage: string }> {
@@ -171,6 +148,51 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
     }
     return "unknown revert";
   }
+}
+
+/** The kit's audit hook reads `raw.transactionId` and `raw.status`; the rest is ours. */
+interface ToolResult {
+  raw: SwapOutcome & { transactionId: Hex; status: string };
+  humanMessage: string;
+}
+
+function result(outcome: SwapOutcome, humanMessage: string): ToolResult {
+  const status = outcome.outcome === "settled" ? "SETTLED" : outcome.outcome === "held" ? `HELD ${outcome.reason}` : `REFUSED ${outcome.reason}`;
+  return { raw: { ...outcome, transactionId: outcome.txHash, status }, humanMessage };
+}
+
+/**
+ * Turns "buy/sell about N USDC" into exact amounts. Pure, so it's unit-tested.
+ * - The size is clamped to the vault's per-trade cap; anything larger would only be refused.
+ * - A sell never asks for more HBAR than the vault holds.
+ * - minOut allows 3% slippage from the pool's spot price.
+ */
+export function sizeTrade(i: {
+  side: "buy" | "sell";
+  usdc: number;
+  perTradeCap: bigint;
+  usdcPerHbar: bigint;
+  heldWhbar: bigint;
+}): { amountIn: bigint; minOut: bigint } {
+  if (i.usdcPerHbar <= 0n) throw new Error("pool price unavailable");
+  if (!Number.isFinite(i.usdc) || i.usdc <= 0) throw new Error("trade size must be positive");
+  const wanted = BigInt(Math.round(i.usdc * USDC_UNIT));
+  const usdcAmount = wanted < i.perTradeCap ? wanted : i.perTradeCap;
+
+  let amountIn: bigint;
+  let expectedOut: bigint;
+  if (i.side === "buy") {
+    amountIn = usdcAmount;
+    expectedOut = (usdcAmount * ONE_HBAR) / i.usdcPerHbar;
+  } else {
+    const wantedHbar = (usdcAmount * ONE_HBAR) / i.usdcPerHbar;
+    amountIn = wantedHbar < i.heldWhbar ? wantedHbar : i.heldWhbar;
+    if (amountIn === 0n) throw new Error("no HBAR to sell");
+    expectedOut = (amountIn * i.usdcPerHbar) / ONE_HBAR;
+  }
+  const minOut = (expectedOut * (10_000n - SLIPPAGE_BPS)) / 10_000n;
+  if (amountIn === 0n || minOut === 0n) throw new Error("trade too small");
+  return { amountIn, minOut };
 }
 
 export function doomsdayPlugin(deps: BunkerDeps): Plugin {

@@ -23,7 +23,13 @@ const deployment = readJson<{ clock: Address; usdc: Address; whbar: Address; bun
   "deployments/hedera-testnet.json",
 );
 const topics = readJson<{ chronicle: string }>("deployments/hcs-topics.json");
-const abi = (name: string) => readJson<{ abi: Abi }>(`out/${name}.sol/${name}.json`).abi;
+const abi = (name: string): Abi => {
+  try {
+    return readJson<{ abi: Abi }>(`out/${name}.sol/${name}.json`).abi;
+  } catch {
+    throw new Error(`no ABI for ${name}: run "forge build" in contracts/ first`);
+  }
+};
 
 const env = loadEnv(
   z
