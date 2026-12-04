@@ -98,7 +98,7 @@ The plan had phase 3 done by H22; it was done at about H19, so we're roughly 3 h
 
 | # | Owner | Action | By |
 |---|---|---|---|
-| 1 | Team | Rewrite the five persona texts in `variants/src/personas.ts` (H-3) | Before the drill campaign (phase 7) |
+| 1 | Team | ~~Rewrite the five persona texts~~ Done 4 Dec by Claude Code at the team's request (recorded in `AI_USAGE.md`), so H-3 now rests on the Mirage headlines, README wording and video | Before the drill campaign (phase 7) |
 | 2 | Team | Feedback session: show the herd run; ask whether planning docs count as designs | Tonight, 23:30 IST |
 | 3 | Claude | Contract fixes 2.8a/b, in the 5.4 redeploy | Phase 5 |
 | 4 | Claude | Phase 4: Tribunal, then re-check `docs/SUBMISSION.md` (M-9) | H30 |

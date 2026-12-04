@@ -44,7 +44,7 @@ Updated Fri 4 Dec, 03:40 IST (about H5). The phase 1 audit is in `docs/AUDIT-PHA
 | 3.1 HCS topics | done | Chronicle `0.0.11727739`, Verdicts `0.0.11727740`, Herald log `0.0.11727741`, with role submit keys |
 | 3.2 Herald | done | x402 reads, RSS relay (Cointelegraph, Decrypt, The Block), signed publishing with replay protection, HCS anchoring; 17 tests |
 | 3.3 Model client | done | Gemini, gpt-oss on Groq, local Qwen; strict schema; retries and timeouts |
-| 3.4–3.5 Variants | done (personas are drafts) | first real herd run: all 5 sold on a fake headline, 2 filled, 1 held + Midnight, 2 refused (`docs/DEPLOYMENTS.md`). **N rewrites the five persona texts** |
+| 3.4–3.5 Variants | done | first real herd run: all 5 sold on a fake headline, 2 filled, 1 held + Midnight, 2 refused (`docs/DEPLOYMENTS.md`). Personas rewritten (4 Dec) and dry-run on three headlines: all 5 sell a fake exploit; on a macro dip Beta buys and the rest mostly hold; good news splits them |
 
 ---
 
@@ -161,7 +161,7 @@ Third drill → HCS-14 profiles → Tachi → Bloxchain → Nexus polish.
 ## Where N's own work shows
 
 The rules need a real human contribution. N writes and reviews:
-- the persona prompts (3.5);
+- the persona brief (3.5; the texts were written by Claude Code at N's request, see AI_USAGE.md);
 - the fake-headline variants (4.4);
 - at least two invariant tests (2.5);
 - the final README wording;
