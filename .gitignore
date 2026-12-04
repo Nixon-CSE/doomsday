@@ -14,7 +14,7 @@ dist/
 # foundry
 contracts/out/
 contracts/cache/
-contracts/broadcast/*/*/run-latest.json
+contracts/broadcast/
 
 # os
 .DS_Store

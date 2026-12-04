@@ -6,8 +6,13 @@ solc_version = "0.8.28"
 evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
-fs_permissions = [{ access = "read", path = "./" }]
-remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/", "forge-std/=lib/forge-std/src/"]
+fs_permissions = [{ access = "read", path = "./" }, { access = "write", path = "./deployments" }]
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+# Fork tests need a live RPC and ffi; they run only under the fork profile below.
+no_match_path = "test/fork/**"
 
 [rpc_endpoints]
 hedera_testnet = "https://testnet.hashio.io/api"
@@ -36,3 +41,12 @@ ignore = ["src/spike/**", "test/**"]
 # - unused-return: false positives on slot0() tuple destructuring.
 # - require-revert-in-loop, uninitialized-local: constructor validation loop; zero-initialised counters.
 exclude_lints = ["block-timestamp", "unsafe-typecast", "unused-return", "require-revert-in-loop", "uninitialized-local"]
+
+# Fork tests read real Hedera testnet contracts (the SaucerSwap pool) over JSON-RPC. They need the
+# network, so they don't run by default. The swap path itself is proven on the live network by
+# ops/src/live-check.ts, because HTS can't be executed in a plain EVM fork.
+#   FOUNDRY_PROFILE=fork forge test
+[profile.fork]
+match_path = "test/fork/**"
+no_match_path = "test/_none_/**" # override the default exclusion (an empty pattern excludes everything)
+eth_rpc_url = "https://testnet.hashio.io/api"
