@@ -21,6 +21,7 @@
     "herald/scripts",
     "herald/test",
     "ports/bloxchain/src",
-    "variants/src"
+    "variants/src",
+    "variants/test"
   ]
 }

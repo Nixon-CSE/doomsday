@@ -14,7 +14,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test herald/test/*.test.ts",
+    "test": "node --import tsx --test herald/test/*.test.ts variants/test/*.test.ts",
     "accounts": "tsx ops/src/create-accounts.ts",
     "herald": "tsx herald/src/main.ts",
     "herald:paid-read": "tsx herald/scripts/paid-read.ts",
@@ -22,7 +22,8 @@
     "live-check": "tsx ops/src/live-check.ts",
     "topics": "tsx ops/src/create-topics.ts",
     "variants": "tsx variants/src/main.ts",
-    "publish": "tsx ops/src/publish.ts"
+    "publish": "tsx ops/src/publish.ts",
+    "topup": "tsx ops/src/topup.ts"
   },
   "devDependencies": {
     "@types/express": "5.0.6",
