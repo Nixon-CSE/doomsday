@@ -32,7 +32,7 @@ store.onPublish((item) =>
 
 const hedera = testnetClient(env.HERALD_ACCOUNT_ID, env.HERALD_PRIVATE_KEY_HEX);
 startAnchoring(store, hedera, topics.heraldLog, log);
-const stopRss = env.HERALD_RSS === "on" ? startRssRelay(store, log) : () => {};
+const rss = env.HERALD_RSS === "on" ? startRssRelay(store, log) : undefined;
 
 const resourceServer = new x402ResourceServer(new HTTPFacilitatorClient({ url: env.X402_FACILITATOR_URL })).register(
   NETWORK,
@@ -60,7 +60,7 @@ const server = app.listen(env.HERALD_PORT, () => {
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     log.info("shutting down", { signal });
-    stopRss();
+    rss?.stop();
     server.close(() => {
       hedera.close();
       process.exit(0);

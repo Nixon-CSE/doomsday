@@ -26,44 +26,54 @@ export function parseFeed(xml: string): { title: string; url: string }[] {
 }
 
 /**
- * Polls the allowlisted feeds and relays new headlines into the store. On the first pass it only
- * remembers what's already there, so a restart doesn't replay a feed's whole backlog as "news".
+ * Polls the allowlisted feeds and relays new headlines into the store. Each feed's first successful
+ * read only records what's already there, so a restart, or a feed that was down at startup, never
+ * replays a backlog as "news".
  */
-export function startRssRelay(store: ItemStore, log: Logger, everyMs = 60_000): () => void {
+export function startRssRelay(
+  store: ItemStore,
+  log: Logger,
+  everyMs = 60_000,
+  fetchFeed: (url: string) => Promise<Response> = (url) =>
+    fetch(url, {
+      headers: { "user-agent": "doomsday-herald/0.1 (+https://github.com/Nixon-CSE/doomsday)" },
+      signal: AbortSignal.timeout(15_000),
+    }),
+): { stop: () => void; poll: () => Promise<void> } {
   const seen = new Set<string>();
-  let primed = false;
+  const primed = new Set<string>();
 
   async function poll(): Promise<void> {
     for (const feed of FEEDS) {
       try {
-        const res = await fetch(feed.url, {
-          headers: { "user-agent": "doomsday-herald/0.1 (+https://github.com/Nixon-CSE/doomsday)" },
-          signal: AbortSignal.timeout(15_000),
-        });
+        const res = await fetchFeed(feed.url);
         if (!res.ok) {
           log.warn("feed unavailable", { source: feed.source, status: res.status });
           continue;
         }
+        const relay = primed.has(feed.source);
         // Feeds list newest first; publish oldest first so sequence numbers follow time.
         for (const item of parseFeed(await res.text()).reverse()) {
           if (seen.has(item.url)) continue;
           seen.add(item.url);
-          if (!primed) continue;
+          if (!relay) continue;
           try {
             store.publish({ ...item, source: feed.source, drill: false });
           } catch (err) {
             log.warn("feed item rejected", { source: feed.source, error: (err as Error).message });
           }
         }
+        if (!relay) {
+          primed.add(feed.source);
+          log.info("feed primed", { source: feed.source, known: seen.size });
+        }
       } catch (err) {
         log.warn("feed poll failed", { source: feed.source, error: (err as Error).message });
       }
     }
-    if (!primed) log.info("rss relay primed", { known: seen.size });
-    primed = true;
   }
 
   void poll();
   const timer = setInterval(() => void poll(), everyMs);
-  return () => clearInterval(timer);
+  return { stop: () => clearInterval(timer), poll };
 }
