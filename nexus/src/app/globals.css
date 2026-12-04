@@ -1,0 +1,378 @@
+/* A control room, not a game: neutral surfaces, one amber for Eclipse, one red for Midnight only. */
+:root {
+  --bg: #f6f6f4;
+  --panel: #ffffff;
+  --fg: #16181d;
+  --muted: #5f6570;
+  --line: #d9dbe0;
+  --amber: #a35f00;
+  --red: #c4231b;
+  --ok: #1f6f43;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1114;
+    --panel: #161a1f;
+    --fg: #e7e9ec;
+    --muted: #9aa1ab;
+    --line: #2a3038;
+    --amber: #e3a34a;
+    --red: #ff5a4f;
+    --ok: #57c28a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--sans);
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+h2 {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.plain {
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.where {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.stale {
+  color: var(--amber);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 16px;
+}
+
+.tribunal,
+.live {
+  grid-column: 1 / -1;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+/* ------------------------------------------------------------------ clock */
+
+.clock {
+  margin: 0;
+  text-align: center;
+}
+
+.clock svg {
+  width: 100%;
+  max-width: 220px;
+}
+
+.dial {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.tick {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.tick.hour {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.tick.twelve {
+  stroke: var(--fg);
+  stroke-width: 4;
+}
+
+.hand {
+  stroke: var(--fg);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.pivot {
+  fill: var(--fg);
+}
+
+.time {
+  margin: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 20px;
+}
+
+.meaning,
+.relax {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.relax {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+[data-state="Eclipse"] .hand,
+[data-state="Eclipse"] .pivot {
+  stroke: var(--amber);
+  fill: var(--amber);
+}
+
+[data-state="Eclipse"] .time strong {
+  color: var(--amber);
+}
+
+[data-state="Midnight"] .hand,
+[data-state="Midnight"] .pivot,
+[data-state="Midnight"] .tick.twelve {
+  stroke: var(--red);
+  fill: var(--red);
+}
+
+[data-state="Midnight"] .time strong {
+  color: var(--red);
+}
+
+/* ------------------------------------------------------------------ meter */
+
+.meter-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.side {
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bar {
+  position: relative;
+  height: 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--muted);
+}
+
+.meter-row[data-hot="true"] .fill {
+  background: var(--red);
+}
+
+.mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--fg);
+}
+
+/* ------------------------------------------------------------------ tribunal */
+
+.judges {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.judges li {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 90px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.verdict {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+li[data-verdict="mirage"] .verdict {
+  color: var(--red);
+}
+
+li[data-verdict="real"] .verdict {
+  color: var(--ok);
+}
+
+.why {
+  color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ live */
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 72px 120px minmax(150px, 230px) 1fr 80px;
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.row time {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.row .why {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row .link {
+  text-align: right;
+}
+
+.badge {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.badge[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.badge[data-tone="sealed"],
+.badge[data-tone="held"] {
+  color: var(--red);
+}
+
+.badge[data-tone="muted"] {
+  color: var(--muted);
+}
+
+.loading {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+footer {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .judges li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .judges .why {
+    grid-column: 1 / -1;
+  }
+
+  .meter-row {
+    grid-template-columns: 40px 1fr;
+  }
+
+  .meter-row .figures {
+    grid-column: 2;
+  }
+
+  .row {
+    grid-template-columns: 64px 1fr auto;
+  }
+
+  .row .why {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .row .link {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

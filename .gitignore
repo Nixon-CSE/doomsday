@@ -21,3 +21,6 @@ contracts/broadcast/
 
 # third-party Solidity libs (install: see contracts/README.md)
 contracts/lib/
+
+# Browser checks (screenshots, logs)
+.playwright-mcp/

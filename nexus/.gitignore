@@ -1,0 +1,4 @@
+src/deployment.json
+out/
+next-env.d.ts
+*.tsbuildinfo
