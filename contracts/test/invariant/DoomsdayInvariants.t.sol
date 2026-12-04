@@ -269,19 +269,13 @@ contract DoomsdayInvariants is DoomsdayBase {
         assertFalse(handler.agentReachedOwnerFunction());
     }
 
-    // ------------------------------------------------------------------------------------------
-    // TODO(Nixon), PHASES 2.5: two invariants are yours to write. The handler already records
-    // what you need, so each one is a few lines. Use the ones above as the pattern.
-    //
-    //   I3. "exitHatch always succeeds."
-    //       handler.exitHatchFailed() is set if an owner's exitHatch ever reverted, in any state.
-    //
-    //   I5. "One judge alone can't change the state."
-    //       handler.singleJudgeMovedClock() is set if a judge's vote moved the Clock while no
-    //       other judge had voted the same way yet.
-    //
-    // Name them invariant_I3_... and invariant_I5_..., add a one-line /// comment saying the rule
-    // in your own words, then run:
-    //   forge test --match-contract DoomsdayInvariants -vv
-    // ------------------------------------------------------------------------------------------
+    /// I3. The owner can always get out, whatever the Clock says.
+    function invariant_I3_exitHatchNeverFails() public view {
+        assertFalse(handler.exitHatchFailed());
+    }
+
+    /// I5. A judge acting alone never moves the Clock.
+    function invariant_I5_loneJudgeCannotMoveClock() public view {
+        assertFalse(handler.singleJudgeMovedClock());
+    }
 }
