@@ -14,7 +14,8 @@ import { type Abi, type Address, createPublicClient, createWalletClient, http } 
 import { privateKeyToAccount } from "viem/accounts";
 import { hederaTestnet } from "viem/chains";
 import { z } from "zod";
-import deployment from "../../../contracts/deployments/hedera-testnet.json" with { type: "json" };
+// The first Clock (v1): Incursions #2 and #3 there are the herd run and the first Mirage drill.
+import deployment from "../../../contracts/deployments/hedera-testnet-v1.json" with { type: "json" };
 import topics from "../../../contracts/deployments/hcs-topics.json" with { type: "json" };
 import { startHerald } from "../../../herald/test/live/herald.ts";
 import { extractClaims } from "../../src/claims.ts";

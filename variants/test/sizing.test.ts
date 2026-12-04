@@ -3,31 +3,41 @@ import { describe, it } from "node:test";
 import { parseToolResult } from "../src/agent.ts";
 import { sizeTrade } from "../src/plugin.ts";
 
+import { amountOut } from "@doomsday/shared";
+
 const HBAR = 100_000_000n;
-const base = { perTradeCap: 2_000_000n, usdcPerHbar: 50_000n, heldWhbar: 10n * HBAR }; // 1 HBAR = $0.05
+// The drill pool as it opened: token0 WHBAR, token1 DUSD, HBAR at $0.0479.
+const pool = { sqrtPriceX96: 1_733_559_382_317_653_595_958_132_956n, liquidity: 328_208_890n, fee: 1500 };
+const base = { perTradeCap: 500_000n, heldRisk: 15n * HBAR, pool, stableIsToken0: false };
 
 describe("sizeTrade", () => {
-  it("buys the asked size under the cap, with a 3% floor", () => {
-    const { amountIn, minOut } = sizeTrade({ ...base, side: "buy", usdc: 1 });
-    assert.equal(amountIn, 1_000_000n);
-    assert.equal(minOut, (20n * HBAR * 9_700n) / 10_000n); // $1 buys 20 HBAR
+  it("buys the asked size with a floor 3% under the pool's own quote, impact included", () => {
+    const { amountIn, minOut } = sizeTrade({ ...base, side: "buy", usd: 0.3 });
+    assert.equal(amountIn, 300_000n);
+    assert.equal(minOut, (600_625_028n * 9_700n) / 10_000n); // the quoter's 6.006 HBAR, less 3%
   });
 
   it("clamps an oversized buy to the vault's per-trade cap", () => {
-    assert.equal(sizeTrade({ ...base, side: "buy", usdc: 500 }).amountIn, 2_000_000n);
+    assert.equal(sizeTrade({ ...base, side: "buy", usd: 500 }).amountIn, 500_000n);
+  });
+
+  it("sizes a sell in HBAR at the spot price, and floors it on the pool's quote", () => {
+    const { amountIn, minOut } = sizeTrade({ ...base, side: "sell", usd: 0.3 });
+    assert.ok(amountIn > 6n * HBAR && amountIn < 7n * HBAR, `${amountIn}`); // $0.30 at $0.0479
+    assert.equal(minOut, (amountOut(pool, true, amountIn) * 9_700n) / 10_000n);
   });
 
   it("never sells more HBAR than the vault holds", () => {
-    const { amountIn } = sizeTrade({ ...base, side: "sell", usdc: 2, heldWhbar: 3n * HBAR });
+    const { amountIn } = sizeTrade({ ...base, side: "sell", usd: 0.5, heldRisk: 3n * HBAR });
     assert.equal(amountIn, 3n * HBAR);
   });
 
-  it("refuses sells with nothing to sell, missing prices and dust", () => {
-    assert.throws(() => sizeTrade({ ...base, side: "sell", usdc: 1, heldWhbar: 0n }), /no HBAR/);
-    assert.throws(() => sizeTrade({ ...base, side: "buy", usdc: 1, usdcPerHbar: 0n }), /price/);
-    assert.throws(() => sizeTrade({ ...base, side: "buy", usdc: 0 }), /positive/);
-    assert.throws(() => sizeTrade({ ...base, side: "buy", usdc: Number.NaN }), /positive/);
-    assert.throws(() => sizeTrade({ ...base, side: "buy", usdc: 0.0000001 }), /too small/);
+  it("refuses sells with nothing to sell, a missing pool, and dust", () => {
+    assert.throws(() => sizeTrade({ ...base, side: "sell", usd: 0.1, heldRisk: 0n }), /no HBAR/);
+    assert.throws(() => sizeTrade({ ...base, side: "buy", usd: 0.1, pool: { ...pool, liquidity: 0n } }), /pool/);
+    assert.throws(() => sizeTrade({ ...base, side: "buy", usd: 0 }), /positive/);
+    assert.throws(() => sizeTrade({ ...base, side: "buy", usd: Number.NaN }), /positive/);
+    assert.throws(() => sizeTrade({ ...base, side: "buy", usd: 0.0000001 }), /too small/);
   });
 });
 

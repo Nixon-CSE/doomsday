@@ -77,7 +77,7 @@ export async function chainFacts(
 // ------------------------------------------------------------------ which headline moved the herd
 
 const decisionRecord = z.object({
-  v: z.literal(1),
+  v: z.union([z.literal(1), z.literal(2)]),
   type: z.literal("decision"),
   agent: z.string(),
   action: z.enum(["buy", "sell", "hold"]),

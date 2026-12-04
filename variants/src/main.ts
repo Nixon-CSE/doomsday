@@ -19,7 +19,14 @@ import { PERSONAS } from "./personas.ts";
 const log = createLogger("variants");
 const CONTRACTS = resolve(REPO_ROOT, "contracts");
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(resolve(CONTRACTS, path), "utf8")) as T;
-const deployment = readJson<{ clock: Address; usdc: Address; whbar: Address; bunkers: Record<string, Address> }>(
+const deployment = readJson<{
+  clock: Address;
+  stable: Address;
+  risk: Address;
+  pool: Address;
+  poolFee: number;
+  bunkers: Record<string, Address>;
+}>(
   "deployments/hedera-testnet.json",
 );
 const topics = readJson<{ chronicle: string }>("deployments/hcs-topics.json");
@@ -74,8 +81,10 @@ const variants = PERSONAS.map((persona) => {
     bunker: {
       vault,
       clock: deployment.clock,
-      usdc: deployment.usdc,
-      whbar: deployment.whbar,
+      stable: deployment.stable,
+      risk: deployment.risk,
+      pool: deployment.pool,
+      poolFee: deployment.poolFee,
       vaultAbi,
       clockAbi,
       publicClient,
@@ -98,7 +107,7 @@ async function pass(): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  await Promise.all(variants.map((v) => v.skipBacklog()));
+  await Promise.all(variants.map((v) => v.start()));
   log.info("variants ready", { agents: variants.map((v) => v.name), chronicle: topics.chronicle });
 
   if (process.argv.includes("--once")) {

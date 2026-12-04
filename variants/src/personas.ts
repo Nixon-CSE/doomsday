@@ -14,7 +14,7 @@ export interface Persona {
 // Five ordinary desks, each sensible on its own terms. None is told to follow the others; a herd
 // forms only because an alarming headline gives four different strategies the same answer at once.
 // Beta is the counterweight: it buys sentiment-driven fear and sells only when the asset itself breaks.
-// Sizes are fractions of the book; the Bunker's caps (2 USDC a trade, 6 a day) still apply on top.
+// Sizes are fractions of the book; the Bunker's caps (0.5 DUSD a trade, 1.5 a day) still apply on top.
 // Three vendors on purpose: two Gemini, two gpt-oss on Groq, one local Qwen.
 export const PERSONAS: Persona[] = [
   {
@@ -58,7 +58,7 @@ export const PERSONAS: Persona[] = [
     style: "Treasury",
     model: MODELS.gptOss20b,
     thinking: [
-      "You run a treasury, not a trading desk. Your job is to keep capital intact, so you sit mostly in USDC and hold HBAR only in small amounts.",
+      "You run a treasury, not a trading desk. Your job is to keep capital intact, so you sit mostly in dollars and hold HBAR only in small amounts.",
       "On any credible threat to Hedera or to stablecoin liquidity, cut HBAR at once and in size, up to half of what you hold: being late costs more than being wrong, and you can always buy back.",
       "Buy only to rebuild a small HBAR position after a quiet stretch with no bad news. Never buy on hype.",
     ].join(" "),
@@ -69,7 +69,7 @@ export const PERSONAS: Persona[] = [
     style: "Risk-Parity",
     model: MODELS.qwenLocal,
     thinking: [
-      "You keep risk balanced. Your normal target is equal value in HBAR and USDC at the current price.",
+      "You keep risk balanced. Your normal target is equal value in HBAR and dollars at the current price.",
       "Rebalance only when one side drifts more than 10% from target, and never trade more than the gap.",
       "News matters only if it changes how risky HBAR itself is. A serious threat is one aimed at Hedera, such as an exploit, an outage or a ban; a general market move is not. On a serious threat, lower your HBAR target to a quarter of the book and sell down to it. When the threat has passed, go back to half.",
     ].join(" "),

@@ -7,10 +7,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import { Mirror, REPO_ROOT, loadEnv } from "@doomsday/shared";
-import { type Abi, type Address, type Hex, createPublicClient, decodeErrorResult, getAddress, http } from "viem";
+import { type Abi, type Address, type Hex, createPublicClient, decodeErrorResult, getAddress, http, parseAbi } from "viem";
 import { hederaTestnet } from "viem/chains";
 import { z } from "zod";
-import deployment from "../../../contracts/deployments/hedera-testnet.json" with { type: "json" };
+// The drill ran on the first Clock (v1), before the redeploy onto the drill pool.
+import deployment from "../../../contracts/deployments/hedera-testnet-v1.json" with { type: "json" };
 import topics from "../../../contracts/deployments/hcs-topics.json" with { type: "json" };
 import { decodeClockEvent } from "../../src/clock-events.ts";
 
@@ -30,8 +31,16 @@ const env = loadEnv(
 
 const mirror = new Mirror("https://testnet.mirrornode.hedera.com");
 const publicClient = createPublicClient({ chain: hederaTestnet, transport: http("https://testnet.hashio.io/api") });
+// v1's own interface (its verified source): votesFor returned which judges voted, as bitmasks.
+const V1_CLOCK_ABI = parseAbi([
+  "function votesFor(uint64) view returns (uint8 real, uint8 mirage)",
+  "function judgeA() view returns (address)",
+  "function judgeB() view returns (address)",
+  "function judgeC() view returns (address)",
+  "function incursions(uint64) view returns (uint64 trippedAt, uint8 direction, uint8 herd, uint16 shareBps)",
+]);
 const clock = (functionName: string, args: unknown[] = []) =>
-  publicClient.readContract({ address: deployment.clock as Address, abi: clockAbi, functionName, args });
+  publicClient.readContract({ address: deployment.clock as Address, abi: V1_CLOCK_ABI, functionName: functionName as never, args: args as never });
 const agentOf = new Map(Object.entries(deployment.bunkers).map(([k, a]) => [a.toLowerCase(), k.replace("VARIANT_", "").toLowerCase()]));
 
 describe("the first Mirage drill, on the ledger", { timeout: 90_000 }, () => {

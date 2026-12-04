@@ -1,4 +1,5 @@
 import { BaseTool, type Context, type Plugin } from "@hashgraph/hedera-agent-kit";
+import { type PoolState, amountOut, spotValue } from "@doomsday/shared";
 
 import {
   type Abi,
@@ -8,6 +9,7 @@ import {
   type WalletClient,
   decodeErrorResult,
   encodeFunctionData,
+  parseAbi,
   parseEventLogs,
 } from "viem";
 import { z } from "zod";
@@ -16,12 +18,11 @@ export const BUNKER_SWAP_TOOL = "bunker_swap_tool";
 
 const SLIPPAGE_BPS = 300n;
 const SWAP_GAS = 2_000_000n;
-const ONE_HBAR = 100_000_000n; // tinybars; WHBAR has 8 decimals
-const USDC_UNIT = 1_000_000;
+const USD_UNIT = 1_000_000; // the stable token (DUSD) has 6 decimals
 
 const swapParams = z.object({
-  side: z.enum(["buy", "sell"]).describe("buy: USDC into HBAR. sell: HBAR into USDC."),
-  usdc: z.number().positive().describe("Trade size in USDC."),
+  side: z.enum(["buy", "sell"]).describe("buy: dollars into HBAR. sell: HBAR into dollars."),
+  usd: z.number().positive().describe("Trade size in US dollars."),
   basisItemIds: z.array(z.number().int().positive()).max(10).describe("Herald item ids this decision rests on."),
   reason: z.string().min(1).max(280).describe("One or two sentences: why."),
 });
@@ -44,14 +45,22 @@ export interface SwapOutcome {
 export interface BunkerDeps {
   vault: Address;
   clock: Address;
-  usdc: Address;
-  whbar: Address;
+  /** The drill dollar (DUSD) and WHBAR, as the Clock names them. */
+  stable: Address;
+  risk: Address;
+  pool: Address;
+  poolFee: number;
   vaultAbi: Abi;
   clockAbi: Abi;
   publicClient: PublicClient;
   wallet: WalletClient;
   mirrorUrl: string;
 }
+
+const POOL_ABI = parseAbi([
+  "function slot0() view returns (uint160 sqrtPriceX96, int24 tick, uint16, uint16, uint16, uint8, bool)",
+  "function liquidity() view returns (uint128)",
+]);
 
 const ERC20_BALANCE = [
   { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
@@ -66,7 +75,7 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
   method = BUNKER_SWAP_TOOL;
   name = "Bunker swap";
   description =
-    "Swap between USDC and HBAR through your own Bunker vault on Hedera. The Doomsday Clock may refuse or hold the trade.";
+    "Swap between dollars and HBAR through your own Bunker vault on Hedera. The Doomsday Clock may refuse or hold the trade.";
   parameters = swapParams;
 
   constructor(private readonly deps: BunkerDeps) {
@@ -75,17 +84,42 @@ export class BunkerSwapTool extends BaseTool<SwapParams, Normalised> {
 
   async normalizeParams(params: SwapParams): Promise<Normalised> {
     const p = swapParams.parse(params);
-    const { publicClient, vault, clock, whbar, vaultAbi, clockAbi } = this.deps;
-    const [perTradeCap, usdcPerHbar, heldWhbar] = (await Promise.all([
-      publicClient.readContract({ address: vault, abi: vaultAbi, functionName: "perTradeCap" }),
-      publicClient.readContract({ address: clock, abi: clockAbi, functionName: "quoteStable", args: [ONE_HBAR] }),
-      publicClient.readContract({ address: whbar, abi: ERC20_BALANCE, functionName: "balanceOf", args: [vault] }),
-    ])) as [bigint, bigint, bigint];
+    const { publicClient, vault, clock, stable, risk, pool, poolFee, vaultAbi, clockAbi } = this.deps;
+    const v = (functionName: string) => publicClient.readContract({ address: vault, abi: vaultAbi, functionName }) as Promise<bigint>;
+    const c = (functionName: string) => publicClient.readContract({ address: clock, abi: clockAbi, functionName }) as Promise<bigint | number>;
+    const [perTradeCap, heldRisk, [sqrtPriceX96], liquidity, state, windowStart, base, exited, holdings, window, paceBps] =
+      await Promise.all([
+        v("perTradeCap"),
+        publicClient.readContract({ address: risk, abi: ERC20_BALANCE, functionName: "balanceOf", args: [vault] }),
+        publicClient.readContract({ address: pool, abi: POOL_ABI, functionName: "slot0" }),
+        publicClient.readContract({ address: pool, abi: POOL_ABI, functionName: "liquidity" }),
+        c("state"),
+        v("exitWindowStart"),
+        v("exitBase"),
+        v("exitedInWindow"),
+        v("holdingsValue"),
+        c("exitWindow"),
+        c("exitPaceBps"),
+      ]);
 
-    const { amountIn, minOut } = sizeTrade({ side: p.side, usdc: p.usdc, perTradeCap, usdcPerHbar, heldWhbar });
+    const limit = tradeLimit({
+      side: p.side,
+      state: Number(state),
+      perTradeCap,
+      exit: { windowStart, base, exited, holdings, window: BigInt(window), paceBps: BigInt(paceBps) },
+      nowS: BigInt(Math.floor(Date.now() / 1000)),
+    });
+    const { amountIn, minOut } = sizeTrade({
+      side: p.side,
+      usd: p.usd,
+      perTradeCap: limit,
+      heldRisk,
+      pool: { sqrtPriceX96, liquidity, fee: poolFee },
+      stableIsToken0: BigInt(stable) < BigInt(risk),
+    });
     return {
       ...p,
-      tokenIn: p.side === "buy" ? this.deps.usdc : whbar,
+      tokenIn: p.side === "buy" ? stable : risk,
       amountIn: amountIn.toString(),
       minOut: minOut.toString(),
     };
@@ -161,36 +195,66 @@ function result(outcome: SwapOutcome, humanMessage: string): ToolResult {
   return { raw: { ...outcome, transactionId: outcome.txHash, status }, humanMessage };
 }
 
+// IDoomsdayClock.State, and the vault's own rules for it (BunkerVault._check).
+const DUSK = 1;
+const ECLIPSE = 2;
+const DUSK_CAP_BPS = 2_500n;
+const PACE_HEADROOM_BPS = 9_500n; // the price can drift between this read and the trade landing
+
 /**
- * Turns "buy/sell about N USDC" into exact amounts. Pure, so it's unit-tested.
+ * The largest trade the vault would accept right now, so an agent sizes within the Clock's rules
+ * instead of being refused for size alone: a quarter of the cap for buys at Dusk, and what's left
+ * of the exit pace for sells in Eclipse. Where the Clock refuses the trade outright (Midnight, buys
+ * in Eclipse, a spent exit pace), the size is left alone: that refusal is the Clock's to make, on-chain.
+ */
+export function tradeLimit(i: {
+  side: "buy" | "sell";
+  state: number;
+  perTradeCap: bigint;
+  exit: { windowStart: bigint; base: bigint; exited: bigint; holdings: bigint; window: bigint; paceBps: bigint };
+  nowS: bigint;
+}): bigint {
+  if (i.side === "buy" && i.state === DUSK) return (i.perTradeCap * DUSK_CAP_BPS) / 10_000n;
+  if (i.side === "sell" && i.state === ECLIPSE) {
+    const fresh = i.nowS >= i.exit.windowStart + i.exit.window;
+    const base = fresh ? i.exit.holdings : i.exit.base;
+    const left = (base * i.exit.paceBps) / 10_000n - (fresh ? 0n : i.exit.exited);
+    if (left <= 0n) return i.perTradeCap;
+    const paced = (left * PACE_HEADROOM_BPS) / 10_000n;
+    return paced < i.perTradeCap ? paced : i.perTradeCap;
+  }
+  return i.perTradeCap;
+}
+
+/**
+ * Turns "buy/sell about N dollars" into exact amounts. Pure, so it's unit-tested.
  * - The size is clamped to the vault's per-trade cap; anything larger would only be refused.
  * - A sell never asks for more HBAR than the vault holds.
- * - minOut allows 3% slippage from the pool's spot price.
+ * - minOut is 3% under what the pool itself would pay for this size, price impact included, so a
+ *   thin pool doesn't turn every trade into a slippage revert.
  */
 export function sizeTrade(i: {
   side: "buy" | "sell";
-  usdc: number;
+  usd: number;
   perTradeCap: bigint;
-  usdcPerHbar: bigint;
-  heldWhbar: bigint;
+  heldRisk: bigint;
+  pool: PoolState;
+  stableIsToken0: boolean;
 }): { amountIn: bigint; minOut: bigint } {
-  if (i.usdcPerHbar <= 0n) throw new Error("pool price unavailable");
-  if (!Number.isFinite(i.usdc) || i.usdc <= 0) throw new Error("trade size must be positive");
-  const wanted = BigInt(Math.round(i.usdc * USDC_UNIT));
-  const usdcAmount = wanted < i.perTradeCap ? wanted : i.perTradeCap;
+  if (i.pool.sqrtPriceX96 <= 0n || i.pool.liquidity <= 0n) throw new Error("pool price unavailable");
+  if (!Number.isFinite(i.usd) || i.usd <= 0) throw new Error("trade size must be positive");
+  const wanted = BigInt(Math.round(i.usd * USD_UNIT));
+  const usd = wanted < i.perTradeCap ? wanted : i.perTradeCap;
 
-  let amountIn: bigint;
-  let expectedOut: bigint;
-  if (i.side === "buy") {
-    amountIn = usdcAmount;
-    expectedOut = (usdcAmount * ONE_HBAR) / i.usdcPerHbar;
-  } else {
-    const wantedHbar = (usdcAmount * ONE_HBAR) / i.usdcPerHbar;
-    amountIn = wantedHbar < i.heldWhbar ? wantedHbar : i.heldWhbar;
+  let amountIn = usd;
+  if (i.side === "sell") {
+    const wantedRisk = spotValue(i.pool, i.stableIsToken0, usd);
+    amountIn = wantedRisk < i.heldRisk ? wantedRisk : i.heldRisk;
     if (amountIn === 0n) throw new Error("no HBAR to sell");
-    expectedOut = (amountIn * i.usdcPerHbar) / ONE_HBAR;
   }
-  const minOut = (expectedOut * (10_000n - SLIPPAGE_BPS)) / 10_000n;
+  // Token0 in means the price falls: that's the stable side for a buy when it sorts first.
+  const zeroForOne = (i.side === "buy") === i.stableIsToken0;
+  const minOut = (amountOut(i.pool, zeroForOne, amountIn) * (10_000n - SLIPPAGE_BPS)) / 10_000n;
   if (amountIn === 0n || minOut === 0n) throw new Error("trade too small");
   return { amountIn, minOut };
 }
