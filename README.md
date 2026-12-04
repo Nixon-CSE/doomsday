@@ -24,7 +24,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-**Phases 1 to 4 are done, and the contracts are redeployed (v2) on a SaucerSwap V2 pool of our own,** which opened at the real mainnet HBAR price. The full loop runs on testnet: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+**Phases 1 to 5 are done (the dashboard is built, not yet hosted), and the contracts are redeployed (v2) on a SaucerSwap V2 pool of our own,** which opened at the real mainnet HBAR price. The full loop runs on testnet: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 | What we proved | Where | Proof |
 |---|---|---|
@@ -157,6 +157,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Deployments and live check](docs/DEPLOYMENTS.md)
 - [Phase 1 audit](docs/AUDIT-PHASE1.md)
 - [Phase 2–3 audit](docs/AUDIT-PHASE2-3.md)
+- [Phase 4–5 audit](docs/AUDIT-PHASE4-5.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)

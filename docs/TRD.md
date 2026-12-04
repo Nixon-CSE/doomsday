@@ -121,7 +121,7 @@ Three different families on the Tribunal matter more than raw model quality. The
 
 ## The ports
 
-**Bunker Accounts (Bloxchain, Base Sepolia).** One governed Account per agent from the official BasicFactory, not extended. Whitelist only the Bunker's `swap` and `requestExit`. A call aimed straight at a DEX router is rejected by Bloxchain with `TargetNotWhitelisted`. Large exits are held for the owner to approve; Tribunal keys can only cancel. The mint uses about 16.16M of Base Sepolia's 16.78M gas cap, so Sepolia is the fallback.
+**Bunker Accounts (Bloxchain, Base Sepolia).** One official BasicAccount per agent, not extended. The account itself must refuse to trade while the Hedera Clock says Midnight (D5): its agent grant is suspended by an owner-signed role batch, and a call to anything not whitelisted is rejected with `TargetNotWhitelisted`. The design and the done criteria are in `docs/TEAMMATE.md`. The mint uses about 16.16M of Base Sepolia's 16.78M gas cap, so Sepolia is the fallback.
 
 **Timeline B (Tachi, Bitcoin Signet).** Not a normal EVM chain: REST RPC, transactions signed through `@tachibtc/tachi-sdk-ts`, 1M gas per transaction, so contracts stay under about 4 KB. It needs a slim "ClockLite" (meter, Midnight, Tribunal tighten). The tBTC/tUSD pool already on Signet is the swap target.
 

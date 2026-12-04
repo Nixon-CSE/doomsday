@@ -86,4 +86,4 @@ And the ETHGlobal finalist round.
 ## Open questions
 
 - Do the free model tiers hold up under 5 agents polling every 30 seconds? If not, the herd slows to every 60 seconds.
-- Own pool or the existing mispriced testnet pool for the Collapse drill? It depends on how much testnet HBAR we bank by Saturday.
+- ~~Own pool or the existing mispriced testnet pool for the Collapse drill?~~ Answered: our own pool, in a drill dollar (DECISIONS 017).

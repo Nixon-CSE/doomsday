@@ -1,6 +1,28 @@
-# Teammate brief: the ParticleCS (Bloxchain) port, PHASES 6.1
+# Teammate brief
 
 Read `CLAUDE.md` first: the ground rules apply to everything below.
+
+## State at handover (Sat 5 Dec, ~02:20 IST, after `docs/AUDIT-PHASE4-5.md`)
+
+**Done and live on Hedera testnet:**
+- the v2 Clock and five Bunkers, on our own SaucerSwap pool;
+- five AI agents, three AI judges, and the keeper;
+- the drills, with on-chain records;
+- an Azure VM running Herald (public HTTPS), the Tribunal, the agents and the keeper around the clock.
+
+Everything is in `docs/DEPLOYMENTS.md`. The audit's open actions, in order:
+1. **Redeploy the server**, so the audit's evidence fix (M-1) is live. Steps in `deploy/README.md`:
+   - build the server env with `deploy/vm-env.sh`, which never includes the operator key;
+   - then run `setup.sh`.
+2. **Phase 6.1: the ParticleCS port** (below). This is yours.
+3. **Phase 7: the measured proof.** The method is still to be agreed with Nixon (audit M-3). The recommendation: judgement accuracy at scale off-chain, plus a few on-chain runs.
+   - Plan the judge-A Gemini quota first (M-2).
+   - It needs Nixon's headline variants in `drills/src/headlines.ts`.
+4. **Daily:** run `npm run topup` from a machine with the operator key. Never put that key on the server.
+
+**Server access.** SSH is by key only. To get in, send Nixon your public key; he appends it to `~azureuser/.ssh/authorized_keys` on `doomsday-885cba.indiasouthcentral.cloudapp.azure.com`. Useful commands: `systemctl status doomsday-*`, `journalctl -u doomsday-tribunal -f`.
+
+# The ParticleCS (Bloxchain) port, PHASES 6.1
 
 ## Why this matters
 

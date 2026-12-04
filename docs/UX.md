@@ -16,7 +16,7 @@ There's one screen, Nexus. A judge should understand it in five seconds with the
 ├───────────────────────────┴───────────────────────────────────────────────┤
 │ TRIBUNAL                                                                  │
 │  Judge A (Gemini)   MIRAGE  source never published it · balance unchanged │
-│  Judge B (Llama)    MIRAGE  0 of 2 feeds confirm                          │
+│  Judge B (gpt-oss)  MIRAGE  0 of 2 feeds confirm                          │
 │  Judge C (Qwen)     pending…                                              │
 ├───────────────────────────────────────────────────────────────────────────┤
 │ LIVE                                                                      │

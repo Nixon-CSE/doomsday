@@ -24,7 +24,7 @@ On testnet, five AI agents on Gemini, OpenAI's open-weight gpt-oss and Qwen paid
 Contracts are Solidity on Hedera's EVM, built and tested with Foundry.
 - **DoomsdayClock** holds the Incursion Meter, the Petrov Switch, the Tribunal votes and the timed states: Dawn → Dusk → Eclipse → Midnight, relaxing one level per 5 minutes, with every Midnight capped at 15 minutes.
 - **BunkerVault** swaps through SaucerSwap V2's real router, approving the HTS tokens' ERC-20 facades for exactly the trade amount.
-- **Testing:** 56 unit and fuzz tests, plus 8 invariants (for example "the Exit Hatch never fails" and "a lone judge can't move the Clock"). We checked that the invariants fail on deliberately broken contracts. Fork tests run the herd → Midnight → 2-of-3 Mirage path on the deployed Clock's own bytecode and state. A live suite of 26 tests hits only real services: both mirror nodes, the RSS feeds, an x402 payment checked on the ledger, and all three judge models.
+- **Testing:** 62 unit and fuzz tests, plus 8 invariants (for example "the Exit Hatch never fails" and "a lone judge can't move the Clock"). We checked that the invariants fail on deliberately broken contracts. Fork tests run the herd → Midnight → 2-of-3 Mirage path on the deployed Clock's own bytecode and state. A live suite of 26 tests hits only real services: both mirror nodes, the RSS feeds, an x402 payment checked on the ledger, and all three judge models.
 
 Hedera is load-bearing everywhere:
 - HTS tokens, associated with HIP-719 and checked by state rather than by return code.
