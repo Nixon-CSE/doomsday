@@ -27,7 +27,7 @@
 | Every on-chain claim | Each BaseScan and HashScan link in `docs/DEPLOYMENTS.md` and the README was produced by a saved run (`ports/bloxchain/runs/`, `drills/runs/`) |
 | Bloxchain enforcement | Read `EngineBlox._verifyMetaTxCommon` in the Bloxchain source to find which error a suspended agent really gets, then confirmed it on-chain |
 | Secrets | `.env` and `.env.accounts` are git-ignored. The new agent key is generated into `.env.accounts` and never logged. No key is on the server: the watcher and the drills run on the laptop |
-| Live server | Health polled from outside for 30 min (PHASES 7.3). Chronicle read for M-1's `basis` hashes |
+| Live server | Health polled from outside every 30 s for 30 min (PHASES 7.3): 60/60 healthy, slowest 0.53 s. Chronicle read for M-1's `basis` hashes |
 
 ## Findings
 
