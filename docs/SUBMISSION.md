@@ -98,12 +98,13 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 
 - **The agent's own account refuses, not our code.**
   - Each agent has an official BasicAccount on Base Sepolia, minted by the official BasicFactory, using `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0.
-  - The agent holds a runtime role that may sign exactly one call: `swapExactIn` on CappedSwap, our swap contract with one pool, output back to the account and a cap per swap and per hour. Nobody may submit the router's own swap any more (DECISIONS 027).
+  - The agent holds a runtime role that may sign exactly one call: `swapExactIn` on ClockGatedSwap, our swap contract with one pool, output back to the account, a cap per swap and per hour, and a fresh signed "Clock is at Dawn" proof with every swap. Nobody may submit the router's own swap any more (DECISIONS 027, 029).
 - **A fleet on one Clock.** Two official BasicAccounts, each with its own agent key and role. One Hedera Midnight halts both; Dawn restores both (DECISIONS 028).
 - **The governance comes from another chain.** A watcher reads the Hedera Clock. At Midnight, an owner-signed role batch withdraws the agent's grant; at Dawn it restores it. The account then reverts the agent's swap with `SignerNotAuthorized(agent)`.
-- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, the suspension, `SignerNotAuthorized` at Midnight, and the restored swap (`docs/DEPLOYMENTS.md`).
+- **It fails closed.** At Midnight the attester stops signing, so swaps stop within 30 s even if no watcher acts. On the run, both agents were refused `DawnExpired` 20 s after the strike while still holding their grants. Then the watcher withdrew the grants too (DECISIONS 029).
+- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, a self-signed Dawn proof refused `NotDawnAttester`, `DawnExpired` at Midnight with no watcher, the suspension, `SignerNotAuthorized`, and the restored swaps (`docs/DEPLOYMENTS.md`).
 - **The edges, stated honestly:**
-  - the watcher fails closed after 60 s of not reading the Clock;
+  - without the watcher, the halt is bounded by one proof's life (30 s), not instant; the watcher also fails closed after 60 s of not reading the Clock;
   - Bloxchain's whitelist bounds the target and function; CappedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage (DECISIONS 027);
   - the Builder Feedback Form is filled in (5 Dec, from the points in `docs/BLOXCHAIN-FEEDBACK.md`).
 

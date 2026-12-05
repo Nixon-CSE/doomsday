@@ -1,5 +1,43 @@
 # Deployments
 
+## Base Sepolia: the halt no longer needs the watcher (ClockGatedSwap, Sat 5 Dec, 17:56–18:11 UTC)
+
+Design: DECISIONS 029. Contract: `contracts/src/port/ClockGatedSwap.sol` (13 unit tests, 2 fork tests). Attester: `ports/bloxchain/src/attester.ts`, which ran on the laptop for this run; the server deploy is in `deploy/README.md`. Saved run: `ports/bloxchain/runs/demo-2026-12-05T17-57-30-511Z.json`, `result: ok`.
+
+| What | Address |
+|---|---|
+| ClockGatedSwap (CappedSwap's caps, plus a Dawn proof per swap; no owner) | [`0xffe8b18302c041afe730e9426539afd93b7941af`](https://sepolia.basescan.org/address/0xffe8b18302c041afe730e9426539afd93b7941af) |
+| The Dawn attester (the only key ClockGatedSwap trusts; owns nothing, no role anywhere) | [`0x38423BbdcdD982bf11188046cA013f587dA58e7B`](https://sepolia.basescan.org/address/0x38423BbdcdD982bf11188046cA013f587dA58e7B) |
+
+**The migration, one `setup` run for both accounts (17:56:09–17:57:00 UTC).** CappedSwap is retired everywhere.
+
+| Step | Account 1 | Account 2 |
+|---|---|---|
+| Owner deploys ClockGatedSwap | [`0xb9bf5bd3…8344`](https://sepolia.basescan.org/tx/0xb9bf5bd32d7e0b9d6d463158ad35d3bd17aaceacbbdb05c7772b408088a08344) | |
+| Guard batch: register and whitelist the gated swap, **unlist CappedSwap** | [`0x11ae7c82…262a`](https://sepolia.basescan.org/tx/0x11ae7c824301e29dbb9265d888a7ec2b3fac654c8ba2427ba926ca2b7da4262a) | [`0xcb0ad298…f75d`](https://sepolia.basescan.org/tx/0xcb0ad2981b6e0c8bf69ac3c330cf068b5c15b42069570060e666c7ac5e19f75d) |
+| Role batch: the agent may sign and the broadcaster submit it; **both lose their CappedSwap grants** | [`0x2df89887…05b8`](https://sepolia.basescan.org/tx/0x2df89887f6f5a4af20e08a629393e3e5150bec1acada88298524512c294b05b8) | [`0xef669c0e…d2ee`](https://sepolia.basescan.org/tx/0xef669c0e14785cd4defa617fcaa8e31532db39796f9af9243c71eab25e0ed2ee) |
+| Approve ClockGatedSwap (dRISK, dUSD) | [`0xfccffc17…2376`](https://sepolia.basescan.org/tx/0xfccffc176e56973ebc2562653eb94ba9b75010a3251a11f64b57c563f5ed2376), [`0x96e7f363…1fed`](https://sepolia.basescan.org/tx/0x96e7f363c09772aea44a3cc2e3c36c809c9710b4bdad2d6cdf9c3b46d7fb1fed) | [`0x1b45f6bc…0b70`](https://sepolia.basescan.org/tx/0x1b45f6bc2210aa6e18e5eaeede9d0b29c7941e0ba9fd31ced1cf47ddfa250b70), [`0x3d2e8939…ce95`](https://sepolia.basescan.org/tx/0x3d2e89397e86414f7e100a66c5ea40fba5707029ee427d0b10fe5e55ffb0ce95) |
+| CappedSwap's allowances set to 0 (dRISK, dUSD) | [`0xce1a6a88…0cf2`](https://sepolia.basescan.org/tx/0xce1a6a887052b3074a48d40c0923914227e16febc3297d494c648ccbbec10cf2), [`0x697ff008…dbf1`](https://sepolia.basescan.org/tx/0x697ff008f6b71858524ddfdc2a5249c38815901f52bb93b07afb4c931492dbf1) | [`0x34779418…b003`](https://sepolia.basescan.org/tx/0x3477941866467cbdbccbbef4e377feebd8864de7f797e7f987795fc4e61db003), [`0x008cc4e2…1259`](https://sepolia.basescan.org/tx/0x008cc4e22172da1398ebe73b7d2c38ebb0a5c6f2ae58859afb17d835007f1259) |
+
+**The demo, against the live Hedera Clock.** The standalone watcher was stopped for the whole run; the demo calls the watcher's step itself, at 7a and 8a only.
+
+| Step (UTC) | Hedera Clock | What happened on Base Sepolia | Tx |
+|---|---|---|---|
+| 1 · 17:57:35–39 | Dawn | Both agents swap 10 with a fresh attester proof: **settled** | [`0xad8047bc…4097`](https://sepolia.basescan.org/tx/0xad8047bcb8954615deec257a157f954b4e8f20bd161c0076e439486dce5f4097), [`0xbfd0463f…e92d`](https://sepolia.basescan.org/tx/0xbfd0463f4f75a7b11c41d546ab945401715ffad4c67ac01aed1bf1967c71e92d) |
+| 2 · 17:57:42 | Dawn | Non-whitelisted target: **`TargetNotWhitelisted`** (account) | [`0x690a6066…b0d7`](https://sepolia.basescan.org/tx/0x690a6066d1126476873fc3ae8a9d7b1503129def2cda669d1f32a4781c8ab0d7) |
+| 3 · 17:57:45 | Dawn | A swap of 50: **`OverSwapCap(50, 25)`** (ClockGatedSwap) | [`0x37101f6d…ceeb`](https://sepolia.basescan.org/tx/0x37101f6d10c0718dc5f0b5e71c69c60b87aef76d5a837051e650441eb36bceeb) |
+| 4 · 17:57:49 | Dawn | Straight on the router: **`NoPermission(broadcaster)`** (account) | [`0x356c10e7…b4e0`](https://sepolia.basescan.org/tx/0x356c10e79f237255195df1cf8271f33b4b0cf76e0906e6b9e51ef2abadcdb4e0) |
+| 5 · 17:57:52 | Dawn | The agent signs its own Dawn proof: **`NotDawnAttester(0x7408…4A8c)`** (ClockGatedSwap). An agent can't vouch for the Clock | [`0x49c66d29…8178`](https://sepolia.basescan.org/tx/0x49c66d29c73ea1fe9fc7988dd46b67d29e2954898495a799a36eb2de587c8178) |
+| — · 17:58:14 | **Midnight**, struck by the keeper 7.4 s after a 45% spike (`drills/runs/spike-2026-12-05T17-58-03-999Z.json`) | | [HashScan `0xb218cd30…9eba`](https://hashscan.io/testnet/transaction/0xb218cd30dcdca0eff157040fb16f38bcf7d9ab23294397c1261e8daf0e989eba) |
+| 6a · 17:58:21 | Midnight | The attester sees Midnight and stops signing; asked for a proof, it answers 409 `Midnight`. The agents' last proof (signed 17:58:04) runs to 17:58:34 | |
+| 6b · 17:58:41–44 | Midnight | **No watcher has acted; both agents still hold their swap grant.** Both swap with their last proof: **`DawnExpired`** (ClockGatedSwap) | [`0x21ffe3d7…eee0`](https://sepolia.basescan.org/tx/0x21ffe3d7bc3b6cc0bd2b1ddf372c01e68f13e942ff431741250b817cee05eee0), [`0x90864b06…6745`](https://sepolia.basescan.org/tx/0x90864b062f3326e3d1610bee80b4c5f1fd72f1e8efa662e89675ab085e6c6745) |
+| 7a · 17:58:50 | Midnight | The watcher's step withdraws both grants as well | [`0x578ea229…1f3d`](https://sepolia.basescan.org/tx/0x578ea2292692d6edb89fa0fc134bbff91c8f81fd72f720c22d3ffa4b0f3b1f3d), [`0x994166ac…1d49`](https://sepolia.basescan.org/tx/0x994166acb57bb34b18ba3091c85906db4a78d7e695ab2052508bcc474a7a1d49) |
+| 7b · 17:58:54–57 | Midnight | Both swaps: **`SignerNotAuthorized`** (account), before ClockGatedSwap is reached | [`0x170c4347…3a9c`](https://sepolia.basescan.org/tx/0x170c434769eb88fcd609461cd5c1db1c976fa4d2ef92ee65d596e69bb8a83a9c), [`0xe7c6d9d9…5423`](https://sepolia.basescan.org/tx/0xe7c6d9d902039de4af9b48a671415cd2cdd26a94891086af3b0b85b6a8505423) |
+| 8a · 18:11:30 | Dawn again | The watcher restores both | [`0xe43a3318…274d`](https://sepolia.basescan.org/tx/0xe43a3318778d1ff0783752071a384289f386800c5e52ca4b41923d7c4da6274d), [`0x4d19383c…f08e`](https://sepolia.basescan.org/tx/0x4d19383c29ec25d82c08a666751c025035c7981236690da0353695f617e9f08e) |
+| 8b · 18:11:33–37 | Dawn | Both swap with a fresh proof: **settled** | [`0xe1feeb0c…6443`](https://sepolia.basescan.org/tx/0xe1feeb0ca776901fffe26c8a82dd17145cab0f929702a23e3a1f19491f846443), [`0x445c6725…358e`](https://sepolia.basescan.org/tx/0x445c672507b246c9cbc5cb49ebfea9d290a255be928bd58f1a1f036f8717358e) |
+
+**What it shows.** Without any watcher, a Hedera Midnight stopped both accounts within 20 s: the time left on the last proof signed at Dawn. The bound is 30 s, one proof's life. In that window, an agent holding a fresh proof could still swap, within its caps.
+
 ## Base Sepolia: a fleet of two accounts on one Clock (Sat 5 Dec, 17:27–17:42 UTC)
 
 Design: DECISIONS 028. Saved run: `ports/bloxchain/runs/demo-2026-12-05T17-28-03-625Z.json`, `result: ok`. Addresses and setup transactions: `ports/bloxchain/base-sepolia.json` (`fleet`).

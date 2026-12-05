@@ -2,6 +2,23 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 029 · The Base Sepolia halt fails closed: a Dawn proof with every swap (5 Dec)
+
+**Why.** The Bloxchain account can't read Hedera, so the halt depended on the watcher being online to withdraw the agents' grants at Midnight. If the watcher was off, the agents kept trading through a Midnight: it happened once (the 09:31 UTC run, laptop offline). The default was "trade unless told to stop", which is the wrong way round for a circuit breaker.
+
+**What changed.**
+- **ClockGatedSwap** (`contracts/src/port/`) replaces CappedSwap as the agents' only swap, with the same pool, caps and pay-the-caller rule. Every swap must also carry an EIP-712 `Dawn(uint256 validUntil)` signed by one attester key. The proof must not have expired, and it may run at most 60 s ahead.
+- **The attester** (`npm run attester`) reads the Hedera Clock every 5 s. While the Clock is at Dawn, it signs proofs that run 30 s. At any other state, or when it can't read the Clock, it signs nothing, and the last proof runs out by itself.
+- **So the default flips.** At Midnight, if the attester or its server is down, or if the Clock can't be read, every swap stops within 30 s with no one acting. On the run this was 20 s (DEPLOYMENTS). The watcher's grant withdrawal stays as a second, faster layer. With both, a stolen agent key needs both a fresh proof and a grant.
+- **The attester's key may live on the server.** It can only say "Dawn": it owns nothing, holds no role on any account and can't move funds. If it leaks, the attacker can only reopen what the watcher's grant layer still guards, and only within the caps. It runs as a fifth server service, so agents can trade while the laptop is off (`deploy/README.md`). The owner, broadcaster and agent keys still never go on the server.
+- **An agent can't vouch for itself.** On the run, a proof signed by the agent was refused `NotDawnAttester(agent)`.
+- **CappedSwap is retired:** unlisted, ungranted and its allowances zeroed on both accounts. Its source stays as the bytecode it was deployed from.
+
+**What it still doesn't do.**
+- A proof signed just before Midnight stays good for up to 30 s, so the halt without the watcher is bounded, not instant.
+- The attester is one key on one server: if it's down at Dawn, agents can't trade. That is the safe failure.
+- The attester trusts its own Clock read through the Hashio JSON-RPC relay, like the watcher does.
+
 ### 028 · One watcher, a fleet of Bloxchain accounts (5 Dec)
 
 **Why.** Nixon's review suggested a second agent account on the same Clock, which ParticleCS's brief calls "coordinated account fleets". One Clock halting several independently owned accounts is the point of Doomsday, so the port should show more than one.

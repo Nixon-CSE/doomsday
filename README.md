@@ -235,10 +235,10 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - **The 2x2's baseline rows are not measured.** They follow from the Clock's rules. Only the Doomsday row is measured.
 - **Real news is rarely confirmed REAL** (2 of 24). With no verdict, the Clock keeps its own default: Midnight for 180 s, then paced exits. That's the safe side, and nothing real was frozen.
 - **Free model tiers run out.** Judge A's Gemini quota ran out during the campaign, and the server shared that key. A judge without its model abstains: two judges must then agree, and nothing loosens.
-- **The Base Sepolia watcher is a laptop process.**
-  - The Bloxchain account can't read Hedera, so a watcher carries the Clock across. It holds the account owner's key, which never goes on the server.
-  - If it's stopped or offline, the agent there keeps trading through a Hedera Midnight. That happened in the 09:31 run: the laptop running it had lost its connection.
-  - Bloxchain's whitelist bounds only the contract and function. The amount and recipient are bounded by CappedSwap, the agent's only swap: one pool, output back to the account, 25 per swap and 100 an hour (DECISIONS 027). A stolen agent key can still trade up to that cap at a bad price.
+- **Base Sepolia gets the Clock through two relays, and fails closed.**
+  - The Bloxchain accounts can't read Hedera. An attester signs a 30 s "Clock is at Dawn" proof, and every agent swap must carry one (ClockGatedSwap, DECISIONS 029). At Midnight, or if the attester is down, swaps stop within 30 s with no one acting: 20 s on the run.
+  - The watcher, a laptop process with the owner's key, also withdraws the agents' grants at Midnight. Before the attester, the halt depended on it: in the 09:31 run the laptop was offline and the agent kept trading.
+  - Bloxchain's whitelist bounds only the contract and function. The amount and recipient are bounded by the swap contract: one pool, output back to the account, 25 per swap and 100 an hour (DECISIONS 027). A stolen agent key can still trade up to that cap at a bad price, and only while the Clock is at Dawn.
 - **Herald keeps items in memory.** A restart loses them, but their hashes stay on HCS, and judges refuse a mismatched item.
 - **Not done:** the Tachi port was cut.
 - **Some trades fill before the herd trips the Clock.** That's the threshold (3 agents). After Midnight, no risk-increasing trade fills.
