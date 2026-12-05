@@ -310,6 +310,11 @@ The dashboard is live at **https://doomsday-nexus.vercel.app**:
 
 **When the next Mirage extension is available.** Only Mirage extensions spend the Clock's budget of 3 per rolling 24 h; herd and price halts don't. Today's three were at Dec 4 15:46 and 17:12, and Dec 5 09:33 UTC, so one frees at **15:46 UTC (21:16 IST) on Dec 5**. Until then, a herd still trips Midnight and the judges still vote, but the verdict can't extend the halt.
 
+**Dawn attester live on the server (Sun 6 Dec, ~00:08 IST, at `76fb837`).** The fifth service, `doomsday-attester`, is public at https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/dawn (DECISIONS 029).
+- It signs as `0x3842…7e7B`, the attester ClockGatedSwap trusts. We checked the key on the laptop before deploying.
+- On Base Sepolia, `ClockGatedSwap.checkDawn` accepted a proof fetched from the server, with 29 s left, and refused a tampered one.
+- All five services are active, with 0 forbidden keys. Port 4031 is closed from outside; `/dawn` goes through Caddy's HTTPS.
+
 **Server redeployed with its own Gemini key (Sat 5 Dec, ~22:15 IST, at `9626cb8`).** It closes integration audit I-1.
 - Judge A answers on the server's key (200).
 - Laptop tests use a different key, so they can't spend the live judges' free quota.
