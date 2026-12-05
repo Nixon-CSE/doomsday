@@ -76,7 +76,7 @@ import {
   roleBatch,
   signMeta,
 } from "./blox.ts";
-import { type ClockState, UNREADABLE_AFTER, clockState, grantAction } from "./rule.ts";
+import { type ClockState, UNREADABLE_AFTER, alreadyDone, clockState, grantAction, nextFailedReads } from "./rule.ts";
 
 const log = createLogger("blox-port");
 const HERE = resolve(REPO_ROOT, "ports/bloxchain");
@@ -404,12 +404,31 @@ async function setGrant(on: boolean): Promise<string> {
 async function watchOnce(
   blind = false,
 ): Promise<{ state: ClockState | "Unreadable"; granted: boolean; action: string | null; tx?: string }> {
-  const [state, granted] = await Promise.all([blind ? ("Unreadable" as const) : readClock(), holdsGrant(ROLES.agent, SWAP.selector)]);
+  const [state, granted] = await Promise.all([
+    blind
+      ? ("Unreadable" as const)
+      : readClock().catch((err: unknown) => {
+          throw new ClockUnreadable(err);
+        }),
+    holdsGrant(ROLES.agent, SWAP.selector),
+  ]);
   const action = grantAction(state, granted);
   if (!action) return { state, granted, action };
-  const tx = await setGrant(action === "restore");
-  log.info(`Clock at ${state}: agent swap grant ${action === "restore" ? "restored" : "suspended"}`, { tx });
-  return { state, granted: action === "restore", action, tx };
+  const done = action === "restore" ? "restored" : "suspended";
+  const tx = await setGrant(action === "restore").catch((err: unknown) => {
+    if (!alreadyDone(action, explainError(err).errorName)) throw err;
+    log.info(`Clock at ${state}: agent swap grant was already ${done}`);
+    return undefined;
+  });
+  if (tx) log.info(`Clock at ${state}: agent swap grant ${done}`, { tx });
+  return { state, granted: action === "restore", action, ...(tx && { tx }) };
+}
+
+/** A failed Hedera Clock read, kept apart from Base Sepolia failures: only this one makes the watcher blind. */
+class ClockUnreadable extends Error {
+  constructor(readonly reason: unknown) {
+    super("Hedera Clock read failed");
+  }
 }
 
 const POLL_MS = 15_000;
@@ -420,15 +439,19 @@ async function watch(): Promise<never> {
   let failedReads = 0;
   for (;;) {
     // One bad read (relay hiccup, RPC rate limit) must not kill the watcher; the next poll retries.
-    // A run of them means the watcher is blind, and a blind watcher suspends (rule.ts).
+    // A run of failed Clock reads means the watcher is blind, and a blind watcher suspends (rule.ts).
     const blind = failedReads >= UNREADABLE_AFTER;
     await watchOnce(blind).then(
       () => {
-        if (!blind) failedReads = 0;
+        if (!blind) failedReads = nextFailedReads(failedReads, "ok");
       },
       (err: unknown) => {
-        failedReads += 1;
-        log.warn("watch step failed", { failedReads, error: explainError(err) });
+        const clock = err instanceof ClockUnreadable;
+        failedReads = nextFailedReads(failedReads, clock ? "clock-unreadable" : "base-failed");
+        log.warn(clock ? "Clock read failed" : "Base Sepolia step failed", {
+          failedReads,
+          error: explainError(clock ? err.reason : err),
+        });
       },
     );
     if (blind) failedReads = UNREADABLE_AFTER - 1; // try a real read next time; one success clears it

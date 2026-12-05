@@ -42,6 +42,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
 | Bloxchain port, PHASES 6.1 (Mithilesh) | `ports/bloxchain/src/{blox,port,rule}.ts`, `ports/bloxchain/test/`, `ports/bloxchain/base-sepolia.json`, `ports/bloxchain/runs/`, DECISIONS 022 | Mithilesh asked Claude Code to build the port from `docs/TEAMMATE.md`. Claude Code wrote it and ran it on Base Sepolia; Mithilesh checked the transactions on BaseScan | AI-written, human-directed |
 | Phase 7 accuracy campaign (Mithilesh) | `drills/src/campaign.ts`, `drills/src/campaign-headlines.ts` (the 24 fake headlines), `drills/test/campaign.test.ts`; Variant prompts exported in `variants/src/agent.ts` with `variants/test/prompt.test.ts`; DECISIONS 023 | Mithilesh asked for the audit's recommended method (M-3). Claude Code wrote the campaign and drafted the fake headlines; a human reviews them before the numbers are quoted | AI-written, human-directed |
+| Watcher flap fix, audit M-6 (Mithilesh) | `ports/bloxchain/src/{port,rule}.ts`, `ports/bloxchain/test/rule.test.ts` | Mithilesh asked Claude Code to keep phase A sound. It found the flap in the live watcher log (5 Dec, RPC timeouts) and wrote the fix and its tests. We ran typecheck and the unit tests, and restarted the watcher on the fix | AI-written, human-run |
 
 ## Tools connected to the AI assistant
 
