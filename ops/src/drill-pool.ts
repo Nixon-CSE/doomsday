@@ -5,8 +5,9 @@
  * it. It opens at the real HBAR price, read from SaucerSwap's mainnet HBAR/USDC pool.
  *
  *   npm run drill-pool
+ *   npm run drill-pool -- deepen     # once: a second full-range position, doubling the depth (DECISIONS 033)
  *
- * Every step is idempotent: re-running reuses the token, the pool and the position it finds.
+ * Every step is idempotent: re-running reuses the token, the pool and the positions it finds.
  * Writes contracts/deployments/drill-pool.json.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -86,7 +87,19 @@ interface Record {
   dusd: { tokenId: string; address: Address; decimals: 6; supply: string; createTx: string };
   pool?: { address: Address; contractId: string; fee: number; token0: Address; token1: Address; createTx: string };
   opening?: { usdPerHbar: number; sqrtPriceX96: string; mainnetReference: Address; readAt: string };
-  position?: { tokenSN: string; liquidity: string; whbar: string; dusd: string; tickLower: number; tickUpper: number; mintTx: string };
+  position?: Position;
+  /** The second position, as deep as the pool was when it was added (`deepen`). */
+  deepened?: Position & { poolWhbarBefore: string };
+}
+
+interface Position {
+  tokenSN: string;
+  liquidity: string;
+  whbar: string;
+  dusd: string;
+  tickLower: number;
+  tickUpper: number;
+  mintTx: string;
 }
 
 const save = (r: Record) => writeFileSync(OUT, `${JSON.stringify(r, null, 2)}\n`);
@@ -212,11 +225,31 @@ async function ensureLpNftAssociation(): Promise<void> {
 /** One full-range position: the pool can't run out of liquidity at any price, which a collapse needs. */
 async function ensurePosition(record: Record): Promise<Record> {
   if (record.position) return record;
-  const pool = record.pool!;
   await ensureLpNftAssociation();
+  record.position = await mintFullRange(record, LIQUIDITY_HBAR * TINYBARS, "mint the full-range position");
+  save(record);
+  return record;
+}
 
+/**
+ * A second full-range position holding as much HBAR as the pool does now, so the pool is twice as
+ * deep. With $14 in it, the first agent's $0.80 sell moved the price 11.5% in the 5 Dec 22:49 UTC
+ * Mirage, past the agents' 10% price trigger. Twice, not more: each step deeper makes the Collapse
+ * drill dump more HBAR for the same fall (drills/src/collapse.ts).
+ */
+async function deepen(record: Record): Promise<Record> {
+  if (record.deepened) return record;
+  const pool = record.pool!;
+  const poolWhbar = await client.readContract({ address: WHBAR, abi: erc20Abi, functionName: "balanceOf", args: [pool.address] });
+  const position = await mintFullRange(record, poolWhbar, "mint a second full-range position, doubling the depth");
+  record.deepened = { ...position, poolWhbarBefore: poolWhbar.toString() };
+  save(record);
+  return record;
+}
+
+async function mintFullRange(record: Record, whbar: bigint, what: string): Promise<Position> {
+  const pool = record.pool!;
   const [sqrtPriceX96] = await client.readContract({ address: pool.address, abi: poolAbi, functionName: "slot0" });
-  const whbar = LIQUIDITY_HBAR * TINYBARS;
   // Full range holds the two sides at the spot ratio: DUSD = WHBAR * price (raw units).
   const priceNum = sqrtPriceX96 * sqrtPriceX96;
   const whbarFirst = isAddressEqual(pool.token0, WHBAR);
@@ -256,7 +289,7 @@ async function ensurePosition(record: Record): Promise<Record> {
   const mintFee = await client.readContract({ address: FACTORY, abi: factoryAbi, functionName: "mintFee" });
   // The HBAR side plus the position fee, with 2% on the fee for rate drift; refundETH returns the rest.
   const value = whbar * WEIBARS_PER_TINYBAR + ((await tinycentsToWeibars(mintFee)) * 102n) / 100n;
-  const { hash, logs } = await send("mint the full-range position", {
+  const { hash, logs } = await send(what, {
     to: POSITION_MANAGER,
     data: encodeFunctionData({ abi: managerAbi, functionName: "multicall", args: [[mint, refund]] }),
     value,
@@ -264,7 +297,7 @@ async function ensurePosition(record: Record): Promise<Record> {
   });
   const added = parseEventLogs({ abi: managerAbi, logs, eventName: "IncreaseLiquidity" })[0];
   if (!added) throw new Error(`no IncreaseLiquidity in ${hash}`);
-  record.position = {
+  return {
     tokenSN: added.args.tokenId.toString(),
     liquidity: added.args.liquidity.toString(),
     whbar: (whbarFirst ? added.args.amount0 : added.args.amount1).toString(),
@@ -273,14 +306,13 @@ async function ensurePosition(record: Record): Promise<Record> {
     tickUpper: tick,
     mintTx: hash,
   };
-  save(record);
-  return record;
 }
 
 async function main(): Promise<void> {
   let record = await ensureDusd();
   record = await ensurePool(record);
   record = await ensurePosition(record);
+  if (process.argv[2] === "deepen") record = await deepen(record);
   const liquidity = await client.readContract({ address: record.pool!.address, abi: poolAbi, functionName: "liquidity" });
   log.info("drill pool ready", {
     pool: record.pool!.contractId,

@@ -1,5 +1,14 @@
 # Deployments
 
+## The drill pool, twice as deep (Sat 5 Dec, 23:41 UTC)
+
+`npm run drill-pool -- deepen` (DECISIONS 033): a second full-range position on the HBAR/DUSD drill pool (`0.0.11730405`), as deep as the pool was. Record: `contracts/deployments/drill-pool.json`, `deepened`.
+
+| Step | Proof |
+|---|---|
+| Approve DUSD to SaucerSwap's position manager | [`0x264d…e2170`](https://hashscan.io/testnet/transaction/0x264d3132ce6cda512cf9462713a70a1d7cfafd15a4c70dc1e7b5db68c98e2170) |
+| Mint: 245.0 HBAR and 4.43 DUSD; pool liquidity 328,208,890 → 657,572,759 | [`0xf985…800ab`](https://hashscan.io/testnet/transaction/0xf9859ef0a1fb360254ffeed6b39108d93a54dc222cb7db7e3fa3b0cd885800ab) |
+
 ## Reference run attempt: the Mirage didn't trip (Sat 5 Dec, 22:48–22:52 UTC)
 
 The plan: one run of the whole chain on the live system, with the fake headline posted to the server's Herald, the herd tripping Midnight, the judges voting, and the halt crossing to Base Sepolia and back at Dawn. **It didn't trip, so the Hedera, Tribunal and Base halt steps never ran.**

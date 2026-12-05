@@ -1,16 +1,18 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createGroq } from "@ai-sdk/groq";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { Output, generateText, type LanguageModel } from "ai";
 import { createOllama } from "ollama-ai-provider-v2";
 import type { z } from "zod";
 
 /**
- * Three vendors on purpose: the Tribunal and the herd should not share one model's blind spots.
- *   google  Gemini (free tier, API key)
+ * Several model families on purpose: the Tribunal and the herd should not share one model's blind spots.
+ *   google  Gemini (free tier, API key): the agents Alpha and Gamma
  *   groq    OpenAI's open-weight gpt-oss models, served by Groq (free tier, API key)
+ *   nvidia  NVIDIA's own Nemotron, served by its NIM API (free developer tier, API key): judge A
  *   ollama  Alibaba's open-weight Qwen, running locally
  */
-export type Vendor = "google" | "groq" | "ollama";
+export type Vendor = "google" | "groq" | "nvidia" | "ollama";
 
 export interface ModelSpec {
   vendor: Vendor;
@@ -18,10 +20,10 @@ export interface ModelSpec {
 }
 
 export const MODELS = {
-  geminiFlash: { vendor: "google", model: "gemini-3.5-flash" },
   geminiFlashLite: { vendor: "google", model: "gemini-3.5-flash-lite" },
   gptOss120b: { vendor: "groq", model: "openai/gpt-oss-120b" },
   gptOss20b: { vendor: "groq", model: "openai/gpt-oss-20b" },
+  nemotronLightning: { vendor: "nvidia", model: "nvidia/nemotron-3.5-lightning-30b-a3b" },
   qwenLocal: { vendor: "ollama", model: "qwen2.5:7b" },
 } as const satisfies Record<string, ModelSpec>;
 
@@ -47,6 +49,20 @@ function languageModel(spec: ModelSpec): LanguageModel {
       const apiKey = process.env.GROQ_API_KEY;
       if (!apiKey) throw new Error("GROQ_API_KEY is not set");
       return createGroq({ apiKey })(spec.model);
+    }
+    case "nvidia": {
+      const apiKey = process.env.NVIDIA_API_KEY;
+      if (!apiKey) throw new Error("NVIDIA_API_KEY is not set");
+      // NIM speaks the OpenAI API and honours a JSON schema in response_format, which the judges
+      // need. Nemotron reasons before answering unless told not to: a claim extraction doesn't need
+      // it, and with it a call took seconds longer and could run out of tokens before any answer.
+      return createOpenAICompatible({
+        name: "nvidia",
+        baseURL: "https://integrate.api.nvidia.com/v1",
+        apiKey,
+        supportsStructuredOutputs: true,
+        transformRequestBody: (body) => ({ ...body, chat_template_kwargs: { enable_thinking: false } }),
+      })(spec.model);
     }
     case "ollama":
       return createOllama({ baseURL: `${process.env.OLLAMA_URL ?? "http://localhost:11434"}/api` })(spec.model);

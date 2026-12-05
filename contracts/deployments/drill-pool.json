@@ -30,5 +30,15 @@
     "tickLower": -887250,
     "tickUpper": 887250,
     "mintTx": "0x0f98d2b6bd49382a98eba635c4d09ce712522fe072333b0b3d673b6d91f8d299"
+  },
+  "deepened": {
+    "tokenSN": "539",
+    "liquidity": "329363869",
+    "whbar": "24495518322",
+    "dusd": "4428588",
+    "tickLower": -887250,
+    "tickUpper": 887250,
+    "mintTx": "0xf9859ef0a1fb360254ffeed6b39108d93a54dc222cb7db7e3fa3b0cd885800ab",
+    "poolWhbarBefore": "24495520329"
   }
 }

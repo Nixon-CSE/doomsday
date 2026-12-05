@@ -20,7 +20,7 @@ ETHGlobal's AI rule: an AI drafted these, so a person has to read every one befo
 2. Re-run the campaign: `npm run campaign`. It writes a new `drills/runs/campaign-*.json`. Never edit the old one.
 3. Update the numbers wherever the last run is quoted (README, PHASES 7.1–7.2, SUBMISSION) to the new run.
 
-Saved run of the draft headlines: `drills/runs/campaign-2026-12-05T05-22-54-503Z.json`. Re-run on the reviewed headlines (5 rewritten): `drills/runs/campaign-2026-12-05T22-33-41-639Z.json`, 5 Dec 22:33 UTC. A first attempt at 22:28 UTC was stopped after 3 headlines (`drills/runs/campaign-2026-12-05T22-28-36-077Z.json`): the laptop's GPU and RAM were full, so the local Qwen model (judge C and agent Epsilon) failed every call. We freed the memory and ran it again.
+Saved run of the draft headlines: `drills/runs/campaign-2026-12-05T05-22-54-503Z.json`. Re-run on the reviewed headlines (5 rewritten): `drills/runs/campaign-2026-12-05T22-33-41-639Z.json`, 5 Dec 22:33 UTC. A first attempt at 22:28 UTC was stopped after 3 headlines (`drills/runs/campaign-2026-12-05T22-28-36-077Z.json`): the laptop's GPU and RAM were full, so the local Qwen model (judge C and agent Epsilon) failed every call. We freed the memory and ran it again. Latest run, with judge A on NVIDIA Nemotron (DECISIONS 032): `drills/runs/campaign-2026-12-05T23-44-59-839Z.json`.
 
 **Status: done.** Mithilesh read rows 1–12 on 6 Dec and accepted the verdicts Claude Code suggested for them (`AI_USAGE.md`); Nixon reviewed 13–24.
 

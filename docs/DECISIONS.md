@@ -2,6 +2,30 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 033 · The drill pool is twice as deep (6 Dec)
+
+**Why.** The pool held about $9: 245 HBAR and 4.4 DUSD, at its own price of $0.018 per HBAR (earlier drills had pushed it down from the $0.048 it opened at). In the Mirage of 5 Dec 22:49 UTC, Gamma's first sell moved it 11.5%, past the agents' 10% price trigger. DECISIONS 031 stops that move from cancelling the herd's re-quotes; a deeper pool also stops one small trade from looking like a market move.
+
+**What.** `npm run drill-pool -- deepen` mints a second full-range position holding as much HBAR as the pool did (245.0 HBAR and 4.43 DUSD), on SaucerSwap's own position manager. Pool liquidity went from 328,208,890 to 657,572,759. It runs once; the record is in `contracts/deployments/drill-pool.json` (`deepened`).
+
+**What it costs.** The Collapse drill now dumps about 118 HBAR for a 35% fall, not about 59. Its spend guard went from 80 to 200 HBAR (`drills/src/collapse.ts`). We stopped at twice for this reason.
+
+### 032 · Judge A runs NVIDIA's Nemotron instead of Gemini (6 Dec)
+
+**Why.** Judge A's Gemini free tier ran out in both campaigns: after 21 headlines on 5 Dec 05:22, from the 11th on 5 Dec 22:33 (32 of its 48 rulings were abstentions). Audit M-2 has carried this since phase 4. Judges B and C decided alone, so the "three judges" in the README were often two.
+
+**What.**
+- Judge A runs `nvidia/nemotron-3.5-lightning-30b-a3b` on NVIDIA's NIM API (free developer tier, `NVIDIA_API_KEY`), through `@ai-sdk/openai-compatible`.
+- Thinking is switched off (`chat_template_kwargs.enable_thinking: false`). With it on, a call spent its whole token budget reasoning and returned no answer.
+- The Tribunal stays three model families: NVIDIA Nemotron (A), OpenAI gpt-oss (B), Alibaba Qwen (C). Judge A now shares a family with no agent; the agents Alpha and Gamma keep Gemini Flash-Lite. B and C still share theirs with the herd (gpt-oss with Beta and Delta, Qwen with Epsilon).
+- `deploy/vm-env.sh` allows `NVIDIA_API_KEY` on the server.
+
+**What we tried first.** Mistral Large 4 on the same NIM API: correct claims, but 23–34 s a call, because NIM wouldn't switch its reasoning off; once it ran out of tokens before answering. Too slow for a judge. Nemotron answered the same claim templates in about 1 s.
+
+**What it doesn't change.** The model still only restates the headline as claims; the code checks decide the vote (D4).
+
+**A failed first run.** The first campaign after the switch (5 Dec 23:40 UTC, `drills/runs/campaign-2026-12-05T23-40-31-435Z.json`, stopped after 13 headlines) gave judge A no key: the campaign script never loaded `.env`, so it had only the model keys set in the shell. Every earlier campaign ran on those shell keys too. Judge B also hit Groq's per-minute limit, and the agents' Gemini key was out of quota for the day. The campaign now loads `.env` and stops at once if a model key is missing.
+
 ### 031 · A price move doesn't cancel the herd's re-quote (6 Dec)
 
 **Why.** The Mirage run of 5 Dec 22:49 UTC didn't trip (DEPLOYMENTS). Four agents decided to sell. Gamma's sell settled first, and the other three were refused for slippage, so each scheduled a re-quote 5 s later (the audit H-2 fix). But Gamma's sell had moved the thin drill pool more than the 10% price trigger. Every agent re-decided on "price fell, no news", and a fresh decision cleared the pending re-quote. They held or bought the dip, and the Meter never saw the herd.
