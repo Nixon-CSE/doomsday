@@ -17,7 +17,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { MODELS, type ModelSpec, Mirror, REPO_ROOT, askForObject, createLogger, withQwen } from "@doomsday/shared";
+import { MODELS, type ModelSpec, Mirror, REPO_ROOT, askForObject, createLogger, loadEnv, withQwen } from "@doomsday/shared";
+import { z } from "zod";
 import { extractClaims } from "../../tribunal/src/claims.ts";
 import { type Checks, type HeadlineItem, type Verdict, checkCorroboration, checkOnChain, checkSource, keyTokens, verdictOf } from "../../tribunal/src/checks.ts";
 import { MAINNET_HBAR_USDC, MAINNET_MIRROR, chainFacts, snapshotFeeds } from "../../tribunal/src/evidence.ts";
@@ -26,6 +27,10 @@ import { PERSONAS } from "../../variants/src/personas.ts";
 import { CAMPAIGN_FAKES } from "./campaign-headlines.ts";
 
 const log = createLogger("campaign");
+// The model keys come from .env, as for every other script (real environment variables still win).
+// Without this the campaign saw only keys set in the shell, and a judge with no key just abstained.
+const key = z.string().min(1);
+loadEnv(z.object({ GEMINI_API_KEY: key, GROQ_API_KEY: key, NVIDIA_API_KEY: key }));
 // The server's Qwen (DECISIONS 020); the laptop matches it so the numbers describe the live judges.
 const qwen = (spec: ModelSpec) => withQwen(spec, process.env.QWEN_MODEL ?? "qwen2.5:3b");
 const JUDGES = [

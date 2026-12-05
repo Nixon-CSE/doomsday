@@ -22,7 +22,9 @@ import { z } from "zod";
 import { clockState, drill, followToDawn, requireDawn, saveRun } from "./run.ts";
 
 const MAX_FOLLOW_S = 25 * 60; // Midnight 180 s + Eclipse 300 s + Dusk 300 s, retries, and slack
-const MAX_DUMP_HBAR = 80;
+// A guard on the operator's spend, not a property of the drill. The pool held about 490 HBAR after it
+// was deepened (DECISIONS 033), so a 35% fall takes about 118 HBAR and a 45% fall about 170.
+const MAX_DUMP_HBAR = 200;
 const ONE_HBAR = 100_000_000n;
 const WEIBARS_PER_TINYBAR = 10_000_000_000n;
 
