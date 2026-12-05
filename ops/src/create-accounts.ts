@@ -13,7 +13,7 @@ import { AccountCreateTransaction, Hbar, PrivateKey } from "@hiero-ledger/sdk";
 import { REPO_ROOT, createLogger, hashscanTx, loadEnv, operatorEnv, testnetClient } from "@doomsday/shared";
 
 // Initial balances are sized for ~72h of testnet use: Variants pay per read and per swap,
-// judges only submit HCS messages and votes, Herald just receives.
+// judges only submit HCS messages and votes, Herald just receives, the port watcher only logs halts.
 const ROLES = {
   herald: 2,
   mirage: 2,
@@ -25,6 +25,8 @@ const ROLES = {
   "judge-a": 5,
   "judge-b": 5,
   "judge-c": 5,
+  // Pays only for the Base Sepolia port log's HCS messages (ports/bloxchain/src/port-log.ts).
+  "port-watcher": 3,
 } as const satisfies Record<string, number>;
 type Role = keyof typeof ROLES;
 
