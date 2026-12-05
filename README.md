@@ -136,6 +136,17 @@ On-chain, per mechanism:
 
 The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher's laptop was offline during that Midnight, so the Base side of that run isn't proven.md](docs/DEPLOYMENTS.md)).
 
+## Uniswap integration
+
+On Base Sepolia, our AI agents trade on **Uniswap v3** (feedback: [FEEDBACK.md](FEEDBACK.md)).
+
+| What | Code | On-chain |
+|---|---|---|
+| Our dRISK/dUSD 0.3% pool, created and seeded through the NonfungiblePositionManager | [`port.ts#L214`](https://github.com/Nixon-CSE/doomsday/blob/0ec8e57320cf4b9c0ee87645ef0d162339994296/ports/bloxchain/src/port.ts#L214) (`createAndInitializePoolIfNecessary`), [`port.ts#L230`](https://github.com/Nixon-CSE/doomsday/blob/0ec8e57320cf4b9c0ee87645ef0d162339994296/ports/bloxchain/src/port.ts#L230) (`mint`) | [create](https://sepolia.basescan.org/tx/0xc45db6daa852ac0f1b3841b16c5e03197369493d445b8ec46b22541058771a09), [liquidity](https://sepolia.basescan.org/tx/0xb8807d80c093081481873b9dd1d60cf0c1bcd9e009fc550bba5efdf3668786cc) |
+| Every agent swap calls SwapRouter02 `exactInputSingle` from ClockGatedSwap: one pool, output back to the account, capped, and only at Dawn | [`ClockGatedSwap.sol#L117`](https://github.com/Nixon-CSE/doomsday/blob/0ec8e57320cf4b9c0ee87645ef0d162339994296/contracts/src/port/ClockGatedSwap.sol#L117) | [an agent swap, with the pool's own `Swap` event](https://sepolia.basescan.org/tx/0xad8047bcb8954615deec257a157f954b4e8f20bd161c0076e439486dce5f4097) |
+| The Uniswap v3 addresses we use (factory, SwapRouter02, position manager) | [`blox.ts#L165`](https://github.com/Nixon-CSE/doomsday/blob/0ec8e57320cf4b9c0ee87645ef0d162339994296/ports/bloxchain/src/blox.ts#L165) | |
+| Fork tests against the real SwapRouter02 and our pool | [`BaseClockGatedSwapFork.t.sol#L52`](https://github.com/Nixon-CSE/doomsday/blob/0ec8e57320cf4b9c0ee87645ef0d162339994296/contracts/test/fork/BaseClockGatedSwapFork.t.sol#L52) | |
+
 ## Audit trail
 
 | What | Where |
