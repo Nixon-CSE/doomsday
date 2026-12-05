@@ -804,10 +804,16 @@ function World({ stage, judges, labels }: { stage: RefObject<Stage>; judges: Jud
   );
 }
 
+const MAX_CONTEXT_RESTARTS = 3;
+
 export default function PoolScene({ stage, labels, judges }: Props) {
   const rimLabels = useRef<(HTMLDivElement | null)[]>([]);
   const [visible, setVisible] = useState(true);
   const box = useRef<HTMLDivElement>(null);
+  // A browser short of GPU memory (many tabs, a laptop on battery) can take the WebGL context away;
+  // three.js then stops drawing for good. Each loss remounts the Canvas on a fresh context, a few
+  // times at most, so a device that keeps losing it shows the page without the scene, not a loop.
+  const [generation, setGeneration] = useState(0);
 
   // Stop drawing when the tab is hidden; the page itself always shows the scene behind it.
   useEffect(() => {
@@ -818,7 +824,19 @@ export default function PoolScene({ stage, labels, judges }: Props) {
 
   return (
     <div ref={box} className="fixed inset-0 -z-0" aria-hidden>
+      {generation <= MAX_CONTEXT_RESTARTS && (
       <Canvas
+        key={generation}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (e) => {
+              e.preventDefault();
+              setTimeout(() => setGeneration((g) => g + 1), 1_000);
+            },
+            { once: true },
+          );
+        }}
         frameloop={visible ? "always" : "never"}
         dpr={[1, 1.6]}
         camera={{ fov: 38, near: 0.1, far: 80, position: stage.current?.look.camera ?? [0, 7, 10] }}
@@ -826,6 +844,7 @@ export default function PoolScene({ stage, labels, judges }: Props) {
       >
         <World stage={stage} judges={judges} labels={rimLabels} />
       </Canvas>
+      )}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {labels.map((label, i) => (
           <div
