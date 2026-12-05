@@ -72,7 +72,7 @@ export default function Nexus() {
 
   return (
     <main data-state={clock?.state ?? "Dawn"}>
-      {preview && (
+      {process.env.NODE_ENV !== "production" && preview && (
         <p className="preview-banner" role="status">
           Dev preview · the Clock&apos;s state ({preview}) and the herd are set by ?preview, not read from Hedera
         </p>

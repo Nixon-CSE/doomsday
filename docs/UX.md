@@ -2,6 +2,8 @@
 
 There's one screen, Nexus. A judge should understand it in five seconds with the sound off.
 
+> **Since 5 Dec, the look follows DECISIONS 024 (the Swarm Chamber).** The words, the five-second rule and the accessibility rules below still hold. Where this page says no glow, no gradients or red for Midnight, 024 replaces it: gold marks Midnight, and the state word is always shown.
+
 ## Layout (desktop first, works down to a phone)
 
 ```

@@ -1,8 +1,14 @@
-import { Chamber } from "@/components/Chamber";
+import dynamic from "next/dynamic";
 import { ClockFace } from "@/components/ClockFace";
 import { type ClockView, HASHSCAN, deployment } from "@/lib/hedera";
 import type { Hearing, Pulse, SwarmInput } from "@/lib/swarm";
 import { DIAL_MINUTE, MEANING, countdown, pct } from "@/lib/words";
+
+// three.js is most of the page's weight: load the tank after the type, so the state reads at once.
+const Chamber = dynamic(() => import("@/components/Chamber").then((m) => m.Chamber), {
+  ssr: false,
+  loading: () => <div className="chamber" aria-hidden="true" />,
+});
 
 interface Props {
   clock: ClockView;

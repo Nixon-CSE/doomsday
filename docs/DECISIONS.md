@@ -2,6 +2,41 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 024 · Nexus becomes the Swarm Chamber (5 Dec)
+
+**Why.** The first Nexus followed `docs/UX.md` closely: grey cards, system fonts, no colour until Midnight. It was correct, but it looked like any hackathon dashboard and nothing like the brand (`brand/`: emerald glass, gold, chrome). Judges remember what they see. We kept the one rule that matters: a judge understands the screen in five seconds with the sound off. The state word and its plain meaning are still the largest type on the page.
+
+**What it is** (`nexus/src/components/Chamber.tsx`, `lib/swarm.ts`, `lib/school.ts`). The first screen is a three.js tank:
+- **Each agent is a flock of glass shards.**
+  - An idle agent's flock swims a ribbon around its own corner.
+  - An agent that sold or bought inside the herd window pours into a current running left or right.
+  - Several agents on one side share that current, which is what a herd looks like.
+  - The heading comes from each Bunker's `lastReduceAt` and `lastIncreaseAt`, the same timestamps the Clock uses to count a herd.
+- **The Clock sets the pace.** Dusk slows the tank and Eclipse paces it. Midnight freezes every shard where it is, frosts the glass and raises a gold line, the wall the herd stops at.
+- **Every new trade flashes its agent's flock:** emerald if it settled, gold if the Clock sealed or held it.
+- **The overlay:**
+  - the state and its plain words;
+  - the herd alignment: the Meter's larger share, with its trip line;
+  - the Tribunal's three checks on the latest Incursion, and the dial.
+- **Below the tank** are three chapters: the herd, the Tribunal and the Chronicle.
+
+**Kept honest.**
+- Every value shown, and every flock's heading, comes from a mirror-node read. Between reads the shards keep swimming: that motion is how the tank looks, not data.
+- `?preview=<state>` sets the Clock's state and a four-agent sell herd, so we can check the look while testnet sits at Dawn.
+  - It runs only in `next dev`, under a visible banner.
+  - It's compiled out of the build: no preview code is in `out/`, which we checked.
+
+**Where it leaves `docs/UX.md`.**
+- Glow, gradients and motion are now in.
+- Gold, not red, marks Midnight and anything the Clock stopped. The state word is always on screen, so colour is never the only signal.
+- Reduced-motion settings stop the camera and slow the swarm.
+- Without WebGL the tank is a still gradient, and the page still reads.
+
+**What it costs.**
+- three.js 0.187.0, pinned. It's the largest chunk of the static build, about 650 KB.
+- The motion runs on the CPU: 2,600 shards (1,100 on small screens), and it pauses when the tank is scrolled away or the tab is hidden.
+- The physics is plain arithmetic with its own tests (`nexus/test/school.test.ts`). They catch the bug that first blew the tank apart: a frame timestamp from before the loop started gave a negative step.
+
 ### 023 · Phase 7 measures judgement off-chain, the mechanism on-chain (5 Dec)
 
 Closes audit M-3, as the audit recommended and the team agreed.
