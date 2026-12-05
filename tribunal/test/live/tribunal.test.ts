@@ -40,7 +40,7 @@ const mainnet = new Mirror(MAINNET_MIRROR);
 const log = createLogger("tribunal-live-test");
 
 const JUDGES = [
-  { name: "A", model: MODELS.geminiFlash },
+  { name: "A", model: MODELS.nemotronLightning },
   { name: "B", model: MODELS.gptOss120b },
   { name: "C", model: MODELS.qwenLocal },
 ] as const;

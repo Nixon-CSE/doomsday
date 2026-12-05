@@ -39,7 +39,7 @@ try {
 }
 
 const JUDGES = [
-  { name: "A", model: MODELS.geminiFlash },
+  { name: "A", model: MODELS.nemotronLightning },
   { name: "B", model: MODELS.gptOss120b },
   { name: "C", model: MODELS.qwenLocal },
 ] as const;

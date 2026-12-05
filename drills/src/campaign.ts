@@ -29,7 +29,7 @@ const log = createLogger("campaign");
 // The server's Qwen (DECISIONS 020); the laptop matches it so the numbers describe the live judges.
 const qwen = (spec: ModelSpec) => withQwen(spec, process.env.QWEN_MODEL ?? "qwen2.5:3b");
 const JUDGES = [
-  { name: "A", model: MODELS.geminiFlash },
+  { name: "A", model: MODELS.nemotronLightning },
   { name: "B", model: MODELS.gptOss120b },
   { name: "C", model: qwen(MODELS.qwenLocal) },
 ] as const;

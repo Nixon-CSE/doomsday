@@ -2,6 +2,20 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 032 · Judge A runs NVIDIA's Nemotron instead of Gemini (6 Dec)
+
+**Why.** Judge A's Gemini free tier ran out in both campaigns: after 21 headlines on 5 Dec 05:22, from the 11th on 5 Dec 22:33 (32 of its 48 rulings were abstentions). Audit M-2 has carried this since phase 4. Judges B and C decided alone, so the "three judges" in the README were often two.
+
+**What.**
+- Judge A runs `nvidia/nemotron-3.5-lightning-30b-a3b` on NVIDIA's NIM API (free developer tier, `NVIDIA_API_KEY`), through `@ai-sdk/openai-compatible`.
+- Thinking is switched off (`chat_template_kwargs.enable_thinking: false`). With it on, a call spent its whole token budget reasoning and returned no answer.
+- The Tribunal stays three model families: NVIDIA Nemotron (A), OpenAI gpt-oss (B), Alibaba Qwen (C). Judge A now shares a family with no agent; the agents Alpha and Gamma keep Gemini Flash-Lite. B and C still share theirs with the herd (gpt-oss with Beta and Delta, Qwen with Epsilon).
+- `deploy/vm-env.sh` allows `NVIDIA_API_KEY` on the server.
+
+**What we tried first.** Mistral Large 4 on the same NIM API: correct claims, but 23–34 s a call, because NIM wouldn't switch its reasoning off; once it ran out of tokens before answering. Too slow for a judge. Nemotron answered the same claim templates in about 1 s.
+
+**What it doesn't change.** The model still only restates the headline as claims; the code checks decide the vote (D4).
+
 ### 031 · A price move doesn't cancel the herd's re-quote (6 Dec)
 
 **Why.** The Mirage run of 5 Dec 22:49 UTC didn't trip (DEPLOYMENTS). Four agents decided to sell. Gamma's sell settled first, and the other three were refused for slippage, so each scheduled a re-quote 5 s later (the audit H-2 fix). But Gamma's sell had moved the thin drill pool more than the 10% price trigger. Every agent re-decided on "price fell, no news", and a fresh decision cleared the pending re-quote. They held or bought the dip, and the Meter never saw the herd.
