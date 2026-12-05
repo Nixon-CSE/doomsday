@@ -2,6 +2,87 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 025 · Nexus becomes the Pool: one scene, told as a story, then live (5 Dec)
+
+**Why.** The Swarm Chamber (024) looked good but asked a judge to decode it: flocks, currents, a gold line. A first-time visitor needs to be told what happens, in order, and then shown that it is real. The steel dashboard tried in between (branch `mithilesh/nexus-steel`, kept as a fallback) was clear but flat. The Pool does both jobs.
+
+**What it is.**
+- **One 3D scene behind the whole page** (`nexus/src/components/pool/`): a titanium basin of liquid, which is the market's liquidity, with one channel on the rim for each agent.
+  - A stampede is a whirlpool draining the pool.
+  - Midnight drops a steel hatch on the drain, and the surface freezes from the rim inward.
+  - Paced exits lift the hatch a crack, and one emerald fissure runs through the ice.
+  - The Doomsday Clock stands behind the pool. Its hands sit at 11:45, 11:53, 11:57 and 12:00 (`DIAL_MINUTE`).
+  - The judges rise as three monoliths, lit by their votes.
+  - All of it is procedural: shaders, canvas textures and Lightformers. Nothing is downloaded.
+- **The page is one continuous shot.** Scrolling eases the scene between looks (`nexus/src/lib/look.ts`, tested):
+  1. the loader: the pool fills as each real read comes back;
+  2. a one-line hero;
+  3. five chapters: headline, herd, Midnight, council, proof;
+  4. the live console.
+  A shot holds for the first half of its section and blends into the next in the second half, so the words are always read over a scene that has settled.
+- **The story is a recorded run, not a script.** Chapters 01 to 04 tell the Mirage drill of 4 Dec 2026, 17:11 UTC. Every value in them comes from that run file through the replay code (`lib/story.ts`, tested):
+  - the headline and its x402 payment;
+  - one quote per model family;
+  - the trip at 3 agents and 59.11%;
+  - 0 fills and 4 refusals after the strike;
+  - the verdict.
+  The judges' claims come from the Verdicts topic. Chapter 05 is the measured campaign, linked to its run file and its caveats. The sparks in the Midnight chapter fire on the four agents the Clock refused in that run, in order.
+- **The live section** reads the Clock exactly as before (`liveFrame`). It replays the three saved drills through the same frame. Its scene look comes from the Clock's state, the real herd share and each agent's side (`lookOf`).
+
+**Type and motion.**
+- **Type:**
+  - Unbounded for display;
+  - Instrument Serif, set in italic, for the voice;
+  - Big Shoulders Stencil for stamps;
+  - JetBrains Mono for data.
+- **Motion:** GSAP 3.15.1 (ScrollTrigger, SplitText, ScrambleText) and Lenis 1.3.30 for scroll; @react-three/postprocessing 3.2.2 for bloom, grain and the strike's aberration. All pinned.
+- **Buttons:** glowing pills. A conic sheen runs round the border.
+- **Sound:** a synthesised thud and hiss when the hatch strikes. It is off until the visitor turns it on.
+
+**Where it leaves 024 and `docs/UX.md`.**
+- Red marks Midnight again, not gold: the pool's tint follows the state (emerald, amber, crimson). The state word stays on screen in the top bar and in the console, so colour is never the only signal.
+- Reduced-motion turns off the text motion. The scene still eases, but it has no loops a visitor must watch.
+- The `?preview` overlay is gone. The replays of recorded drills show every state with real data, so nothing is staged.
+
+**Kept honest.** Every number shown comes from Hedera testnet's mirror node, a saved run file or the Verdicts topic. Nothing is simulated, and nothing can trade from the page.
+
+**One bug worth writing down.** R3F copies a `uniforms` prop into the material it creates. The first build wrote its per-frame values into the original object, so the GPU never saw them: no whirlpool, no ice, no alarm. Headless checks at SwiftShader's few frames per second hid it, because the eased values barely moved anyway. Probing the material on a GPU-backed headless Chrome found it. The scene now builds its shader materials itself and writes their own uniforms.
+
+### 024 · Nexus becomes the Swarm Chamber (5 Dec)
+
+**Why.** The first Nexus followed `docs/UX.md` closely: grey cards, system fonts, no colour until Midnight. It was correct, but it looked like any hackathon dashboard and nothing like the brand (`brand/`: emerald glass, gold, chrome). Judges remember what they see. We kept the one rule that matters: a judge understands the screen in five seconds with the sound off. The state word and its plain meaning are still the largest type on the page.
+
+**What it is** (`nexus/src/components/Chamber.tsx`, `lib/swarm.ts`, `lib/school.ts`). The first screen is a three.js tank:
+- **Each agent is a flock of glass shards.**
+  - An idle agent's flock swims a ribbon around its own corner.
+  - An agent that sold or bought inside the herd window pours into a current running left or right.
+  - Several agents on one side share that current, which is what a herd looks like.
+  - The heading comes from each Bunker's `lastReduceAt` and `lastIncreaseAt`, the same timestamps the Clock uses to count a herd.
+- **The Clock sets the pace.** Dusk slows the tank and Eclipse paces it. Midnight freezes every shard where it is, frosts the glass and raises a gold line, the wall the herd stops at.
+- **Every new trade flashes its agent's flock:** emerald if it settled, gold if the Clock sealed or held it.
+- **The overlay:**
+  - the state and its plain words;
+  - the herd alignment: the Meter's larger share, with its trip line;
+  - the Tribunal's three checks on the latest Incursion, and the dial.
+- **Below the tank** are three chapters: the herd, the Tribunal and the Chronicle.
+
+**Kept honest.**
+- Every value shown, and every flock's heading, comes from a mirror-node read. Between reads the shards keep swimming: that motion is how the tank looks, not data.
+- `?preview=<state>` sets the Clock's state and a four-agent sell herd, so we can check the look while testnet sits at Dawn.
+  - It runs only in `next dev`, under a visible banner.
+  - It's compiled out of the build: no preview code is in `out/`, which we checked.
+
+**Where it leaves `docs/UX.md`.**
+- Glow, gradients and motion are now in.
+- Gold, not red, marks Midnight and anything the Clock stopped. The state word is always on screen, so colour is never the only signal.
+- Reduced-motion settings stop the camera and slow the swarm.
+- Without WebGL the tank is a still gradient, and the page still reads.
+
+**What it costs.**
+- three.js 0.187.0, pinned. It's the largest chunk of the static build, about 650 KB.
+- The motion runs on the CPU: 2,600 shards (1,100 on small screens), and it pauses when the tank is scrolled away or the tab is hidden.
+- The physics is plain arithmetic with its own tests (`nexus/test/school.test.ts`). They catch the bug that first blew the tank apart: a frame timestamp from before the loop started gave a negative step.
+
 ### 023 · Phase 7 measures judgement off-chain, the mechanism on-chain (5 Dec)
 
 Closes audit M-3, as the audit recommended and the team agreed.

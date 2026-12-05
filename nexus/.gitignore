@@ -2,3 +2,5 @@ src/deployment.json
 out/
 next-env.d.ts
 *.tsbuildinfo
+src/replays.json
+AGENTS.md

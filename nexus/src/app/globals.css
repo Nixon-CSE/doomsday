@@ -1,386 +1,184 @@
-/* A control room, not a game: neutral surfaces, one amber for Eclipse, one red for Midnight only. */
-:root {
-  --bg: #f6f6f4;
-  --panel: #ffffff;
-  --fg: #16181d;
-  --muted: #5f6570;
-  --line: #d9dbe0;
-  --amber: #a35f00;
-  --red: #c4231b;
-  --ok: #1f6f43;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: light dark;
-}
+@import "tailwindcss";
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1114;
-    --panel: #161a1f;
-    --fg: #e7e9ec;
-    --muted: #9aa1ab;
-    --line: #2a3038;
-    --amber: #e3a34a;
-    --red: #ff5a4f;
-    --ok: #57c28a;
+/* Doomsday: liquid emerald, forged titanium, and the crimson of Midnight (docs/DECISIONS.md 025). */
+@theme {
+  --color-void: #040706;
+  --color-surface: #0a100d;
+  --color-hairline: #1c2b24;
+  --color-metal: #8ea39a;
+  --color-ink: #f0f4f2;
+  --color-mute: #8a9b93;
+  --color-frost: #dde7e3;
+  --color-emerald: #10b981;
+  --color-emerald-hi: #34d399;
+  --color-amber: #f59e0b;
+  --color-crimson: #ef4444;
+
+  --font-display: var(--font-unbounded), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-stencil: var(--font-stencil), Impact, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --animate-beacon: beacon 1.8s ease-in-out infinite;
+  @keyframes beacon {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.75); }
+  }
+  --animate-sheen: sheen 3.2s linear infinite;
+  @keyframes sheen {
+    to { --sheen: 360deg; }
+  }
+  --animate-cue: cue 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  @keyframes cue {
+    0% { transform: scaleY(0); transform-origin: top; }
+    45% { transform: scaleY(1); transform-origin: top; }
+    55% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
   }
 }
 
-* {
-  box-sizing: border-box;
+@property --sheen {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 15px/1.5 var(--sans);
+@layer base {
+  html {
+    background: var(--color-void);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: rgb(16 185 129 / 0.4);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-emerald-hi);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
 }
 
-main {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 16px 40px;
-}
-
-a {
-  color: inherit;
-  text-underline-offset: 3px;
-}
-
-h1,
-h2 {
-  margin: 0;
-  font-weight: 600;
-}
-
-h1 {
-  font-size: 16px;
-  letter-spacing: 0.08em;
-}
-
-h2 {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-
-.plain {
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 16px;
-}
-
-.where {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 13px;
-}
-
-.stale {
-  color: var(--amber);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
-  gap: 16px;
-}
-
-.tribunal,
-.live {
-  grid-column: 1 / -1;
-}
-
-.panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 16px;
-  min-width: 0;
-}
-
-.note {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 10px 0 0;
-}
-
-/* ------------------------------------------------------------------ clock */
-
-.clock {
-  margin: 0;
-  text-align: center;
-}
-
-.clock svg {
-  width: 100%;
-  max-width: 220px;
-}
-
-.dial {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 2;
-}
-
-.tick {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-
-.tick.hour {
-  stroke: var(--muted);
-  stroke-width: 2;
-}
-
-.tick.twelve {
-  stroke: var(--fg);
-  stroke-width: 4;
-}
-
-.hand {
-  stroke: var(--fg);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.pivot {
-  fill: var(--fg);
-}
-
-.time {
-  margin: 8px 0 0;
-  font-family: var(--mono);
-  font-size: 20px;
-}
-
-.meaning,
-.relax {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.relax {
-  font-family: var(--mono);
-  font-size: 13px;
-}
-
-[data-state="Eclipse"] .hand,
-[data-state="Eclipse"] .pivot {
-  stroke: var(--amber);
-  fill: var(--amber);
-}
-
-[data-state="Eclipse"] .time strong {
-  color: var(--amber);
-}
-
-[data-state="Midnight"] .hand,
-[data-state="Midnight"] .pivot,
-[data-state="Midnight"] .tick.twelve {
-  stroke: var(--red);
-  fill: var(--red);
-}
-
-[data-state="Midnight"] .time strong {
-  color: var(--red);
-}
-
-/* ------------------------------------------------------------------ meter */
-
-.meter-row {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  margin: 12px 0;
-  font-family: var(--mono);
-  font-size: 13px;
-}
-
-.side {
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.bar {
-  position: relative;
-  height: 14px;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  background: var(--muted);
-}
-
-.meter-row[data-hot="true"] .fill {
-  background: var(--red);
-}
-
-.mark {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 2px;
-  background: var(--fg);
-}
-
-/* ------------------------------------------------------------------ tribunal */
-
-.judges {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-}
-
-.judges li {
-  display: grid;
-  grid-template-columns: minmax(150px, 220px) 90px 1fr;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-
-.verdict {
-  font-family: var(--mono);
-  font-weight: 600;
-}
-
-li[data-verdict="mirage"] .verdict {
-  color: var(--red);
-}
-
-li[data-verdict="real"] .verdict {
-  color: var(--ok);
-}
-
-.why {
-  color: var(--muted);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* ------------------------------------------------------------------ live */
-
-.feed {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 72px 120px minmax(150px, 230px) 1fr 80px;
-  gap: 12px;
-  align-items: baseline;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-
-.row time {
-  font-family: var(--mono);
-  color: var(--muted);
-}
-
-.row .why {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.row .link {
-  text-align: right;
-}
-
-.badge {
-  font-family: var(--mono);
-  font-size: 12px;
-}
-
-.badge[data-tone="ok"] {
-  color: var(--ok);
-}
-
-.badge[data-tone="sealed"],
-.badge[data-tone="held"] {
-  color: var(--red);
-}
-
-.badge[data-tone="muted"] {
-  color: var(--muted);
-}
-
-.loading {
-  color: var(--muted);
-  font-family: var(--mono);
-}
-
-footer {
-  margin-top: 20px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-@media (max-width: 760px) {
-  .grid {
-    grid-template-columns: 1fr;
+@layer components {
+  /* Words that sit over the 3D scene keep a dark halo, so they read on any frame. */
+  .over-scene {
+    text-shadow: 0 2px 24px rgb(4 7 6 / 0.9), 0 0 2px rgb(4 7 6 / 0.8);
+  }
+  .glow {
+    text-shadow: 0 0 18px rgb(52 211 153 / 0.55), 0 0 60px rgb(16 185 129 / 0.35);
+  }
+  .glow-crimson {
+    text-shadow: 0 0 18px rgb(239 68 68 / 0.6), 0 0 70px rgb(239 68 68 / 0.4);
   }
 
-  .judges li {
-    grid-template-columns: 1fr auto;
+  /* The curved, glowing button: a pill with a light that runs round its edge. */
+  .pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 999px;
+    padding: 0.95rem 1.6rem;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-ink);
+    isolation: isolate;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+  }
+  .pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--sheen), transparent 0 55%, var(--pill-a, #34d399) 72%, var(--pill-b, #f0f4f2) 80%, transparent 92%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: var(--animate-sheen);
+    z-index: -1;
+  }
+  .pill::after {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    border-radius: inherit;
+    background: radial-gradient(120% 140% at 50% 120%, rgb(16 185 129 / 0.32), rgb(6 12 9 / 0.92) 60%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    z-index: -2;
+  }
+  .pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 40px -8px rgb(16 185 129 / 0.6), 0 0 0 1px rgb(52 211 153 / 0.25);
+  }
+  .pill-quiet::after {
+    background: rgb(6 10 8 / 0.75);
+  }
+  .pill-quiet {
+    --pill-a: #8ea39a;
+  }
+  .pill-amber {
+    --pill-a: #f59e0b;
+    --pill-b: #ffe2a8;
+  }
+  .pill-amber::after {
+    background: radial-gradient(120% 140% at 50% 120%, rgb(245 158 11 / 0.28), rgb(10 9 6 / 0.92) 60%);
   }
 
-  .judges .why {
-    grid-column: 1 / -1;
+  /* A small rounded tag for data: chips of mono text. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(4 7 6 / 0.7);
+    padding: 0.35rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-mute);
   }
 
-  .meter-row {
-    grid-template-columns: 40px 1fr;
+  /* The stamp: stencilled, slightly off-square, as if struck on a crate. */
+  .stamp {
+    font-family: var(--font-stencil);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 0.85;
+    text-transform: uppercase;
   }
 
-  .meter-row .figures {
-    grid-column: 2;
+  /* A smoked panel: dark, round-cornered, lit faintly from below. Not frosted glass. */
+  .smoke {
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgb(10 16 13 / 0.86), rgb(4 7 6 / 0.92));
+    border: 1px solid rgb(255 255 255 / 0.07);
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -30px 60px -40px rgb(16 185 129 / 0.25);
+  }
+  /* On phones the scene sits right behind the cards, and its rim labels showed through the text. */
+  @media (max-width: 767px) {
+    .smoke {
+      background: linear-gradient(180deg, rgb(10 16 13 / 0.97), rgb(4 7 6 / 0.98));
+    }
   }
 
-  .row {
-    grid-template-columns: 64px 1fr auto;
-    row-gap: 4px;
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
+}
 
-  /* The action and its outcome sit under the agent's name, across the row: auto-placed, they'd
-     land in the 64 px time column and wrap a word per line. */
-  .row .what,
-  .row .badge {
-    grid-column: 2 / -1;
-  }
-
-  .row .why {
-    grid-column: 1 / -1;
-    white-space: normal;
-  }
-
-  .row .link {
-    grid-column: 3;
-    grid-row: 1;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

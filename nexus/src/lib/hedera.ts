@@ -4,13 +4,13 @@
  */
 import { type Address, type Hex, decodeFunctionResult, encodeFunctionData, parseAbi } from "viem";
 import deployment from "@/deployment.json";
+import { STATES, type State } from "./states";
 
 export const MIRROR = "https://testnet.mirrornode.hedera.com/api/v1";
 export const HASHSCAN = "https://hashscan.io/testnet";
 export { deployment };
 
-export const STATES = ["Dawn", "Dusk", "Eclipse", "Midnight"] as const;
-export type State = (typeof STATES)[number];
+export { STATES, type State };
 
 const clockAbi = parseAbi([
   "function state() view returns (uint8)",
@@ -20,6 +20,14 @@ const clockAbi = parseAbi([
   "function herdMin() view returns (uint8)",
   "function herdShareBps() view returns (uint16)",
   "function herdWindow() view returns (uint32)",
+  "function pendingDuration() view returns (uint32)",
+  "function maxMidnight() view returns (uint32)",
+  "function relaxStep() view returns (uint32)",
+  "function exitPaceBps() view returns (uint16)",
+  "function exitWindow() view returns (uint32)",
+  "function judgeA() view returns (address)",
+  "function judgeB() view returns (address)",
+  "function judgeC() view returns (address)",
   "function quoteStable(uint256) view returns (uint256)",
   "function votesFor(uint64) view returns (uint256 real, uint256 mirage)",
   "function bunkers(address) view returns (bool bound, uint8 index, uint64 lastIncreaseAt, uint64 lastReduceAt, uint128 value)",
@@ -50,21 +58,63 @@ export interface Herd {
   shareBps: number;
 }
 
+/** The Clock's immutables: what trips it, how long a halt lasts, and who may vote. */
+export interface Rules {
+  herdMin: number;
+  herdShareBps: number;
+  herdWindow: number;
+  /** Midnight after a trip with no verdict, and the cap a MIRAGE extends it to. */
+  pendingDuration: number;
+  maxMidnight: number;
+  /** After a halt ends the Clock steps down one state per relaxStep. */
+  relaxStep: number;
+  /** In Eclipse each Bunker may exit this share of its holdings per exitWindow. */
+  exitPaceBps: number;
+  exitWindow: number;
+  judges: { a: string; b: string; c: string };
+}
+
 export interface ClockView {
   state: State;
   relaxesAt: number;
   usdPerHbar: number;
   incursions: number;
-  rules: { herdMin: number; herdShareBps: number; herdWindow: number };
+  rules: Rules;
   herd: { sell: Herd; buy: Herd };
-  bunkers: { agent: string; valueUsd: number }[];
+  bunkers: { agent: string; valueUsd: number; lastBuyAt: number; lastSellAt: number }[];
 }
 
 // Fixed at deploy, so read once; a failed read isn't cached.
-let rulesOnce: Promise<ClockView["rules"]> | undefined;
-const readRules = () =>
-  (rulesOnce ??= Promise.all([call("herdMin"), call("herdShareBps"), call("herdWindow")])
-    .then(([a, b, c]) => ({ herdMin: Number(a), herdShareBps: Number(b), herdWindow: Number(c) }))
+let rulesOnce: Promise<Rules> | undefined;
+export const readRules = () =>
+  (rulesOnce ??= Promise.all(
+    (
+      [
+        "herdMin",
+        "herdShareBps",
+        "herdWindow",
+        "pendingDuration",
+        "maxMidnight",
+        "relaxStep",
+        "exitPaceBps",
+        "exitWindow",
+        "judgeA",
+        "judgeB",
+        "judgeC",
+      ] as const
+    ).map((fn) => call(fn)),
+  )
+    .then(([herdMin, herdShareBps, herdWindow, pendingDuration, maxMidnight, relaxStep, exitPaceBps, exitWindow, a, b, c]) => ({
+      herdMin: Number(herdMin),
+      herdShareBps: Number(herdShareBps),
+      herdWindow: Number(herdWindow),
+      pendingDuration: Number(pendingDuration),
+      maxMidnight: Number(maxMidnight),
+      relaxStep: Number(relaxStep),
+      exitPaceBps: Number(exitPaceBps),
+      exitWindow: Number(exitWindow),
+      judges: { a: String(a), b: String(b), c: String(c) },
+    }))
     .catch((err: unknown) => {
       rulesOnce = undefined;
       throw err;
@@ -104,7 +154,10 @@ export async function readClock(nowS = Date.now() / 1000): Promise<ClockView> {
     incursions: Number(incursions),
     rules: fixed,
     herd: { sell: herd("sell"), buy: herd("buy") },
-    bunkers: agents.map(([agent], i) => ({ agent, valueUsd: Number((books[i] as readonly bigint[])[4]) / 1e6 })),
+    bunkers: agents.map(([agent], i) => {
+      const book = books[i] as readonly [boolean, number, bigint, bigint, bigint];
+      return { agent, valueUsd: Number(book[4]) / 1e6, lastBuyAt: Number(book[2]), lastSellAt: Number(book[3]) };
+    }),
   };
 }
 
@@ -121,8 +174,8 @@ interface TopicMessage {
 }
 
 /** Newest first. Messages that aren't JSON (the Agent Kit's own audit lines) are skipped. */
-async function topicJson<T>(topic: string, limit: number): Promise<(T & { at: number; seq: number; payer: string })[]> {
-  const { messages } = await get<{ messages: TopicMessage[] }>(`/topics/${topic}/messages?order=desc&limit=${limit}`);
+async function topicJson<T>(topic: string, limit: number, range = ""): Promise<(T & { at: number; seq: number; payer: string })[]> {
+  const { messages } = await get<{ messages: TopicMessage[] }>(`/topics/${topic}/messages?order=desc&limit=${limit}${range}`);
   return messages.flatMap((m) => {
     try {
       const body = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m.message), (c) => c.charCodeAt(0)))) as T;
@@ -138,6 +191,13 @@ export interface Check {
   detail: string;
 }
 
+export interface Claim {
+  kind: "network_halt" | "price_move" | "other";
+  subject: "hedera" | "other";
+  direction: "up" | "down" | null;
+  magnitudePct: number | null;
+}
+
 export interface Ruling {
   type: "ruling";
   judge: string;
@@ -146,12 +206,20 @@ export interface Ruling {
   verdict: "real" | "mirage" | null;
   item: { seq: number; source: string; title: string };
   checks: { source: Check; corroboration: Check; onChain: Check } | null;
+  /** What the judge's model read the headline as claiming. The checks, which are code, decide the vote. */
+  claims?: Claim[] | null;
   note?: string;
   at: number;
 }
 
 export const rulings = async (): Promise<Ruling[]> =>
   (await topicJson<Ruling>(deployment.topics.verdicts, 24)).filter((r) => r.type === "ruling");
+
+/** The rulings posted between two times: what the judges said during a saved drill run. */
+export const rulingsBetween = async (fromS: number, toS: number): Promise<Ruling[]> =>
+  (await topicJson<Ruling>(deployment.topics.verdicts, 50, `&timestamp=gte:${fromS.toFixed(9)}&timestamp=lte:${toS.toFixed(9)}`)).filter(
+    (r) => r.type === "ruling",
+  );
 
 export interface Decision {
   type: "decision";

@@ -54,13 +54,20 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
 
 ## Nexus, the dashboard
 
-**Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). One screen, `nexus/` (`cd nexus && npm ci && npm run dev`):
-- the Clock's dial and state;
-- the Incursion Meter, computed the way the Clock computes it;
-- the Tribunal's rulings on the latest Incursion, and the votes on the Clock;
-- a live feed of every agent decision and trade, with HashScan and payment links.
+**Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). Code in `nexus/` (`cd nexus && npm ci && npm run dev`). One 3D scene, a pool of liquidity, runs behind the whole page (DECISIONS 025):
+- **The story (chapters 01–05):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
+  - The headline and its x402 payment.
+  - The herd, quoted from the agents' own Chronicle records.
+  - The strike, and what was refused at Midnight.
+  - The judges' votes.
+  - The measured campaign, with its caveats.
+- **Live (06):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
 
-It's a static page with no backend and no keys. The browser reads everything from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics. So nothing on it can be staged.
+It's a static page with no backend and no keys:
+- **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics.
+- **The story and the replays** come from saved run files in `drills/runs/`, copied as recorded.
+
+Nothing on it is staged, and nothing can trade from it. Without WebGL the scene is dropped and every word stays.
 
 ## How the agents decide
 
@@ -203,6 +210,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Setting up a new machine](docs/SETUP.md)
 - [Integration audit](docs/AUDIT-INTEGRATIONS.md)
 - [Phase 6–7 independent review](docs/AUDIT-PHASE6-7-REVIEW.md)
+- [Nexus redesign: his audit](docs/AUDIT-NEXUS-POOL.md) and [our review](docs/AUDIT-NEXUS-POOL-REVIEW.md)
 - [Submission text](docs/SUBMISSION.md) and [video script](docs/VIDEO.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)

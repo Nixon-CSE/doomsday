@@ -2,6 +2,8 @@
 
 There's one screen, Nexus. A judge should understand it in five seconds with the sound off.
 
+> **Since 5 Dec, the look follows DECISIONS 025 (the Pool)**, which replaced 024 (the Swarm Chamber). The words, the five-second rule and the accessibility rules below still hold. Where this page says no glow, no gradients and no sound, 025 replaces it: the pool glows in the state's colour, red marks Midnight, sound is off until the visitor turns it on, and the state word is always shown.
+
 ## Layout (desktop first, works down to a phone)
 
 ```
@@ -10,7 +12,7 @@ There's one screen, Nexus. A judge should understand it in five seconds with the
 ├───────────────────────────┬───────────────────────────────────────────────┤
 │                           │  INCURSION METER                              │
 │        ( clock face )     │  sell ▓▓▓▓▓▓▓▓░░  4 of 5 agents · 71% value   │
-│     11:58 · ECLIPSE       │  buy  ░░░░░░░░░░  0 of 5                      │
+│     11:57 · ECLIPSE       │  buy  ░░░░░░░░░░  0 of 5                      │
 │   exits only, paced       │  trips at 3 agents and 50%                    │
 │                           │                                               │
 ├───────────────────────────┴───────────────────────────────────────────────┤
@@ -30,8 +32,8 @@ There's one screen, Nexus. A judge should understand it in five seconds with the
 
 - A plain round dial, minute hand only. The distance to 12 is the state:
   - Dawn: 11:45
-  - Dusk: 11:52
-  - Eclipse: 11:58
+  - Dusk: 11:53
+  - Eclipse: 11:57
   - Midnight: 12:00
 - One accent colour, red, used only at Midnight. Dawn and Dusk are neutral, Eclipse is amber.
 - Under the dial, two lines: the state name and what it means in plain words ("exits only, paced").
