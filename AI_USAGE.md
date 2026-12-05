@@ -39,6 +39,8 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Phase 2–3 audit and its fixes | `docs/AUDIT-PHASE2-3.md`, `ops/src/topup.ts`, `variants/test/`, fixes in `variants/src/`, `herald/src/rss.ts`, docs; Sourcify verification of the six contracts | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Phase 1 audit and its fixes | `docs/AUDIT-PHASE1.md`, `.github/workflows/ci.yml`, `LICENSE`, `docs/hackathon/README.md`, fixes across `herald/`, `ops/`, `ports/`, `docs/` | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
+| Bloxchain port, PHASES 6.1 (Mithilesh) | `ports/bloxchain/src/{blox,port,rule}.ts`, `ports/bloxchain/test/`, `ports/bloxchain/base-sepolia.json`, `ports/bloxchain/runs/`, DECISIONS 022 | Mithilesh asked Claude Code to build the port from `docs/TEAMMATE.md`. Claude Code wrote it and ran it on Base Sepolia; Mithilesh checked the transactions on BaseScan | AI-written, human-directed |
+| Phase 7 accuracy campaign (Mithilesh) | `drills/src/campaign.ts`, `drills/src/campaign-headlines.ts` (the 24 fake headlines), `drills/test/campaign.test.ts`; Variant prompts exported in `variants/src/agent.ts` with `variants/test/prompt.test.ts`; DECISIONS 023 | Mithilesh asked for the audit's recommended method (M-3). Claude Code wrote the campaign and drafted the fake headlines; a human reviews them before the numbers are quoted | AI-written, human-directed |
 
 ## Tools connected to the AI assistant
 
