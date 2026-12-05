@@ -52,6 +52,8 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 | 5.5 Always-on hosting | **live** | Azure VM runs Herald (public HTTPS, x402 checked from outside), Tribunal, Variants and keeper as services (`docs/DEPLOYMENTS.md`). Qwen: | `qwen2.5:3b` on Ollama matches 7B on the judge test set at half the time; Groq-hosted Qwen too unreliable (DECISIONS 020). `QWEN_MODEL` switches both judge C and Epsilon |
 | Audit, phases 4–5 | **done** | `docs/AUDIT-PHASE4-5.md`: 3 high, 6 medium, 7 low. Fixed: keys on the server (H-1), the top-up drain (H-2), Tribunal evidence integrity (M-1), stale docs (M-4). Open: human items (H-3), the phase 7 method and quota (M-2, M-3), hosting Nexus (M-5) |
 | 5.4 Our own pool and the v2 redeploy | **done** | WHBAR/DUSD on SaucerSwap V2 `0.0.11730405` at the mainnet price; v2 Clock `0.0.11730449` + 5 Bunkers, verified, funded, synced; live check passed (`docs/DEPLOYMENTS.md`, DECISIONS 017) |
+| 6.1 The Bloxchain port (Mithilesh) | **done, all four steps on BaseScan** | One Hedera Clock, an agent on Base Sepolia. Its official BasicAccount refuses the swap at Midnight with `SignerNotAuthorized`, and refuses non-whitelisted targets with `TargetNotWhitelisted` (DECISIONS 022, `docs/DEPLOYMENTS.md`). The watcher fails closed. Still to do: the screen recording for the video |
+| Server redeploy (audit action 1) | **M-1 is live** | Chronicle decisions since 04:50 UTC carry `basis` item hashes. **Still to deploy (Nixon, SSH):** the agents' re-quote fix (see 7.1) |
 
 ---
 
