@@ -46,7 +46,12 @@ export function afterTrade(i: {
   /** Seconds to spread retries by, from 0 to RETRY_JITTER_S. */
   jitterS: number;
 }): Pending | undefined {
-  if (!isWaitable(i.outcome) || i.attempt + 1 >= RETRY_LIMIT) return undefined;
+  if (i.attempt + 1 >= RETRY_LIMIT) return undefined;
+  if (isStaleQuote(i.outcome)) {
+    // Not the Clock: the pool moved under the quote. Re-quote soon from the new price, spread out.
+    return { decision: i.decision, attempts: i.attempt + 1, retryAtS: i.nowS + REQUOTE_S + i.jitterS, decidedAtS: i.decidedAtS };
+  }
+  if (!isWaitable(i.outcome)) return undefined;
   const retryAtS = (i.relaxesAt > 0 ? i.relaxesAt + 3 : i.nowS + 30) + i.jitterS;
   return { decision: i.decision, attempts: i.attempt + 1, retryAtS, decidedAtS: i.decidedAtS };
 }
@@ -55,6 +60,17 @@ export function afterTrade(i: {
 export function priceMove(from: bigint, to: bigint): number {
   return from === 0n ? 0 : Number(to - from) / Number(from);
 }
+
+/**
+ * The router's slippage revert. Agents that act on the same headline trade in the same consensus
+ * round, each priced off a pool the others have already moved, so all but the first can miss their
+ * floor. The Mirage run of 5 Dec 05:19 UTC lost 3 of 5 sells this way, and with them the herd the
+ * Meter exists to catch. A real desk re-quotes, so the agent does too, sized afresh from the pool.
+ */
+export function isStaleQuote(outcome: SwapOutcome | { error: string }): boolean {
+  return "outcome" in outcome && outcome.outcome === "refused" && /Too little received/.test(outcome.reason ?? "");
+}
+const REQUOTE_S = 5;
 
 // BunkerVault.Reason values the Clock lifts with time: Midnight, RiskIncreaseSealed, OverExitPace.
 const WAITABLE = new Set([1, 2, 5]);

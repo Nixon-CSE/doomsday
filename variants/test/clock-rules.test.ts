@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { type Decision, PRICE_TRIGGER, afterTrade, isWaitable, priceMove } from "../src/agent.ts";
+import { type Decision, PRICE_TRIGGER, afterTrade, isStaleQuote, isWaitable, priceMove } from "../src/agent.ts";
 import { tradeLimit } from "@doomsday/shared";
 
 const DAWN = 0;
@@ -83,6 +83,14 @@ describe("afterTrade", () => {
   it("spreads a waiting herd's retries instead of sending them all in one block", () => {
     const refused = { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } as const;
     assert.equal(afterTrade({ ...base, outcome: refused, jitterS: 12.5 })?.retryAtS, 1_195.5);
+  });
+
+  it("re-quotes a stale-quote slippage revert soon, not at the Clock's pace, and still gives up after the last try", () => {
+    const stale = { txHash: "0x1", outcome: "refused", reason: "Error(Too little received)" } as const;
+    assert.deepEqual(afterTrade({ ...base, outcome: stale, jitterS: 4 }), { decision, attempts: 1, retryAtS: 1_019, decidedAtS: 1_000 });
+    assert.equal(afterTrade({ ...base, attempt: 2, outcome: stale }), undefined);
+    assert.equal(isStaleQuote(stale), true);
+    assert.equal(isStaleQuote({ txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" }), false);
   });
 
   it("gives up after the last try, and on refusals time won't fix", () => {
