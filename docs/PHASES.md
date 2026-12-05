@@ -154,7 +154,7 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 | # | Work | Who | Done when |
 |---|---|---|---|
 | 8.1 | README: what's real and what isn't, addresses, tx IDs, topic IDs, test count, 2x2 | C drafts, N edits | Every claim has a link. **Drafted 5 Dec**; one `TODO N` left (R-2 review) |
-| 8.2 | AI_USAGE.md complete: which files and assets AI wrote or helped with, and the prompts | C drafts, N checks | Matches the git history |
+| 8.2 | AI_USAGE.md complete: which files and assets AI wrote or helped with, and the prompts | C drafts, N checks | Matches the git history. **Drafted 5 Dec**: every tracked file group has a row; models, tools and "who did what" added. N to check |
 | 8.3 | Video script: 2–4 min, the demo moment first | C drafts, N rewrites in their own words | Script final. **Drafted 5 Dec:** `docs/VIDEO.md` |
 | 8.4 | Record the video: own voice, ≥ 720p, no TTS, no speed-up, ≤ 4 bullets per slide | **N** | Uploaded |
 | 8.5 | Showcase text, partner write-ups (Hedera, ParticleCS, Tachi) | C drafts, N edits | Filled in on ETHGlobal. **Drafted 5 Dec:** `docs/SUBMISSION.md` (Hedera, ParticleCS; Tachi cut) |
