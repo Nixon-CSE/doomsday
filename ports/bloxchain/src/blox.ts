@@ -26,6 +26,7 @@ import {
   getOfficialAddress,
   guardConfigBatchExecutionParams,
   metaTxDeadlineFor,
+  readInnerOutcomes,
   resolveOfficialNetwork,
   roleConfigBatchExecutionParams,
   waitForTransactionAndAssertInner,
@@ -86,7 +87,7 @@ export const env = loadEnv(
     BASE_SEPOLIA_PRIVATE_KEY: hexKey, // the account's owner: signs config batches and approvals
     BASE_SEPOLIA_RPC: z.url().default("https://sepolia.base.org"),
     BLOX_BROADCASTER_PRIVATE_KEY: hexKey, // submits signed meta-transactions, pays gas
-    BLOX_AGENT_PRIVATE_KEY: hexKey, // the trading agent: may sign one thing, a swap on one router
+    BLOX_AGENT_PRIVATE_KEY: hexKey, // the trading agent: may sign one thing, a capped swap
     BLOX_ACCOUNT_ADDRESS: address,
     HEDERA_JSON_RPC: z.url(),
   }),
@@ -125,6 +126,23 @@ export const POOL_FEE = 3000;
 export const SWAP_SIGNATURE = "exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))";
 export const APPROVE_SIGNATURE = "approve(address,uint256)";
 export const SWAP = { selector: toFunctionSelector(SWAP_SIGNATURE), operation: "UNISWAP_EXACT_INPUT_SINGLE" };
+// CappedSwap (contracts/src/port): the agent's only swap since review R-3. The router's own
+// exactInputSingle let a signed call name any recipient and any amount; this one can't.
+export const CAPPED_SIGNATURE = "swapExactIn(address,uint256,uint256)";
+export const CAPPED = { selector: toFunctionSelector(CAPPED_SIGNATURE), operation: "DOOMSDAY_CAPPED_SWAP" };
+export const cappedSwapAbi = parseAbi([
+  "function swapExactIn(address tokenIn, uint256 amountIn, uint256 minOut) returns (uint256)",
+  "function spent(address) view returns (uint64 start, uint192 used)",
+  "function maxPerSwap() view returns (uint256)",
+  "function maxPerWindow() view returns (uint256)",
+  "function window() view returns (uint256)",
+  "error BadConfig()",
+  "error NotPoolToken(address token)",
+  "error ZeroAmount()",
+  "error OverSwapCap(uint256 amountIn, uint256 cap)",
+  "error OverWindowCap(uint256 wouldUse, uint256 cap)",
+  "error SafeERC20FailedOperation(address token)",
+]);
 export const APPROVE = { selector: toFunctionSelector(APPROVE_SIGNATURE), operation: "ERC20_APPROVE" };
 export const opType = (name: string) => keccak256(stringToHex(name));
 
@@ -215,8 +233,13 @@ export interface Outcome {
   tx: Hex;
   url: string;
   settled: boolean;
-  /** For a refusal: the custom error Bloxchain reverted with, decoded from a replay of the call. */
+  /**
+   * For a refusal: the custom error, and who refused. "account": Bloxchain reverted the whole call
+   * (decoded from a replay). "target": the account ran the call and the target reverted it, which
+   * Bloxchain records as a FAILED inner transaction inside a mined, successful one.
+   */
   error?: string;
+  refusedBy?: "account" | "target";
   args?: unknown;
   gasUsed: string;
 }
@@ -233,15 +256,17 @@ export async function execute(signed: MetaTransaction): Promise<Outcome> {
   const receipt = await client.waitForTransactionReceipt({ hash: sent.hash });
   const base = { tx: sent.hash, url: basescan(sent.hash), gasUsed: receipt.gasUsed.toString() };
   if (receipt.status === "success") {
-    await waitForTransactionAndAssertInner(client, sent.hash); // outer success can hide an inner failure
-    return { ...base, settled: true };
+    // Outer success can hide an inner failure: a CappedSwap cap, say, reverts inside the account.
+    const failed = readInnerOutcomes(receipt, { address: account, abi: cappedSwapAbi }).find((o) => o.statusName !== "COMPLETED");
+    if (!failed) return { ...base, settled: true };
+    return { ...base, settled: false, refusedBy: "target", error: failed.failure?.errorName ?? failed.statusName, args: failed.failure?.args };
   }
   const input = (await client.getTransaction({ hash: sent.hash })).input;
   const why = await client
     .call({ account: broadcaster.address, to: account, data: input, blockNumber: receipt.blockNumber - 1n })
     .then(() => undefined)
     .catch((err: unknown) => explainError(err));
-  return { ...base, settled: false, error: why?.errorName ?? "unknown", args: why?.args };
+  return { ...base, settled: false, refusedBy: "account", error: why?.errorName ?? "unknown", args: why?.args };
 }
 
 /** Whether `role` currently holds a grant on `selector` on the account. */
