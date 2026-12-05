@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="#0f2a1b"/><stop offset=".6" stop-color="#050b08"/><stop offset="1" stop-color="#010201"/></radialGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e9eeea"/><stop offset=".3" stop-color="#8f9a92"/><stop offset=".5" stop-color="#2c332e"/><stop offset=".7" stop-color="#a7b1a9"/><stop offset="1" stop-color="#3a423c"/>
+  </linearGradient>
+  <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512">
+    <stop offset="0" stop-color="#f6e09a"/><stop offset=".4" stop-color="#c99a3a"/><stop offset=".6" stop-color="#7a5618"/><stop offset="1" stop-color="#e3bd68"/>
+  </linearGradient>
+  <radialGradient id="glass" gradientUnits="userSpaceOnUse" cx="256" cy="256" r="80">
+    <stop offset="0" stop-color="#d8ffe6"/><stop offset=".35" stop-color="#4dea8f"/><stop offset=".8" stop-color="#14894a"/><stop offset="1" stop-color="#0a4a2a"/>
+  </radialGradient>
+  <radialGradient id="glow"><stop offset=".4" stop-color="#2ccf72" stop-opacity=".5"/><stop offset="1" stop-color="#2ccf72" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <clipPath id="counter"><path d="M206 184H260C295 184 312 216 312 256C312 296 295 328 260 328H206Z"/></clipPath>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="230" fill="url(#glow)"/>
+<circle cx="256" cy="262" r="206" fill="none" stroke="#050806" stroke-width="44"/>
+<circle cx="256" cy="262" r="206" fill="none" stroke="url(#steel)" stroke-width="36"/>
+<circle cx="256" cy="262" r="224" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="256" cy="262" r="188" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<g stroke="#0a0d0b" stroke-width="5" stroke-linecap="round"><line x1="256.0" y1="66.0" x2="256.0" y2="46.0"/><line x1="354.0" y1="92.26" x2="364.0" y2="74.94"/><line x1="425.74" y1="164.0" x2="443.06" y2="154.0"/><line x1="452.0" y1="262.0" x2="472.0" y2="262.0"/><line x1="425.74" y1="360.0" x2="443.06" y2="370.0"/><line x1="354.0" y1="431.74" x2="364.0" y2="449.06"/><line x1="256.0" y1="458.0" x2="256.0" y2="478.0"/><line x1="158.0" y1="431.74" x2="148.0" y2="449.06"/><line x1="86.26" y1="360.0" x2="68.94" y2="370.0"/><line x1="60.0" y1="262.0" x2="40.0" y2="262.0"/><line x1="86.26" y1="164.0" x2="68.94" y2="154.0"/><line x1="158.0" y1="92.26" x2="148.0" y2="74.94"/></g>
+<path d="M162 140H264C324 140 356 190 356 256C356 322 324 372 264 372H162Z" fill="#050806" transform="translate(4 6)" opacity=".7"/>
+<path d="M162 140H264C324 140 356 190 356 256C356 322 324 372 264 372H162Z" fill="url(#steel)" stroke="#050806" stroke-width="5" stroke-linejoin="round"/>
+<path d="M162 140H264C324 140 356 190 356 256C356 322 324 372 264 372H162Z" fill="none" stroke="url(#gold)" stroke-width="2.5" transform="translate(0 0)" stroke-linejoin="round"/>
+<path d="M206 184H260C295 184 312 216 312 256C312 296 295 328 260 328H206Z" fill="url(#glass)"/>
+<g clip-path="url(#counter)" stroke="#050806" stroke-width="4"><line x1="256" y1="256" x2="256.0" y2="116.0"/><line x1="256" y1="256" x2="326.0" y2="134.76"/><line x1="256" y1="256" x2="377.24" y2="186.0"/><line x1="256" y1="256" x2="396.0" y2="256.0"/><line x1="256" y1="256" x2="377.24" y2="326.0"/><line x1="256" y1="256" x2="326.0" y2="377.24"/><line x1="256" y1="256" x2="256.0" y2="396.0"/><line x1="256" y1="256" x2="186.0" y2="377.24"/><line x1="256" y1="256" x2="134.76" y2="326.0"/><line x1="256" y1="256" x2="116.0" y2="256.0"/><line x1="256" y1="256" x2="134.76" y2="186.0"/><line x1="256" y1="256" x2="186.0" y2="134.76"/><circle cx="256" cy="256" r="26" fill="none"/><circle cx="256" cy="256" r="52" fill="none"/></g>
+<path d="M206 184H260C295 184 312 216 312 256C312 296 295 328 260 328H206Z" fill="none" stroke="#050806" stroke-width="6" stroke-linejoin="round"/>
+<path d="M206 184H260C295 184 312 216 312 256C312 296 295 328 260 328H206Z" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M256 284L246 256L245 70L256 16L267 70L266 256Z" fill="url(#steel)" stroke="#050806" stroke-width="5" stroke-linejoin="round"/>
+<line x1="256" y1="40" x2="256" y2="236" stroke="#7dffb0" stroke-width="2.5" opacity=".9"/>
+<circle cx="256" cy="16" r="14" fill="#59ff9a" filter="url(#soft)" opacity=".9"/>
+<circle cx="256" cy="256" r="16" fill="url(#steel)" stroke="#050806" stroke-width="4"/><circle cx="256" cy="256" r="5" fill="#9dffc2"/>
+</svg>

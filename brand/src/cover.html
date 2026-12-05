@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  Doomsday's cover: the hall (cover-art.png, generated in Canva from our prompt) with the title set
+  over it the way film posters do: a chrome, extruded wide title, a tagline, and a billing block.
+  Every credit in the billing block is something that runs in the project.
+  Screenshot #cover at a 1920 x 1080 viewport.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@200;400;600&family=Cinzel:wght@700;800&family=Michroma&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #000; }
+  svg { display: block; }
+  .title { font-family: Michroma, sans-serif; font-size: 116px; letter-spacing: .2em; }
+  .tagline { font-family: Antonio, sans-serif; font-weight: 400; font-size: 25px; letter-spacing: .62em; }
+  .subtitle { font-family: Cinzel, serif; font-weight: 800; font-size: 29px; letter-spacing: .28em; }
+  .billing { font-family: Antonio, sans-serif; font-weight: 200; font-size: 21px; letter-spacing: .14em; }
+  .billing b { font-weight: 600; }
+  .date { font-family: Antonio, sans-serif; font-weight: 600; font-size: 30px; letter-spacing: .5em; }
+</style>
+</head>
+<body>
+<svg id="cover" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<defs>
+  <!-- the darkening that lets type sit on the stairs -->
+  <linearGradient id="floorShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".45" stop-color="#000" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#000" stop-opacity=".92"/>
+  </linearGradient>
+  <!-- chrome: bright sky, a hard dark horizon, then the firelight caught underneath -->
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".34" stop-color="#dfe7e2"/>
+    <stop offset=".49" stop-color="#7f8c84"/>
+    <stop offset=".5" stop-color="#1e2622"/>
+    <stop offset=".6" stop-color="#3d4842"/>
+    <stop offset=".82" stop-color="#b49a62"/>
+    <stop offset="1" stop-color="#f6e6b6"/>
+  </linearGradient>
+  <linearGradient id="depth" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a443e"/><stop offset="1" stop-color="#070a08"/>
+  </linearGradient>
+  <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+    <stop offset=".5" stop-color="#ffffff" stop-opacity=".1"/>
+    <stop offset="1" stop-color="#ffe9b0" stop-opacity=".6"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1c4"/><stop offset=".45" stop-color="#e2b75a"/><stop offset=".55" stop-color="#9c6f22"/><stop offset="1" stop-color="#e9c877"/>
+  </linearGradient>
+  <linearGradient id="flare" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#9dffc2" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#e8fff0" stop-opacity=".95"/>
+    <stop offset="1" stop-color="#9dffc2" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="brushed" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".0025 .55" numOctaves="2" seed="11" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.35" result="streaks"/>
+    <feComposite in="streaks" in2="SourceAlpha" operator="in"/>
+  </filter>
+  <filter id="glow" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="flareBlur" x="-5%" y="-400%" width="110%" height="900%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  <filter id="softGlow" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <text id="word" class="title" x="972" y="866" text-anchor="middle">DOOMSDAY</text>
+</defs>
+
+<image href="cover-art.png" width="1920" height="1080"/>
+<rect y="560" width="1920" height="520" fill="url(#floorShade)"/>
+<ellipse cx="960" cy="840" rx="760" ry="150" fill="#000" opacity=".45" filter="url(#glow)"/>
+
+<!-- tagline -->
+<text class="tagline" x="976" y="722" text-anchor="middle" fill="#e6efe9" opacity=".92">WHEN THE HERD RUNS, THE CLOCK STRIKES MIDNIGHT</text>
+
+<!-- title: green bloom, extruded depth, chrome face, brushed grain, bevel, flare -->
+<use href="#word" fill="#2ccf72" opacity=".55" filter="url(#glow)"/>
+<g fill="url(#depth)">
+  <use href="#word" transform="translate(0 11)"/><use href="#word" transform="translate(0 10)"/>
+  <use href="#word" transform="translate(0 9)"/><use href="#word" transform="translate(0 8)"/>
+  <use href="#word" transform="translate(0 7)"/><use href="#word" transform="translate(0 6)"/>
+  <use href="#word" transform="translate(0 5)"/><use href="#word" transform="translate(0 4)"/>
+  <use href="#word" transform="translate(0 3)"/><use href="#word" transform="translate(0 2)"/>
+  <use href="#word" transform="translate(0 1)"/>
+</g>
+<use href="#word" fill="url(#chrome)"/>
+<use href="#word" fill="#000" filter="url(#brushed)" opacity=".35"/>
+<use href="#word" fill="none" stroke="url(#bevel)" stroke-width="2.2"/>
+<rect x="330" y="826" width="1280" height="3" fill="url(#flare)" filter="url(#flareBlur)" opacity=".8"/>
+<rect x="660" y="826.5" width="620" height="2" fill="url(#flare)" opacity=".85"/>
+<circle cx="384" cy="785" r="5" fill="#fff" filter="url(#softGlow)"/>
+<path d="M384 765 L386.2 783 L404 785 L386.2 787.2 L384 805 L381.8 787.2 L364 785 L381.8 783Z" fill="#fff" opacity=".9"/>
+
+<!-- subtitle -->
+<text class="subtitle" x="974" y="934" text-anchor="middle" fill="url(#gold)">THE CIRCUIT BREAKER FOR AI AGENT STAMPEDES</text>
+
+<!-- billing block: every credit here runs in the project -->
+<text class="billing" x="960" y="992" text-anchor="middle" fill="#c9d1cc">
+  <tspan>STARRING</tspan> <tspan font-weight="600">FIVE AI AGENTS</tspan> <tspan>·</tspan> <tspan font-weight="600">THREE AI JUDGES</tspan>
+  <tspan>·</tspan> <tspan font-weight="600">HERALD</tspan> <tspan>·</tspan> <tspan font-weight="600">THE BUNKERS</tspan> <tspan>·</tspan> <tspan font-weight="600">THE KEEPER</tspan>
+  <tspan>AND</tspan> <tspan font-weight="600">THE DOOMSDAY CLOCK</tspan>
+</text>
+<text class="billing" x="960" y="1022" text-anchor="middle" fill="#9fa9a3">LIVE ON HEDERA TESTNET · TRADES ON SAUCERSWAP · VERDICTS ON HCS · NEWS PAID WITH x402</text>
+<text class="date" x="975" y="1062" text-anchor="middle" fill="url(#gold)">ETHGLOBAL AGENTIC MARKETS · DECEMBER 2026</text>
+</svg>
+</body>
+</html>
