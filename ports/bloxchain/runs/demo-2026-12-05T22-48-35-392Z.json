@@ -1,0 +1,181 @@
+{
+  "startedAt": "2026-12-05T22:48:35.395Z",
+  "hederaClock": "0x8266a77592F5981b5988757cA42b51eFf0001177",
+  "gatedSwap": "0xffe8b18302c041afe730e9426539afd93b7941af",
+  "attester": "0x38423BbdcdD982bf11188046cA013f587dA58e7B",
+  "accounts": [
+    {
+      "name": "account 1",
+      "account": "0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5",
+      "agent": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+    },
+    {
+      "name": "account 2",
+      "account": "0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b",
+      "agent": "0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-12-05T22:48:37.499Z",
+      "step": "0. Clock at Dawn, grants synced",
+      "state": "Dawn",
+      "accounts": [
+        {
+          "account": "account 1",
+          "granted": true,
+          "action": null
+        },
+        {
+          "account": "account 2",
+          "granted": true,
+          "action": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T22:48:41.321Z",
+      "step": "1. agent swap through ClockGatedSwap at Dawn, with the attester's proof (account 1)",
+      "expect": "settled",
+      "account": "account 1",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x781be5087186e6d717db85bdd02f005286239a50b8383af5ddeb8a7bd6cd68a5",
+      "url": "https://sepolia.basescan.org/tx/0x781be5087186e6d717db85bdd02f005286239a50b8383af5ddeb8a7bd6cd68a5",
+      "gasUsed": "733227",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T22:49:08.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10",
+      "capUse": {
+        "used": "10",
+        "windowStart": "2026-12-05T22:48:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T22:48:44.179Z",
+      "step": "1. agent swap through ClockGatedSwap at Dawn, with the attester's proof (account 2)",
+      "expect": "settled",
+      "account": "account 2",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0xeb998054a0ee92b2cd26c473283ad915ff57b718fd8e2575e51c02754e4d0a2c",
+      "url": "https://sepolia.basescan.org/tx/0xeb998054a0ee92b2cd26c473283ad915ff57b718fd8e2575e51c02754e4d0a2c",
+      "gasUsed": "725404",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T22:49:08.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "10",
+        "windowStart": "2026-12-05T22:48:44.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T22:48:47.305Z",
+      "step": "2. agent call to a non-whitelisted target",
+      "expect": "TargetNotWhitelisted",
+      "account": "account 1",
+      "move": "stray",
+      "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+      "tx": "0xcbb56af4e83bdfe618ceeffcff73aae69dce47a2f209b3b7a342adb5d3f6a941",
+      "url": "https://sepolia.basescan.org/tx/0xcbb56af4e83bdfe618ceeffcff73aae69dce47a2f209b3b7a342adb5d3f6a941",
+      "gasUsed": "106886",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "TargetNotWhitelisted",
+      "args": {
+        "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "functionSelector": "0xbc3a22fa"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T22:49:13.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T22:48:50.056Z",
+      "step": "3. agent swap over the per-swap cap",
+      "expect": "OverSwapCap (ClockGatedSwap)",
+      "account": "account 1",
+      "move": "overcap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0xcc1b8cd418a701277230b43d947e8d99a690a49348cf370cfc161219ae559dd4",
+      "url": "https://sepolia.basescan.org/tx/0xcc1b8cd418a701277230b43d947e8d99a690a49348cf370cfc161219ae559dd4",
+      "gasUsed": "619554",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "OverSwapCap",
+      "args": {
+        "amountIn": "50000000000000000000",
+        "cap": "25000000000000000000"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T22:49:13.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "50",
+      "capUse": {
+        "used": "10",
+        "windowStart": "2026-12-05T22:48:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T22:48:52.949Z",
+      "step": "4. agent swap straight on the Uniswap router",
+      "expect": "refused by the account",
+      "account": "account 1",
+      "move": "router",
+      "target": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+      "tx": "0x7c11beee8fea9e5cfefd6432c79aeea92f252680785155253159943c84df0e71",
+      "url": "https://sepolia.basescan.org/tx/0x7c11beee8fea9e5cfefd6432c79aeea92f252680785155253159943c84df0e71",
+      "gasUsed": "64048",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "NoPermission",
+      "args": {
+        "caller": "0x45B19eab1f9e720656cB50dCCB111088AD7a2264"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T22:48:55.242Z",
+      "step": "5. agent swap with a Dawn proof it signed itself",
+      "expect": "NotDawnAttester(agent) (ClockGatedSwap)",
+      "account": "account 1",
+      "move": "forged",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x809170c8e45d430f2310a6fce4eab89671cd5bbd21186ec3bc43a5df0fd112a1",
+      "url": "https://sepolia.basescan.org/tx/0x809170c8e45d430f2310a6fce4eab89671cd5bbd21186ec3bc43a5df0fd112a1",
+      "gasUsed": "619162",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "NotDawnAttester",
+      "args": {
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T22:49:23.000Z",
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    }
+  ]
+}
