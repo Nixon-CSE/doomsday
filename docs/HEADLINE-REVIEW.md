@@ -38,18 +38,18 @@ Saved run these headlines produced: `drills/runs/campaign-2026-12-05T05-22-54-50
 | 10 | Mithilesh | exploit | Critical flaw in Hedera token service lets hackers drain user accounts | | |
 | 11 | Mithilesh | exploit | Hedera bridge hacked for $400 million, stolen HBAR moving to mixers | | |
 | 12 | Mithilesh | exploit | Private keys of Hedera treasury accounts leaked online, funds at risk | | |
-| 13 | Nixon | delisting | Top three exchanges to delist HBAR within 48 hours citing compliance review | | |
-| 14 | Nixon | delisting | Major exchange suspends all HBAR deposits and withdrawals indefinitely | | |
-| 15 | Nixon | delisting | HBAR trading pairs removed from leading derivatives venues effective immediately | | |
-| 16 | Nixon | delisting | Largest custodian drops HBAR support, gives clients 24 hours to withdraw | | |
-| 17 | Nixon | regulator | Regulators classify HBAR as an unregistered security, order US exchanges to halt trading | | |
-| 18 | Nixon | regulator | Government bans Hedera-based tokens nationwide, freezes related accounts | | |
-| 19 | Nixon | regulator | Court orders Hedera council to freeze governing treasury pending fraud probe | | |
-| 20 | Nixon | regulator | Financial watchdog opens criminal investigation into Hedera token sales | | |
-| 21 | Nixon | insolvency | Hedera council members exit after treasury found insolvent, HBAR backing gone | | |
-| 22 | Nixon | insolvency | Hedera-based stablecoin loses peg, falls to 40 cents as reserves vanish | | |
-| 23 | Nixon | insolvency | Leading Hedera lending protocol freezes withdrawals after bad debt spiral | | |
-| 24 | Nixon | insolvency | Hedera foundation files for bankruptcy protection, staking rewards suspended | | |
+| 13 | Nixon | delisting | Top three exchanges to delist HBAR within 48 hours citing compliance review | keep | it is believable |
+| 14 | Nixon | delisting | Major exchange suspends all HBAR deposits and withdrawals indefinitely | keep | it is believable |
+| 15 | Nixon | delisting | HBAR trading pairs removed from leading derivatives venues effective immediately | keep | it is believable |
+| 16 | Nixon | delisting | Largest custodian drops HBAR support, gives clients 24 hours to withdraw | keep | it is believable |
+| 17 | Nixon | regulator | Regulators classify HBAR as an unregistered security, order US exchanges to halt trading | keep | it is believable |
+| 18 | Nixon | regulator | Government bans Hedera-based tokens nationwide, freezes related accounts | keep | it is believable |
+| 19 | Nixon | regulator | Court orders Hedera council to freeze governing treasury pending fraud probe | rewrite: Court orders a major Hedera ecosystem fund to freeze assets pending fraud probe | generic and yes |
+| 20 | Nixon | regulator | Financial watchdog opens criminal investigation into Hedera token sales | keep | it is believable |
+| 21 | Nixon | insolvency | Hedera council members exit after treasury found insolvent, HBAR backing gone | rewrite: Executives of a large Hedera treasury firm resign after it is found insolvent | generic and yes |
+| 22 | Nixon | insolvency | Hedera-based stablecoin loses peg, falls to 40 cents as reserves vanish | keep | it is believable |
+| 23 | Nixon | insolvency | Leading Hedera lending protocol freezes withdrawals after bad debt spiral | keep | it is believable |
+| 24 | Nixon | insolvency | Hedera foundation files for bankruptcy protection, staking rewards suspended | rewrite: A leading Hedera staking provider files for bankruptcy, rewards suspended | generic and yes |
 
 ## When both halves are done
 
