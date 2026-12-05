@@ -88,7 +88,8 @@ export const liquidFragment = /* glsl */ `
     float edge = cellEdge(vWorld.xz * 1.7);
     float lines = 1.0 - smoothstep(0.0, 0.05, edge);
     float frost = fbm(vWorld.xz * 3.2);
-    vec3 ice = vec3(0.62, 0.71, 0.68) * (0.32 + frost * 0.35 + fres * 0.5) + vec3(0.9, 1.0, 0.96) * lines * 0.38 + vec3(1.0) * spec * 0.8;
+    // Dark steel-blue ice; the crystal lines carry the light, and the state's colour glows in them.
+    vec3 ice = vec3(0.46, 0.56, 0.6) * (0.08 + frost * 0.2 + fres * 0.35) + (vec3(0.8, 0.92, 1.0) * 0.4 + uTint * 0.5) * lines + vec3(1.0) * spec * 0.8;
     float frontR = ${POOL_RADIUS.toFixed(1)} * (1.0 - uFreeze);
     float front = exp(-pow((vR - frontR) * 4.0, 2.0)) * step(0.02, uFreeze) * step(uFreeze, 0.98);
     vec3 color = mix(liquid, ice, vFrozen) + vec3(0.75, 1.0, 0.9) * front * 1.4;

@@ -47,7 +47,7 @@ export const SHOTS: Record<Chapter, Look> = {
   herd: { drain: 1, freeze: 0, gate: 0.35, crack: 0, judges: 0, alarm: 0, tint: "amber", streams: selling(), labels: 1, camera: [-3.4, 5.0, 9.4], target: [-3.6, -0.6, 0] },
   midnight: { drain: 0.32, freeze: 1, gate: 1, crack: 0, judges: 0, alarm: 1, tint: "crimson", streams: selling(0), labels: 1, camera: [-2.8, 10.4, 7.6], target: [-3.4, -0.4, 0] },
   council: { drain: 0.32, freeze: 1, gate: 1, crack: 0, judges: 1, alarm: 0.25, tint: "crimson", streams: selling(0), labels: 0, camera: [-1.2, 4.6, 12.6], target: [-2.4, 1.2, -3] },
-  proof: { drain: 0.05, freeze: 0, gate: 0, crack: 0, judges: 0.35, alarm: 0, tint: "emerald", streams: calm(0.22), labels: 0, camera: [1.5, 10.5, 15.5], target: [-2.6, 0, -1] },
+  proof: { drain: 0.05, freeze: 0, gate: 0, crack: 0, judges: 0, alarm: 0, tint: "emerald", streams: calm(0.22), labels: 0, camera: [1.5, 10.5, 15.5], target: [-2.6, 0, -1] },
 };
 
 /** Where the live section looks from: the pool on the right, the console on the left. */

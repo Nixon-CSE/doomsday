@@ -195,8 +195,10 @@ function Basin({ live }: { live: RefObject<Live> }) {
 
 function Liquid({ live }: { live: RefObject<Live> }) {
   const geometry = useMemo(() => new THREE.RingGeometry(0.02, R, 240, 96), []);
-  const uniforms = useMemo(
-    () => ({
+  // The material is built here, not as JSX: given `uniforms` as a prop, R3F gives the material its own
+  // copy, and writes to this object would never reach the GPU. The constructor keeps this one.
+  const { uniforms, material } = useMemo(() => {
+    const uniforms = {
       uTime: { value: 0 },
       uDrain: { value: 0 },
       uFreeze: { value: 0 },
@@ -205,9 +207,10 @@ function Liquid({ live }: { live: RefObject<Live> }) {
       uGlow: { value: 1 },
       uTint: { value: new THREE.Color("#10B981") },
       uAlarmColor: { value: new THREE.Color("#EF4444") },
-    }),
-    [],
-  );
+    };
+    return { uniforms, material: new THREE.ShaderMaterial({ vertexShader: liquidVertex, fragmentShader: liquidFragment, uniforms }) };
+  }, []);
+  useEffect(() => () => material.dispose(), [material]);
   useFrame(({ clock }) => {
     const l = live.current;
     uniforms.uTime.value = clock.elapsedTime;
@@ -219,7 +222,7 @@ function Liquid({ live }: { live: RefObject<Live> }) {
   });
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2} position-y={-0.02}>
-      <shaderMaterial vertexShader={liquidVertex} fragmentShader={liquidFragment} uniforms={uniforms} />
+      <primitive object={material} attach="material" />
     </mesh>
   );
 }
@@ -642,12 +645,16 @@ function Judges({ live, judges }: { live: RefObject<Live>; judges: JudgeTone[] }
 }
 
 function Floor({ live }: { live: RefObject<Live> }) {
-  const uniforms = useMemo(() => ({ uTint: { value: new THREE.Color("#10B981") } }), []);
+  const { uniforms, material } = useMemo(() => {
+    const uniforms = { uTint: { value: new THREE.Color("#10B981") } };
+    return { uniforms, material: new THREE.ShaderMaterial({ vertexShader: worldVertex, fragmentShader: floorFragment, uniforms }) };
+  }, []);
+  useEffect(() => () => material.dispose(), [material]);
   useFrame(() => uniforms.uTint.value.copy(live.current.tint));
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={-1.38}>
       <planeGeometry args={[80, 80]} />
-      <shaderMaterial vertexShader={worldVertex} fragmentShader={floorFragment} uniforms={uniforms} />
+      <primitive object={material} attach="material" />
     </mesh>
   );
 }

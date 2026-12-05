@@ -125,6 +125,7 @@ export function Console({ frame, hearing, replay, canReplay, stale, gaveUp, onPl
 
               {hearing && (
                 <div className={`mt-5 rounded-2xl border px-4 py-3 font-mono text-xs ${VERDICT[hearing.verdict.tone]}`}>
+                  {hearing.incursion !== undefined && <p className="mb-1 text-[11px] tracking-[0.2em] text-mute">LAST COUNCIL RULING · INCURSION {hearing.incursion}</p>}
                   <p className="font-semibold tracking-wide">{hearing.verdict.title}</p>
                   <p className="mt-1 text-mute">{hearing.verdict.detail}</p>
                 </div>
