@@ -21,7 +21,7 @@ function Chapter({ id, n, kicker, title, children }: { id: string; n: string; ki
           <p className="over-scene relative font-mono text-xs tracking-[0.28em] text-emerald-hi" data-rise>
             {kicker}
           </p>
-          <h2 className="over-scene relative mt-4 font-display text-[clamp(30px,3.3vw,54px)] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink uppercase" data-split="chars">
+          <h2 className="over-scene relative mt-4 font-display text-[clamp(44px,4.8vw,82px)] leading-[0.92] font-black tracking-[-0.005em] text-ink uppercase" data-split="chars">
             {title}
           </h2>
           <div className="relative mt-7">{children}</div>
@@ -77,7 +77,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
           ))}
         </ul>
         <div className="mt-7 flex items-end gap-6" data-rise>
-          <p className="over-scene font-display text-[clamp(44px,4.6vw,76px)] leading-none font-extrabold text-amber [text-shadow:0_0_40px_rgba(245,158,11,0.45)]">
+          <p className="over-scene font-display text-[clamp(60px,6.2vw,104px)] leading-none font-black text-amber [text-shadow:0_0_40px_rgba(245,158,11,0.45)]">
             <span className="num" data-count={share} data-dp="2">
               {share.toFixed(2)}
             </span>
@@ -160,7 +160,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
       <Chapter id="proof" n="05" kicker="48 HEADLINES · 24 FAKE, 24 REAL" title="Measured, not claimed.">
         <div className="grid grid-cols-2 gap-3">
           <div className="smoke px-6 py-5" data-rise>
-            <p className="font-display text-[clamp(40px,3.8vw,64px)] leading-none font-extrabold text-emerald-hi glow">
+            <p className="font-display text-[clamp(56px,5.2vw,88px)] leading-none font-black text-emerald-hi glow">
               <span className="num" data-count="24">
                 24
               </span>
@@ -169,7 +169,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
             <p className="mt-3 font-mono text-xs text-mute">fake dumps stopped</p>
           </div>
           <div className="smoke px-6 py-5" data-rise="0.12">
-            <p className="font-display text-[clamp(40px,3.8vw,64px)] leading-none font-extrabold text-emerald-hi glow">
+            <p className="font-display text-[clamp(56px,5.2vw,88px)] leading-none font-black text-emerald-hi glow">
               <span className="num" data-count="24">
                 24
               </span>
