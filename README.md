@@ -24,7 +24,13 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 
 ## Status
 
-**Phases 1 to 5 are done (the dashboard is built, not yet hosted), and the contracts are redeployed (v2) on a SaucerSwap V2 pool of our own,** which opened at the real mainnet HBAR price. The full loop runs on testnet: five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
+**Phases 1 to 7 are done.**
+- **Contracts:** v2, on a SaucerSwap V2 pool of our own that opened at the real mainnet HBAR price.
+- **Always on:** the agents, judges, Herald and keeper run on a server.
+- **Measured:** the Tribunal and the agents, on 24 fake and 24 real headlines.
+- **Another chain:** the same Clock halts an agent's Bloxchain account on Base Sepolia.
+
+The full loop runs on testnet. Five AI agents stampede on a fake headline, the Clock strikes Midnight, and the Tribunal rules it a Mirage and holds the halt. The dashboard is built, not yet hosted. Full lists: [docs/SPIKES.md](docs/SPIKES.md) and [docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md).
 
 | What we proved | Where | Proof |
 |---|---|---|
@@ -34,6 +40,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | Five AI agents on three vendors (Gemini, gpt-oss, Qwen) pay for one fake headline and all decide to sell; two sells fill, the third trips Midnight and is held, the last two are refused. Decisions are on HCS | Hedera testnet | [Chronicle topic](https://hashscan.io/testnet/topic/0.0.11727739), [held](https://hashscan.io/testnet/transaction/0xf03004c92980aaae0a43abc0a23234a518862f0b2e5b1fd6030f50ec1d17dda7), [refused](https://hashscan.io/testnet/transaction/0x0952f76219e74cc8c25a80ede8422ce7c0adce50ec2723ca5c7d785fec1d2755) |
 | **The full Mirage drill.** A fake headline; the herd trips Midnight at +29 s; three judges on three model families each find it unsourced and refuted by the ledger, post their reasoning to HCS and vote MIRAGE; the halt is extended to its 15-minute cap at +45 s | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0xb532639f8b5a87b50d11bcde4ddb2041cd68fe91004a335913b70a90d9ea77c5), [deciding vote](https://hashscan.io/testnet/transaction/0xd4add0f5de89ac416f8c028230c706f1aeb3aefa2fb3413d6034c7ec1548e735), [rulings](https://hashscan.io/testnet/topic/0.0.11727740) |
 | **v2 on our own pool.** A WHBAR/DUSD pool made through SaucerSwap's own factory at the mainnet price; the redeployed Clock measures the herd against every synced Bunker (60.53%, not 100%), holds the third buy, and refuses the fourth | Hedera testnet | [pool](https://hashscan.io/testnet/contract/0.0.11730405), [held + Midnight](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f), [refused](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
+| **The live system, on the final code** (5 Dec, 09:31 UTC). A fake headline posted to the public Herald. All five agents decide to sell. Three are refused on stale quotes and re-quote, and the herd trips Midnight at +73 s. All three judges vote MIRAGE, and the verdict lands at +94 s. A dip-buy is refused at Midnight, Eclipse and Dusk | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb), [deciding vote](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1), [refused dip-buy](https://hashscan.io/testnet/transaction/0xbd2487aa4d238658ef3c09e18c3045cf568c510ad29985d6360c070fd83aa551) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 | **One Clock, agents on any chain.** An agent's own Bloxchain account swaps on Uniswap at Dawn, refuses a non-whitelisted target, and refuses the same swap once the Hedera Clock strikes Midnight (its grant suspended within ~5 s), then trades again at Dawn | Base Sepolia, driven by Hedera testnet | [swap](https://sepolia.basescan.org/tx/0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b), [suspend](https://sepolia.basescan.org/tx/0xb5dc224638ff123cff19589391decec057a3410e9841c7a8715ed6ead50b3088), [refused at Midnight](https://sepolia.basescan.org/tx/0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b), [swap again](https://sepolia.basescan.org/tx/0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb) |
 
@@ -156,7 +163,7 @@ FOUNDRY_PROFILE=fork forge test    # the real SaucerSwap pool, and the deployed 
 |---|---|---|
 | `forge test` | 62 | Unit, fuzz and 8 invariants (128 runs × 64 calls) |
 | `FOUNDRY_PROFILE=fork forge test` | 8 | Testnet fork: our drill pool on SaucerSwap, and the deployed Clock running herd → Midnight → 2-of-3 MIRAGE on its own bytecode and state |
-| `npm test` | 71 | Herald, pool math, trade sizing and the Clock's rules for agents, the Tribunal's checks and parsers; no network |
+| `npm test` | 96 | Herald, pool math, trade sizing and the Clock's rules for agents, the Tribunal's checks and parsers, the Bloxchain watcher's rule, the campaign's 2-of-3 count; no network |
 | `npm run test:live` | 30 | Real services only: both mirror nodes, the three RSS feeds, an x402 payment checked on the ledger, our pool math against SaucerSwap's quoter, all three judge models, full judge rulings, and every claim about the first drill re-read from the chain |
 
 The product only ever talks to real services. Unit tests use fixed inputs: Foundry's use mock tokens and pools, and one Herald test replays a feed outage with scripted responses. Everything those stand in for is exercised for real by the fork and live suites.
@@ -192,6 +199,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Setting up a new machine](docs/SETUP.md)
 - [Integration audit](docs/AUDIT-INTEGRATIONS.md)
 - [Phase 6–7 independent review](docs/AUDIT-PHASE6-7-REVIEW.md)
+- [Submission text](docs/SUBMISSION.md) and [video script](docs/VIDEO.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
@@ -203,7 +211,26 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - Every integration is real: Hedera testnet, SaucerSwap's own router, x402 settlements through Blocky402, HCS, live model calls, and the official Bloxchain contracts. Mocks exist only in Foundry unit tests.
 - Before the herd trips the Clock, some trades fill: that's the threshold (3 agents). After Midnight, no risk-increasing trade fills. We report both numbers as measured.
 - `docs/hackathon/` is research and idea selection done before kickoff, kept as a record and dated. It contains no code. We've asked ETHGlobal whether planning documents count as designs under the From Scratch rules.
-- This section is completed before submission with what's live, which runs are labelled drills, and what we didn't finish.
+- **The market is a drill market.**
+  - The agents trade WHBAR against DUSD on our own SaucerSwap V2 pool. It was made through SaucerSwap's own factory and opened at the mainnet price.
+  - DUSD is our fixed-supply test token with no keys ("testnet drills only, no value").
+  - The Base Sepolia port trades two test tokens on its own Uniswap v3 pool.
+- **Every fake headline is labelled.**
+  - Fakes come from `drill-desk`, our drill publisher, which has no public feed. We never impersonate a real outlet.
+  - Their source check fails by construction, so we also report what the ledger check alone catches: 8 of 24.
+  - The 24 fake headlines were drafted with AI (`AI_USAGE.md`). **[TODO N: review them, then write "and reviewed by us" here. Don't submit with this line.]**
+- **Real headlines are real.** Herald relays Cointelegraph, Decrypt and The Block as they publish.
+- **The 2x2's baseline rows are not measured.** They follow from the Clock's rules. Only the Doomsday row is measured.
+- **Real news is rarely confirmed REAL** (2 of 24). With no verdict, the Clock keeps its own default: Midnight for 180 s, then paced exits. That's the safe side, and nothing real was frozen.
+- **Free model tiers run out.** Judge A's Gemini quota ran out during the campaign, and the server shared that key. A judge without its model abstains: two judges must then agree, and nothing loosens.
+- **The Base Sepolia watcher is a laptop process.**
+  - The Bloxchain account can't read Hedera, so a watcher carries the Clock across. It holds the account owner's key, which never goes on the server.
+  - If it isn't running, the agent there keeps trading through a Hedera Midnight. That's what happened in the 09:31 run.
+  - The whitelist bounds which contract and function the agent may call, not the amount or the recipient (DECISIONS 022).
+- **Herald keeps items in memory.** A restart loses them, but their hashes stay on HCS, and judges refuse a mismatched item.
+- **Not done:** the dashboard isn't hosted yet. The Tachi port was cut.
+- **Some trades fill before the herd trips the Clock.** That's the threshold (3 agents). After Midnight, no risk-increasing trade fills.
+- `docs/hackathon/` is research and idea selection done before kickoff, kept as a record and dated. It contains no code. We've asked ETHGlobal whether planning documents count as designs under the From Scratch rules.
 
 ## License
 
