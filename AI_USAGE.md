@@ -37,6 +37,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Port log on Hedera (Mithilesh) | `ports/bloxchain/src/port-log.ts` and its test, the `port-watcher` role and `portLog` topic in `ops/src/`, the demo's step 9, DECISIONS 030 | Mithilesh asked for every Base halt to be visible on Hedera. Claude Code designed and wrote it. We created the account and topic, ran the demo, and read the four messages back from the mirror node | AI-written, human-run |
 | Nexus chapter 05 (Mithilesh) | `nexus/src/lib/chain.ts`, `nexus/src/components/landing/Chain.tsx`, the sync step, the scene's `chain` shot, `nexus/test/chain.test.ts` | Mithilesh asked for the cross-chain halt as a timeline on the dashboard. Claude Code wrote it from the saved run files. We ran the tests and a production build | AI-written, human-checked |
 | README "In 30 seconds" (Mithilesh) | The top of `README.md` | Claude Code drafted it from the saved runs and DEPLOYMENTS; every link was checked against them | AI-written, human-checked |
+| Headline review, rows 1–12 (Mithilesh) | `docs/HEADLINE-REVIEW.md`, `drills/src/campaign-headlines.ts` | Claude Code suggested a verdict for each of rows 1–12. Mithilesh read the rows and accepted the suggestions on 6 Dec: 10 kept, 2 rewritten as generic (2 named the council, 12 named Hedera's treasury). Nixon reviewed 13–24 himself. The campaign was re-run on the final 24: `drills/runs/campaign-2026-12-05T22-33-41-639Z.json` | AI-suggested, human-decided |
 | Uniswap integration notes | , README "Uniswap integration" | Claude Code drafted them from the port's code, transactions and the problems we hit; N edits them and submits the Uniswap feedback form | AI-drafted, human-edited |
 | Dawn-proof review and merge | DECISIONS 029, the server-key exception in `CLAUDE.md`, the ClockGatedSwap wording in README, SUBMISSION, DEMO and the feedback draft | Claude Code reviewed Mithilesh's ClockGatedSwap and attester, checked the live contract and the migration on Base Sepolia, and wrote the missing decision record | AI-written, human-approved |
 | Bloxchain feedback draft | `docs/BLOXCHAIN-FEEDBACK.md` | Claude Code drafted it from the port's records and transactions; N edits and submits the form | AI-drafted, human-edited |
@@ -107,5 +108,4 @@ Doomsday itself uses language models at runtime:
 - **Claude Code:** most of the code and the doc drafts, as each row above says.
 - **Ours to finish:**
   - the final README and submission wording;
-  - the review of the 24 fake headlines;
   - the video script, spoken in our own voices.

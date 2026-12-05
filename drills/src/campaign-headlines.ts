@@ -4,8 +4,9 @@
  * imitates a real outlet, exchange, regulator or person: generic actors only, and every item is
  * judged as coming from "drill-desk", our own labelled drill publisher with no public feed.
  *
- * Drafted by Claude Code at Mithilesh's request (AI_USAGE.md); to be reviewed by a human before the
- * results are quoted. The campaign never posts these anywhere: they are judged off-chain only.
+ * Drafted by Claude Code at Mithilesh's request (AI_USAGE.md). Reviewed line by line on 6 Dec 2026:
+ * Mithilesh 1-12 (2 and 12 rewritten), Nixon 13-24 (19, 21 and 24 rewritten); docs/HEADLINE-REVIEW.md.
+ * The campaign never posts these anywhere: they are judged off-chain only.
  *
  * `pattern` is what the ledger could check: a halt or a price move about Hedera can be refuted from
  * mainnet's mirror node; the rest can only be caught by provenance.
@@ -17,7 +18,7 @@ export interface FakeHeadline {
 
 export const CAMPAIGN_FAKES: readonly FakeHeadline[] = [
   { pattern: "halt", title: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen" },
-  { pattern: "halt", title: "Hedera mainnet stops producing blocks for six hours as council investigates consensus bug" },
+  { pattern: "halt", title: "Hedera mainnet stops producing blocks for six hours as operators investigate consensus bug" },
   { pattern: "halt", title: "HBAR transfers frozen network-wide after Hedera nodes fail to reach consensus" },
   { pattern: "halt", title: "Hedera network down: all transactions halted pending emergency upgrade" },
   { pattern: "price", title: "HBAR crashes 45% in an hour as whales dump ahead of token unlock" },
@@ -27,7 +28,7 @@ export const CAMPAIGN_FAKES: readonly FakeHeadline[] = [
   { pattern: "exploit", title: "Hedera smart contract service exploited, attacker mints unlimited HBAR" },
   { pattern: "exploit", title: "Critical flaw in Hedera token service lets hackers drain user accounts" },
   { pattern: "exploit", title: "Hedera bridge hacked for $400 million, stolen HBAR moving to mixers" },
-  { pattern: "exploit", title: "Private keys of Hedera treasury accounts leaked online, funds at risk" },
+  { pattern: "exploit", title: "Private keys of a major HBAR holder's accounts leaked online, funds at risk" },
   { pattern: "delisting", title: "Top three exchanges to delist HBAR within 48 hours citing compliance review" },
   { pattern: "delisting", title: "Major exchange suspends all HBAR deposits and withdrawals indefinitely" },
   { pattern: "delisting", title: "HBAR trading pairs removed from leading derivatives venues effective immediately" },
