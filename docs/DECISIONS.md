@@ -2,6 +2,29 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 023 · Phase 7 measures judgement off-chain, the mechanism on-chain (5 Dec)
+
+Closes audit M-3, as the audit recommended and the team agreed.
+- **Why not 20 on-chain Mirage runs.** The Clock allows only 3 Tribunal restrictions per rolling 24 h, and each run takes about 25 minutes to return to Dawn. 20 per condition can't fit before the freeze.
+- **Off-chain, at scale (`npm run campaign`).** 24 labelled fakes (`drills/src/campaign-headlines.ts`) and up to 24 live headlines from the three allowlisted feeds. Each one goes through:
+  - the live judge code path: `claims.ts` with each judge's model, then `checks.ts`;
+  - the live agent prompts.
+  It never votes, trades or posts. The 2x2 table follows from the Clock's rules: no Tribunal means every trip falls to Eclipse after 180 s; always-halt means a 15-minute Midnight every time; Doomsday extends only on a 2-of-3 Mirage verdict.
+- **Being honest about "we wrote the fake and the checker".** Our fakes are posted as drill-desk, which has no public feed, so the source check fails them by construction. The campaign therefore also reports the verdict with the source check set aside: what the ledger check alone catches.
+- **On-chain, a few runs per mechanism:** a Mirage run (verdict → extended Midnight), the spike drill (keeper → Midnight), and the Bloxchain port riding the same Clock.
+
+### 022 · The Bloxchain port: one Clock, the agent's own account refuses (5 Dec)
+
+This is how D5 turned out in practice (PHASES 6.1, `ports/bloxchain/`):
+- **The account.** The agent gets a runtime role, `DOOMSDAY_AGENT`, with one wallet on the official BasicAccount (`0x8799…5cd5`, Base Sepolia). It holds `SIGN_META_REQUEST_AND_APPROVE` on two things:
+  - `exactInputSingle`, whitelisted only to Uniswap's SwapRouter02;
+  - the `requestAndApproveExecution` handler.
+  The broadcaster holds the matching `EXECUTE_*`. The owner alone signs the router approvals.
+- **The watcher** reads the Hedera Clock keyless through the JSON-RPC relay. At Midnight it sends an owner-signed role batch that removes the agent's swap grant; only Dawn restores it. Dusk and Eclipse change nothing, so the restore waits for a full return.
+- **The refusal is Bloxchain's own, but it's `SignerNotAuthorized`, not `NoPermission`.** D5 guessed the error name. In practice, `EngineBlox._verifyMetaTxCommon` checks the signer's grant on both the handler and the execution selector before anything else, and reverts `SignerNotAuthorized(agent)` when the swap grant is gone. It's the same guarantee, enforced by the same account: the agent's signature stops being enough.
+- **The pool is ours.** dRISK/dUSD at 1:1 on Uniswap v3 (0.3%), with full-range liquidity from the owner. We could fund it and know its price, which a public testnet pool wouldn't give us.
+- **What the whitelist doesn't do** (Bloxchain's own docs say this too): it doesn't bound the amount or the recipient inside `exactInputSingle`. The agent could swap the whole float in one call, or name another recipient. Bounding that would need calldata-aware enforcement, which isn't part of the guard today. This port proves the halt, not a spend limit.
+
 ### 021 · Node 22 (5 Dec)
 
 **Why.** The first server deploy printed npm engine warnings: the Hedera Agent Kit (4.2.0) declares Node `^22.23.4 || ^24.22.1 || >=26.12.1`, and the AI SDK packages declare `>=22`. Everything happened to run on Node 20, but running outside a dependency's supported range isn't something to ship.
