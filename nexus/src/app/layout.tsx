@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders_Stencil, Instrument_Serif, JetBrains_Mono, Unbounded } from "next/font/google";
+import { Big_Shoulders, Big_Shoulders_Stencil, Fraunces, IBM_Plex_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// Four faces, self-hosted at build time: a wide display face for the big words, an editorial serif
-// for the story, a stencil for alarms, and a mono for every number and hash.
-const display = Unbounded({ weight: ["400", "600", "800"], subsets: ["latin"], variable: "--font-unbounded", display: "swap" });
-const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-instrument", display: "swap" });
+// Four faces, self-hosted at build time: a condensed industrial face for the big words (control-room
+// signage), an editorial serif in italic for the story's voice, its stencil cut for alarms, and a mono
+// for every number and hash.
+const display = Big_Shoulders({ weight: ["800", "900"], subsets: ["latin"], variable: "--font-shoulders", display: "swap" });
+const serif = Fraunces({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const stencil = Big_Shoulders_Stencil({ weight: ["700", "900"], subsets: ["latin"], variable: "--font-stencil", display: "swap" });
-const mono = JetBrains_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+const mono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Doomsday · the circuit breaker for AI stampedes",
