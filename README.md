@@ -211,7 +211,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Integration audit](docs/AUDIT-INTEGRATIONS.md)
 - [Phase 6–7 independent review](docs/AUDIT-PHASE6-7-REVIEW.md)
 - [Nexus redesign: his audit](docs/AUDIT-NEXUS-POOL.md) and [our review](docs/AUDIT-NEXUS-POOL-REVIEW.md)
-- [Submission text](docs/SUBMISSION.md) and [video script](docs/VIDEO.md)
+- [Submission text](docs/SUBMISSION.md), [video script](docs/VIDEO.md) and [live demo runbook](docs/DEMO.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
