@@ -76,7 +76,7 @@ import {
   roleBatch,
   signMeta,
 } from "./blox.ts";
-import { type ClockState, clockState, grantAction } from "./rule.ts";
+import { type ClockState, UNREADABLE_AFTER, clockState, grantAction } from "./rule.ts";
 
 const log = createLogger("blox-port");
 const HERE = resolve(REPO_ROOT, "ports/bloxchain");
@@ -400,9 +400,11 @@ async function setGrant(on: boolean): Promise<string> {
   return basescan(await roleBatch([action]));
 }
 
-/** One watcher step: read the Clock, compare with the grant, act if the rule says so. */
-async function watchOnce(): Promise<{ state: ClockState; granted: boolean; action: string | null; tx?: string }> {
-  const [state, granted] = await Promise.all([readClock(), holdsGrant(ROLES.agent, SWAP.selector)]);
+/** One watcher step: read the Clock (unless it's known to be unreadable), compare with the grant, act if the rule says so. */
+async function watchOnce(
+  blind = false,
+): Promise<{ state: ClockState | "Unreadable"; granted: boolean; action: string | null; tx?: string }> {
+  const [state, granted] = await Promise.all([blind ? ("Unreadable" as const) : readClock(), holdsGrant(ROLES.agent, SWAP.selector)]);
   const action = grantAction(state, granted);
   if (!action) return { state, granted, action };
   const tx = await setGrant(action === "restore");
@@ -415,9 +417,21 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function watch(): Promise<never> {
   log.info("watching the Hedera Clock", { clock: HEDERA_CLOCK, account, agent: agent.address, everyS: POLL_MS / 1000 });
+  let failedReads = 0;
   for (;;) {
     // One bad read (relay hiccup, RPC rate limit) must not kill the watcher; the next poll retries.
-    await watchOnce().catch((err: unknown) => log.warn("watch step failed", { error: explainError(err) }));
+    // A run of them means the watcher is blind, and a blind watcher suspends (rule.ts).
+    const blind = failedReads >= UNREADABLE_AFTER;
+    await watchOnce(blind).then(
+      () => {
+        if (!blind) failedReads = 0;
+      },
+      (err: unknown) => {
+        failedReads += 1;
+        log.warn("watch step failed", { failedReads, error: explainError(err) });
+      },
+    );
+    if (blind) failedReads = UNREADABLE_AFTER - 1; // try a real read next time; one success clears it
     await sleep(POLL_MS);
   }
 }

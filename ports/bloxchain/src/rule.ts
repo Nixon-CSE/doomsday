@@ -5,14 +5,17 @@
  * Bloxchain account; only a full return to Dawn gives it back. Dusk and Eclipse leave the grant as it
  * is, so a Clock that relaxes Midnight → Eclipse → Dusk keeps the agent suspended until Dawn
  * (hysteresis), and a Clock that rises Dawn → Dusk doesn't suspend anyone early.
+ *
+ * "Unreadable" fails closed: a watcher that can't see the Clock for a while can't vouch that it isn't
+ * Midnight, so it suspends too. Only a Dawn it actually read restores the grant.
  */
 export const STATES = ["Dawn", "Dusk", "Eclipse", "Midnight"] as const;
 export type ClockState = (typeof STATES)[number];
 
 export type GrantAction = "suspend" | "restore" | null;
 
-export function grantAction(state: ClockState, granted: boolean): GrantAction {
-  if (state === "Midnight" && granted) return "suspend";
+export function grantAction(state: ClockState | "Unreadable", granted: boolean): GrantAction {
+  if ((state === "Midnight" || state === "Unreadable") && granted) return "suspend";
   if (state === "Dawn" && !granted) return "restore";
   return null;
 }
@@ -23,3 +26,6 @@ export function clockState(raw: number | bigint): ClockState {
   if (!s) throw new Error(`unknown Clock state ${raw}`);
   return s;
 }
+
+/** Failed Clock reads in a row before the watcher treats the Clock as unreadable (60 s at a 15 s poll). */
+export const UNREADABLE_AFTER = 4;

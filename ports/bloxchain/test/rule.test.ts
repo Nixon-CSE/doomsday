@@ -13,6 +13,11 @@ describe("grantAction", () => {
     assert.equal(grantAction("Dawn", true), null);
   });
 
+  it("fails closed when the Clock can't be read, and doesn't restore on it", () => {
+    assert.equal(grantAction("Unreadable", true), "suspend");
+    assert.equal(grantAction("Unreadable", false), null);
+  });
+
   it("holds the grant as it is in Dusk and Eclipse, both ways", () => {
     for (const s of ["Dusk", "Eclipse"] as const) {
       assert.equal(grantAction(s, true), null, `${s} must not suspend early`);
