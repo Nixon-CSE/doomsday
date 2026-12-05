@@ -2,6 +2,17 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 026 · Nexus type: Big Shoulders, Fraunces, IBM Plex Mono (5 Dec)
+
+**Why.** Mithilesh asked for a change of font after seeing 025. We showed four sets on the hero line, and he chose the industrial one.
+
+**What it is.**
+- **Big Shoulders**, a condensed face like control-room signage, for headings, numbers and buttons. It is the same family as the stencil used for the stamps.
+- **Fraunces**, in italic, for the story's voice.
+- **IBM Plex Mono** for data and hashes.
+
+These replace Unbounded, Instrument Serif and JetBrains Mono from 025. A condensed face needs larger sizes and normal letter spacing, so the headings were rescaled to match. The buttons are now set in capitals.
+
 ### 025 · Nexus becomes the Pool: one scene, told as a story, then live (5 Dec)
 
 **Why.** The Swarm Chamber (024) looked good but asked a judge to decode it: flocks, currents, a gold line. A first-time visitor needs to be told what happens, in order, and then shown that it is real. The steel dashboard tried in between (branch `mithilesh/nexus-steel`, kept as a fallback) was clear but flat. The Pool does both jobs.

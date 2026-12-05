@@ -14,10 +14,10 @@
   --color-amber: #f59e0b;
   --color-crimson: #ef4444;
 
-  --font-display: var(--font-unbounded), ui-sans-serif, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-display: var(--font-shoulders), Impact, ui-sans-serif, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-stencil: var(--font-stencil), Impact, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
 
   --animate-beacon: beacon 1.8s ease-in-out infinite;
   @keyframes beacon {
@@ -86,9 +86,10 @@
     border-radius: 999px;
     padding: 0.95rem 1.6rem;
     font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--color-ink);
     isolation: isolate;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
