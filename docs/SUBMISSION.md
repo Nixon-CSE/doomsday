@@ -101,7 +101,7 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
   - The agent holds a runtime role that may sign exactly one call: `swapExactIn` on ClockGatedSwap, our swap contract with one pool, output back to the account, a cap per swap and per hour, and a fresh signed proof that the Hedera Clock is at Dawn. Nobody may submit the router's own swap any more (DECISIONS 027, 029).
 - **A fleet on one Clock.** Two official BasicAccounts, each with its own agent key and role. One Hedera Midnight halts both; Dawn restores both (DECISIONS 028).
 - **The governance comes from another chain.** A watcher reads the Hedera Clock. At Midnight, an owner-signed role batch withdraws the agent's grant; at Dawn it restores it. The account then reverts the agent's swap with `SignerNotAuthorized(agent)`.
-- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, the suspension, `SignerNotAuthorized` at Midnight, and the restored swap (`docs/DEPLOYMENTS.md`).
+- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, a self-signed Dawn proof refused `NotDawnAttester`, `DawnExpired` at Midnight before any watcher acted, the suspension, `SignerNotAuthorized`, and the restored swaps (`docs/DEPLOYMENTS.md`).
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
   - Bloxchain's whitelist bounds the target and function; ClockGatedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage. Its Dawn proof makes the halt fail closed even with the watcher offline (DECISIONS 027, 029);
