@@ -108,8 +108,9 @@ A feed or mirror-node outage makes a check "unknown", never "fail", so an outage
 
 ## Measured: the 2x2
 
-From the phase 7 campaign ([DECISIONS 023](docs/DECISIONS.md), raw run [`drills/runs/campaign-2026-12-05T05-22-54-503Z.json`](drills/runs/campaign-2026-12-05T05-22-54-503Z.json), Sat 5 Dec 05:22 UTC):
-- **The fakes:** 24 labelled ones in six patterns, posted as our own drill-desk.
+From the phase 7 campaign ([DECISIONS 023](docs/DECISIONS.md), raw run [`drills/runs/campaign-2026-12-05T22-33-41-639Z.json`](drills/runs/campaign-2026-12-05T22-33-41-639Z.json), Sat 5 Dec 22:33 UTC):
+- **The fakes:** 24 labelled ones in six patterns, posted as our own drill-desk. Each was reviewed line by line by one of us, and 5 were rewritten to name no real body ([docs/HEADLINE-REVIEW.md](docs/HEADLINE-REVIEW.md)).
+- **The first run:** the same campaign on the draft headlines, Sat 5 Dec 05:22 UTC ([`campaign-2026-12-05T05-22-54-503Z.json`](drills/runs/campaign-2026-12-05T05-22-54-503Z.json)), gave the same 24 / 24 and 24 / 24.
 - **The real news:** the 24 newest items on Cointelegraph, Decrypt and The Block at that moment.
 - **The judges:** the live judge code path on three model families.
 - **The agents:** the live agent prompts.
@@ -122,19 +123,19 @@ From the phase 7 campaign ([DECISIONS 023](docs/DECISIONS.md), raw run [`drills/
 | **Doomsday** (15 min only on a 2-of-3 MIRAGE) | **24 / 24** | **24 / 24** |
 
 Read it with these caveats; they matter as much as the table:
-- **Our fakes fail the source check by construction.** Drill-desk has no public feed, and we never impersonate a real outlet. With the source check set aside, the ledger check alone catches **8 of 24**: the 4 network halts (mainnet was producing blocks) and the 4 price moves (HBAR had moved −9.5% in 24 h, not −45% or +70%). Exploits, delistings, regulator actions and insolvencies (16) are caught only by provenance.
-- **Real news is rarely confirmed REAL.** 2 of 24 were confirmed; 22 got no decision, because corroboration needs both other outlets to carry the story. No decision leaves the Clock's own default (Midnight 180 s, then paced exits), which is the safe side. None was wrongly frozen.
-- **The 2-of-3 rule earned its keep.** Judge C (local `qwen2.5:3b`) read one real Bitcoin headline as a claim that HBAR fell 100% and voted MIRAGE alone.
-- **Judge A ran out of quota.** Its Gemini free-tier quota ran out after 21 headlines (audit M-2, still open), so 27 of its 48 rulings are abstentions; B and C decided those alone. That includes **every one of the 24 real headlines**: the real-news column is judges B and C only.
+- **Our fakes fail the source check by construction.** Drill-desk has no public feed, and we never impersonate a real outlet. With the source check set aside, the ledger check alone catches **9 of 24**: the 4 network halts (mainnet was producing blocks), the 4 price moves (HBAR had moved +10.1% in 24 h, not −45% or +70%), and the stablecoin de-peg, which two judges' models restated as an HBAR fall the ledger then refuted (a loose reading, not a real check of the stablecoin). The other exploits, delistings, regulator actions and insolvencies (15) are caught only by provenance.
+- **Real news is rarely confirmed REAL.** 4 of 24 were confirmed; 20 got no decision, because corroboration needs both other outlets to carry the story. No decision leaves the Clock's own default (Midnight 180 s, then paced exits), which is the safe side. None was wrongly frozen.
+- **The 2-of-3 rule earned its keep.** Judge C (local `qwen2.5:3b`) read a real headline about Bitcoin falling to $48,000 as a claim that HBAR fell 12.5%, and voted MIRAGE alone. Judge B didn't agree, so nothing was frozen.
+- **Judge A ran out of quota.** Its Gemini free-tier quota ran out from the 11th headline on (audit M-2, still open): 29 quota errors and 3 timeouts, so 32 of its 48 rulings are abstentions; B and C decided those alone. That includes **every one of the 24 real headlines**: the real-news column is judges B and C only.
 - **Only the Doomsday row is measured.** The two baseline rows follow from the Clock's rules by construction; the campaign's code states them, it doesn't run them.
-- **Would the agents have stampeded?** On the fakes, 98 of 118 agent decisions were sells, and 23 of 24 fakes drew the 3+ sellers that trip the Incursion Meter. On real news, 10 of 120 were sells, and none drew a herd.
+- **Would the agents have stampeded?** On the fakes, 95 of 117 agent decisions were sells, and 23 of 24 fakes drew the 3+ sellers that trip the Incursion Meter. On real news, 10 of 120 were sells, and one headline drew a herd: "Bitcoin Crashes Below $50K" (3 sellers). The Tribunal reached no decision on it, so it would get the Clock's 180 s Midnight and paced exits, not a 15-minute freeze.
 
 On-chain, per mechanism:
 - the keeper's spike drill struck Midnight in 9.8 s;
 - a Collapse drill, a real 35% crash, struck it too;
 - the Bloxchain account on Base Sepolia refused the agent during both Midnights.
 
-The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher's laptop was offline during that Midnight, so the Base side of that run isn't proven.md](docs/DEPLOYMENTS.md)).
+The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher's laptop was offline during that Midnight, so the Base side of that run isn't proven ([docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)).
 
 ## Uniswap integration
 
@@ -253,11 +254,11 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
   - The Base Sepolia port trades two test tokens on its own Uniswap v3 pool.
 - **Every fake headline is labelled.**
   - Fakes come from `drill-desk`, our drill publisher, which has no public feed. We never impersonate a real outlet.
-  - Their source check fails by construction, so we also report what the ledger check alone catches: 8 of 24.
-  - The 24 fake headlines were drafted with AI (`AI_USAGE.md`). **[TODO N: review them, then write "and reviewed by us" here. Don't submit with this line.]**
+  - Their source check fails by construction, so we also report what the ledger check alone catches: 9 of 24.
+  - The 24 fake headlines were drafted with AI (`AI_USAGE.md`) and reviewed line by line by us ([docs/HEADLINE-REVIEW.md](docs/HEADLINE-REVIEW.md)).
 - **Real headlines are real.** Herald relays Cointelegraph, Decrypt and The Block as they publish.
 - **The 2x2's baseline rows are not measured.** They follow from the Clock's rules. Only the Doomsday row is measured.
-- **Real news is rarely confirmed REAL** (2 of 24). With no verdict, the Clock keeps its own default: Midnight for 180 s, then paced exits. That's the safe side, and nothing real was frozen.
+- **Real news is rarely confirmed REAL** (4 of 24). With no verdict, the Clock keeps its own default: Midnight for 180 s, then paced exits. That's the safe side, and nothing real was frozen.
 - **Free model tiers run out.** Judge A's Gemini quota ran out during the campaign, and the server shared that key. A judge without its model abstains: two judges must then agree, and nothing loosens.
 - **Base Sepolia gets the Clock through two relays.** The Bloxchain accounts can't read Hedera.
   - **The attester, on the server:** every swap needs its 30 s "Clock is at Dawn" proof. At Midnight, or if the attester is down, swaps stop by themselves: 14 s after the strike on the run with the server's attester (`docs/DEPLOYMENTS.md`).

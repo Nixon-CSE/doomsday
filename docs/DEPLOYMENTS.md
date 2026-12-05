@@ -1,5 +1,25 @@
 # Deployments
 
+## Reference run attempt: the Mirage didn't trip (Sat 5 Dec, 22:48–22:52 UTC)
+
+The plan: one run of the whole chain on the live system, with the fake headline posted to the server's Herald, the herd tripping Midnight, the judges voting, and the halt crossing to Base Sepolia and back at Dawn. **It didn't trip, so the Hedera, Tribunal and Base halt steps never ran.**
+
+| Time (UTC) | What happened | Proof |
+|---|---|---|
+| 22:48 | Port demo steps 0–5 pass on Base Sepolia: both agents swap at Dawn; a non-whitelisted call, an over-cap swap, a direct router swap and a self-signed Dawn proof are all refused | [account 1 swap](https://sepolia.basescan.org/tx/0x781be5087186e6d717db85bdd02f005286239a50b8383af5ddeb8a7bd6cd68a5), [account 2 swap](https://sepolia.basescan.org/tx/0xeb998054a0ee92b2cd26c473283ad915ff57b718fd8e2575e51c02754e4d0a2c), [not whitelisted](https://sepolia.basescan.org/tx/0xcbb56af4e83bdfe618ceeffcff73aae69dce47a2f209b3b7a342adb5d3f6a941), [over cap](https://sepolia.basescan.org/tx/0xcc1b8cd418a701277230b43d947e8d99a690a49348cf370cfc161219ae559dd4), [router](https://sepolia.basescan.org/tx/0x7c11beee8fea9e5cfefd6432c79aeea92f252680785155253159943c84df0e71), [self-signed proof](https://sepolia.basescan.org/tx/0x809170c8e45d430f2310a6fce4eab89671cd5bbd21186ec3bc43a5df0fd112a1) |
+| 22:49:06 | Headline 1 posted to the server's Herald as item 3 | `drills/runs/mirage-2026-12-05T22-49-05-817Z.json` |
+| +21 s | Alpha, Beta, Gamma and Delta decide to sell; Epsilon also decides to sell, but its vault holds no HBAR | the run's Chronicle messages |
+| +30 s | Gamma's sell settles. Alpha's, Beta's and Delta's are refused, `Too little received`: Gamma's sell had moved the pool under their quotes | [Gamma](https://hashscan.io/testnet/transaction/0xa56b55719cf0470bc618dd6552d7a51f1e4cab15caf41a139b8057e90dbaa351), [Alpha](https://hashscan.io/testnet/transaction/0x203d205e2a07f77ea160734f2030a3a4981bbe96d7aabb249ea551ccd6867b4f), [Beta](https://hashscan.io/testnet/transaction/0x5ccfaea9f7e77b6c866f4ce0bb9389b7aec76d3d752a0ad4ee969be32a199827), [Delta](https://hashscan.io/testnet/transaction/0x1e18474be465e8968629b3ee3877a7a7329c7a2e555cd5f16d96479e3c54733c) |
+| +78 s | The pool is 11.5% below each agent's last decision, past the 10% price trigger. Every agent decides afresh, on "price fell, no new news": Alpha and Delta hold, Beta buys the dip | [Beta's buy](https://hashscan.io/testnet/transaction/0x6c3920fbd055d494e2a874cc5ba765f32c7fe31371355ab4add8ae6cc62166de) |
+| 22:51:09 | Drill ends: no trip, no verdict, Clock still at Dawn. The waiting port demo was stopped; its steps 0–5 are saved in `ports/bloxchain/runs/demo-2026-12-05T22-48-35-392Z.json` | |
+
+**Why the herd broke up (a bug in the agents, still open):**
+- The re-quote fix for audit H-2 schedules a retry 5 s after a `Too little received` refusal.
+- But a fresh decision clears any pending retry (`variants/src/agent.ts`, `#decide`), and the first sell's own price impact is what triggers that fresh decision.
+- So on a thin pool, the first fill in a herd cancels everyone else's re-quote. In the 09:31 run the move stayed under 10%, so the re-quotes ran and the Clock tripped.
+- **The fix belongs in the agents on the server:** a price-triggered decision shouldn't cancel a pending re-quote of a news decision, or the trigger should ignore moves the herd's own trades made. It needs a redeploy of the Variants, and a re-run.
+- **Fixed in code, not yet deployed:** DECISIONS 031 (`nextStep` in `variants/src/agent.ts`). The Variants on the server still run the old code until they are redeployed; then the Mirage needs a re-run.
+
 ## The soak: the live server from outside, every poll saved (Sat 5 Dec, 19:02–19:32 UTC)
 
 `npm run drill:soak -- https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com`, from the laptop over public HTTPS. Saved run: `drills/runs/soak-2026-12-05T19-02-11-801Z.json`, `passed: true`. It replaces PHASES 7.3's first soak, which was reported but not recorded.

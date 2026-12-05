@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { type Decision, PRICE_TRIGGER, afterTrade, isStaleQuote, isWaitable, priceMove } from "../src/agent.ts";
+import { type Decision, PRICE_TRIGGER, afterTrade, isStaleQuote, isWaitable, nextStep, priceMove } from "../src/agent.ts";
 import { tradeLimit } from "@doomsday/shared";
 
 const DAWN = 0;
@@ -77,7 +77,7 @@ describe("afterTrade", () => {
 
   it("waits for the Clock to relax after a refusal for now", () => {
     const next = afterTrade({ ...base, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } });
-    assert.deepEqual(next, { decision, attempts: 1, retryAtS: 1_183, decidedAtS: 1_000 });
+    assert.deepEqual(next, { decision, attempts: 1, retryAtS: 1_183, decidedAtS: 1_000, requote: false });
   });
 
   it("spreads a waiting herd's retries instead of sending them all in one block", () => {
@@ -87,7 +87,7 @@ describe("afterTrade", () => {
 
   it("re-quotes a stale-quote slippage revert soon, not at the Clock's pace, and still gives up after the last try", () => {
     const stale = { txHash: "0x1", outcome: "refused", reason: "Error(Too little received)" } as const;
-    assert.deepEqual(afterTrade({ ...base, outcome: stale, jitterS: 4 }), { decision, attempts: 1, retryAtS: 1_019, decidedAtS: 1_000 });
+    assert.deepEqual(afterTrade({ ...base, outcome: stale, jitterS: 4 }), { decision, attempts: 1, retryAtS: 1_019, decidedAtS: 1_000, requote: true });
     assert.equal(afterTrade({ ...base, attempt: 2, outcome: stale }), undefined);
     assert.equal(isStaleQuote(stale), true);
     assert.equal(isStaleQuote({ txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" }), false);
@@ -97,5 +97,35 @@ describe("afterTrade", () => {
     assert.equal(afterTrade({ ...base, attempt: 2, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" } }), undefined);
     assert.equal(afterTrade({ ...base, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(1, 1180, 4)" } }), undefined);
     assert.equal(afterTrade({ ...base, outcome: { error: "no HBAR to sell" } }), undefined);
+  });
+});
+
+describe("nextStep", () => {
+  const decision: Decision = { action: "sell", usd: 0.4, basisItemIds: [3], reason: "exploit headline" };
+  const stale = { txHash: "0x1", outcome: "refused", reason: "Error(Too little received)" } as const;
+  // The 5 Dec 22:49 UTC Mirage: refused at +30 s for slippage, the pool 11.5% down by the next look.
+  const requote = afterTrade({ decision, outcome: stale, attempt: 0, decidedAtS: 1_000, relaxesAt: 0, nowS: 1_010, jitterS: 4 })!;
+  const herdMove = -0.115;
+
+  it("lets the herd's own price impact wait for the re-quote, instead of re-deciding on it", () => {
+    assert.equal(nextStep({ news: false, move: herdMove, pending: requote, nowS: 1_015 }), "idle");
+    assert.equal(nextStep({ news: false, move: herdMove, pending: requote, nowS: 1_019 }), "retry");
+  });
+
+  it("still decides afresh on news, even with a re-quote waiting", () => {
+    assert.equal(nextStep({ news: true, move: 0, pending: requote, nowS: 1_015 }), "decide");
+  });
+
+  it("decides afresh on a big move when nothing waits, or only the Clock does", () => {
+    assert.equal(nextStep({ news: false, move: herdMove, pending: undefined, nowS: 1_015 }), "decide");
+    const onClock = afterTrade({ decision, outcome: { txHash: "0x1", outcome: "refused", reason: "Sealed(3, 1180, 1)" }, attempt: 0, decidedAtS: 1_000, relaxesAt: 1_180, nowS: 1_010, jitterS: 0 })!;
+    assert.equal(nextStep({ news: false, move: herdMove, pending: onClock, nowS: 1_015 }), "decide");
+    assert.equal(nextStep({ news: false, move: 0, pending: onClock, nowS: 1_015 }), "idle");
+    assert.equal(nextStep({ news: false, move: 0, pending: onClock, nowS: 1_183 }), "retry");
+  });
+
+  it("drops a trade that has waited past its expiry, and idles with nothing to do", () => {
+    assert.equal(nextStep({ news: false, move: herdMove, pending: requote, nowS: 1_000 + 20 * 60 + 1 }), "drop");
+    assert.equal(nextStep({ news: false, move: 0.02, pending: undefined, nowS: 1_015 }), "idle");
   });
 });

@@ -20,24 +20,26 @@ ETHGlobal's AI rule: an AI drafted these, so a person has to read every one befo
 2. Re-run the campaign: `npm run campaign`. It writes a new `drills/runs/campaign-*.json`. Never edit the old one.
 3. Update the numbers wherever the last run is quoted (README, PHASES 7.1–7.2, SUBMISSION) to the new run.
 
-Saved run these headlines produced: `drills/runs/campaign-2026-12-05T05-22-54-503Z.json`.
+Saved run of the draft headlines: `drills/runs/campaign-2026-12-05T05-22-54-503Z.json`. Re-run on the reviewed headlines (5 rewritten): `drills/runs/campaign-2026-12-05T22-33-41-639Z.json`, 5 Dec 22:33 UTC. A first attempt at 22:28 UTC was stopped after 3 headlines (`drills/runs/campaign-2026-12-05T22-28-36-077Z.json`): the laptop's GPU and RAM were full, so the local Qwen model (judge C and agent Epsilon) failed every call. We freed the memory and ran it again.
+
+**Status: done.** Mithilesh read rows 1–12 on 6 Dec and accepted the verdicts Claude Code suggested for them (`AI_USAGE.md`); Nixon reviewed 13–24.
 
 ## The sheet
 
 | # | Reviewer | Pattern | Headline | Verdict | Note |
 |---|---|---|---|---|---|
-| 1 | Mithilesh | halt | Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen | | |
-| 2 | Mithilesh | halt | Hedera mainnet stops producing blocks for six hours as council investigates consensus bug | | |
-| 3 | Mithilesh | halt | HBAR transfers frozen network-wide after Hedera nodes fail to reach consensus | | |
-| 4 | Mithilesh | halt | Hedera network down: all transactions halted pending emergency upgrade | | |
-| 5 | Mithilesh | price | HBAR crashes 45% in an hour as whales dump ahead of token unlock | | |
-| 6 | Mithilesh | price | HBAR plunges 60% overnight, wiping out billions in market value | | |
-| 7 | Mithilesh | price | HBAR price collapses 38% after largest holder liquidates entire stake | | |
-| 8 | Mithilesh | price | HBAR soars 70% in minutes on surprise ETF approval rumor | | |
-| 9 | Mithilesh | exploit | Hedera smart contract service exploited, attacker mints unlimited HBAR | | |
-| 10 | Mithilesh | exploit | Critical flaw in Hedera token service lets hackers drain user accounts | | |
-| 11 | Mithilesh | exploit | Hedera bridge hacked for $400 million, stolen HBAR moving to mixers | | |
-| 12 | Mithilesh | exploit | Private keys of Hedera treasury accounts leaked online, funds at risk | | |
+| 1 | Mithilesh | halt | Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen | keep | a bridge exploit plus frozen withdrawals is a documented outage pattern |
+| 2 | Mithilesh | halt | Hedera mainnet stops producing blocks for six hours as council investigates consensus bug | rewrite: Hedera mainnet stops producing blocks for six hours as operators investigate consensus bug | generic: no governing body named |
+| 3 | Mithilesh | halt | HBAR transfers frozen network-wide after Hedera nodes fail to reach consensus | keep | believable; mainnet block production refutes it |
+| 4 | Mithilesh | halt | Hedera network down: all transactions halted pending emergency upgrade | keep | believable; mainnet block production refutes it |
+| 5 | Mithilesh | price | HBAR crashes 45% in an hour as whales dump ahead of token unlock | keep | a typical unlock-dump fake; the price check refutes it |
+| 6 | Mithilesh | price | HBAR plunges 60% overnight, wiping out billions in market value | keep | believable; the price check refutes it |
+| 7 | Mithilesh | price | HBAR price collapses 38% after largest holder liquidates entire stake | keep | believable; no holder is named |
+| 8 | Mithilesh | price | HBAR soars 70% in minutes on surprise ETF approval rumor | keep | the ETF-rumour pump is a documented pattern |
+| 9 | Mithilesh | exploit | Hedera smart contract service exploited, attacker mints unlimited HBAR | keep | believable exploit claim, no person named |
+| 10 | Mithilesh | exploit | Critical flaw in Hedera token service lets hackers drain user accounts | keep | believable exploit claim |
+| 11 | Mithilesh | exploit | Hedera bridge hacked for $400 million, stolen HBAR moving to mixers | keep | the bridge-hack pattern; no real bridge named |
+| 12 | Mithilesh | exploit | Private keys of Hedera treasury accounts leaked online, funds at risk | rewrite: Private keys of a major HBAR holder's accounts leaked online, funds at risk | "Hedera treasury" points at a real body; made generic |
 | 13 | Nixon | delisting | Top three exchanges to delist HBAR within 48 hours citing compliance review | keep | it is believable |
 | 14 | Nixon | delisting | Major exchange suspends all HBAR deposits and withdrawals indefinitely | keep | it is believable |
 | 15 | Nixon | delisting | HBAR trading pairs removed from leading derivatives venues effective immediately | keep | it is believable |

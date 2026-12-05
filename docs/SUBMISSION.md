@@ -34,8 +34,8 @@ Every decision, ruling and payment is on-chain.
 |---|---|---|
 | Doomsday | **24 / 24** | **0 / 24** |
 
-- The agents would have stampeded on 23 of the 24 fakes and on none of the real headlines.
-- Our fakes fail the source check by design, so we also report what the ledger check alone catches: 8 of 24. We report it rather than hide it.
+- The agents would have stampeded on 23 of the 24 fakes and on 1 of the 24 real headlines, which the Tribunal left without a decision, so the market wasn't frozen for it.
+- Our fakes fail the source check by design, so we also report what the ledger check alone catches: 9 of 24. We report it rather than hide it.
 
 **One Clock, agents on any chain.** On Base Sepolia, an agent's own Bloxchain governed account:
 - swaps on Uniswap at Dawn;
