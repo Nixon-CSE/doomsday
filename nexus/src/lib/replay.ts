@@ -80,9 +80,14 @@ export function prepareRun(id: string, raw: RawRun): Run {
 
 const upTo = (run: Run, t: number) => run.events.filter((e) => e.atS <= t);
 
+function lastWhere<T>(xs: readonly T[], ok: (x: T) => boolean): T | undefined {
+  for (let i = xs.length - 1; i >= 0; i--) if (ok(xs[i] as T)) return xs[i];
+  return undefined;
+}
+
 /** The Clock's state at t, and when it next relaxes (0 at Dawn). */
 export function stateAt(run: Run, t: number, rules: Pick<Rules, "relaxStep">): { state: State; relaxesAt: number } {
-  const raised = upTo(run, t).findLast((e) => e.name === "Raised");
+  const raised = lastWhere(upTo(run, t), (e) => e.name === "Raised");
   if (!raised) {
     const first = run.events.find((e) => e.name === "Reported")?.args.state as State | undefined;
     return { state: first ?? "Dawn", relaxesAt: 0 };
@@ -208,7 +213,7 @@ export function timeline(run: Run, rules: Pick<Rules, "relaxStep">, maxGap = 2.5
     segments.push({ from, gap, start: played, length });
     played += length;
   }
-  const find = (p: number) => segments.findLast((s) => s.start <= p);
+  const find = (p: number) => lastWhere(segments, (s) => s.start <= p);
   return {
     duration: played + tail,
     toRun(p) {
