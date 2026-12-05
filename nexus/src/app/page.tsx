@@ -13,6 +13,7 @@ import { gsapReady } from "@/components/landing/motion";
 import { Story } from "@/components/landing/Story";
 import { TopBar } from "@/components/landing/TopBar";
 import type { JudgeTone, RimLabel, Stage } from "@/components/pool/PoolScene";
+import { SceneBoundary } from "@/components/pool/SceneBoundary";
 import { AGENTS, agentKey } from "@/lib/agents";
 import { type Hearing, hearingOf } from "@/lib/council";
 import { type Frame, liveFrame, replayFrame } from "@/lib/frame";
@@ -280,7 +281,9 @@ export default function Nexus() {
   return (
     <>
       <Loader show={!booted} steps={steps} />
-      <PoolScene stage={stage} labels={labels} judges={judges.length === 3 ? judges : [toneOf("STANDBY"), toneOf("STANDBY"), toneOf("STANDBY")]} />
+      <SceneBoundary>
+        <PoolScene stage={stage} labels={labels} judges={judges.length === 3 ? judges : [toneOf("STANDBY"), toneOf("STANDBY"), toneOf("STANDBY")]} />
+      </SceneBoundary>
       <TopBar state={frame?.state} mode={frame?.mode ?? "live"} active={SECTIONS[active] ?? "top"} go={go} />
       <motion.main className="relative z-10" initial={{ opacity: 0 }} animate={booted ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 0.5 }}>
         <Hero ready={booted} state={view.clock?.state} go={go} />
