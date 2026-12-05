@@ -104,12 +104,12 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
   - Bloxchain's whitelist bounds the target and function; CappedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage (DECISIONS 027);
-  - the Builder Feedback Form is filled in. **[TODO N: paste and edit `docs/BLOXCHAIN-FEEDBACK.md` into the form, then keep this line.]**
+  - the Builder Feedback Form is filled in (5 Dec, from the points in `docs/BLOXCHAIN-FEEDBACK.md`).
 
 ## Before submitting (PHASES 8.6)
 
 - [ ] Every link in the README and this file opened while logged out, including https://doomsday-nexus.vercel.app on a phone.
 - [ ] The `TODO N` lines in the README and here resolved.
 - [ ] The video uploaded: 2–4 min, ≥ 720p, your own voice.
-- [ ] The Bloxchain feedback form filled in.
+- [x] The Bloxchain feedback form filled in.
 - [ ] `hackathon-helper`'s `validate-submission` run.
