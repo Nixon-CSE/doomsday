@@ -24,11 +24,24 @@
     "role batch: agent role, agent wallet, swap + approve grants": "https://sepolia.basescan.org/tx/0x6ce3d40d097d76f55c48fd437a47f10a89ad17d94afbf5ba2996426b436fa236",
     "account approves router for dRISK": "https://sepolia.basescan.org/tx/0x06d5ed3a00ba2826442dd089a5634d6c0c399f98eec710fece37a70e9f19fed6",
     "account approves router for dUSD": "https://sepolia.basescan.org/tx/0xd697507d8cde0004367cd4feaf50ec13143b0e6a544a0b88662255fde3655b4f",
-    "role batch 13: 1 actions (agent role, wallet, grants)": "https://sepolia.basescan.org/tx/0x29c1d6ad5128587b21998ac7a563911003923c295c4c323d46f6d0f3f6bd8a6a"
+    "role batch 13: 1 actions (agent role, wallet, grants)": "https://sepolia.basescan.org/tx/0x29c1d6ad5128587b21998ac7a563911003923c295c4c323d46f6d0f3f6bd8a6a",
+    "deploy CappedSwap": "https://sepolia.basescan.org/tx/0x41be0d0f961fa6d6ed9a54ccc2f1194e70e9cc990d22881eb42c065052d52de3",
+    "guard batch: register DOOMSDAY_CAPPED_SWAP, whitelist CappedSwap, unlist the router": "https://sepolia.basescan.org/tx/0xa6bdf63566c5a2e2a619001856f47ba3d59c4ab264acf8f5d9712ee83d2e7673",
+    "role batch: agent signs capped swap, broadcaster submits capped swap, remove agent's router swap, remove broadcaster's router swap": "https://sepolia.basescan.org/tx/0xacc2d2c71ea2a25c05efbd843f32de749917bd3249b7812bbe092f55863d4370",
+    "account approves CappedSwap for dRISK": "https://sepolia.basescan.org/tx/0xba11450152e3863cdf34ecd11b341bd291eab5e271df0d646f0e72d7ba86673e",
+    "account revokes the router's dRISK allowance": "https://sepolia.basescan.org/tx/0x0c3cd37d6ea631ad1593e42a94700433bb8bebfe7f62b9109783b8d4dd6ddc07",
+    "account approves CappedSwap for dUSD": "https://sepolia.basescan.org/tx/0xbd1516362e5719c2fc3fc768256e786eac39e62b76859ac7d3b5e0e5b5dc974e",
+    "account revokes the router's dUSD allowance": "https://sepolia.basescan.org/tx/0xdaa0763020422f46fe437c1026e495a93046be350e0795314e05bddbc87e257e"
   },
   "tokens": {
     "risk": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
     "usd": "0x08770b905cbd536fe10de73e8f355ebb799def4d"
   },
-  "pool": "0x5D9A15fC4BCDD96A5A03162846814c932a0208cA"
+  "pool": "0x5D9A15fC4BCDD96A5A03162846814c932a0208cA",
+  "cappedSwap": "0x5f1cc06ec8125b768698bb390161b73ea11114a9",
+  "caps": {
+    "perSwap": "25",
+    "perWindow": "100",
+    "windowSeconds": 3600
+  }
 }

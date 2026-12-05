@@ -244,6 +244,9 @@ export interface Outcome {
   gasUsed: string;
 }
 
+/** Decoded error args hold bigints (a cap, an amount); the run record is JSON, so they go as strings. */
+const plain = (args: unknown): unknown => JSON.parse(JSON.stringify(args ?? null, (_k, v: unknown) => (typeof v === "bigint" ? v.toString() : v)));
+
 // A refused call can't be estimated (estimation reverts), and we want it mined as evidence.
 const FIXED_GAS = 900_000n;
 
@@ -259,14 +262,14 @@ export async function execute(signed: MetaTransaction): Promise<Outcome> {
     // Outer success can hide an inner failure: a CappedSwap cap, say, reverts inside the account.
     const failed = readInnerOutcomes(receipt, { address: account, abi: cappedSwapAbi }).find((o) => o.statusName !== "COMPLETED");
     if (!failed) return { ...base, settled: true };
-    return { ...base, settled: false, refusedBy: "target", error: failed.failure?.errorName ?? failed.statusName, args: failed.failure?.args };
+    return { ...base, settled: false, refusedBy: "target", error: failed.failure?.errorName ?? failed.statusName, args: plain(failed.failure?.args) };
   }
   const input = (await client.getTransaction({ hash: sent.hash })).input;
   const why = await client
     .call({ account: broadcaster.address, to: account, data: input, blockNumber: receipt.blockNumber - 1n })
     .then(() => undefined)
     .catch((err: unknown) => explainError(err));
-  return { ...base, settled: false, refusedBy: "account", error: why?.errorName ?? "unknown", args: why?.args };
+  return { ...base, settled: false, refusedBy: "account", error: why?.errorName ?? "unknown", args: plain(why?.args) };
 }
 
 /** Whether `role` currently holds a grant on `selector` on the account. */

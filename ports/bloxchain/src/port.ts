@@ -226,8 +226,12 @@ async function ensurePool(d: Deployment, tokens: { risk: Address; usd: Address }
   return pool;
 }
 
-const artifactOf = (name: string) =>
-  JSON.parse(readFileSync(resolve(REPO_ROOT, `contracts/out/${name}.sol/${name}.json`), "utf8")) as { abi: Abi; bytecode: { object: Hex } };
+/** A Foundry build artifact. `forge lint` rewrites them without bytecode, hence the check. */
+function artifactOf(name: string): { abi: Abi; bytecode: { object: Hex } } {
+  const artifact = JSON.parse(readFileSync(resolve(REPO_ROOT, `contracts/out/${name}.sol/${name}.json`), "utf8")) as { abi: Abi; bytecode?: { object: Hex } };
+  if (!artifact.bytecode?.object) throw new Error(`contracts/out has no ${name} bytecode: run forge build in contracts/`);
+  return { abi: artifact.abi, bytecode: artifact.bytecode };
+}
 
 /** CappedSwap for this pool (contracts/src/port): no owner, holds nothing, so the owner EOA just deploys it. */
 async function deployCappedSwap(d: Deployment, tokens: { risk: Address; usd: Address }): Promise<Address> {
@@ -258,6 +262,15 @@ async function fundAccount(d: Deployment, tokens: { risk: Address; usd: Address 
   }
   const gas = await client.getBalance({ address: broadcaster.address });
   if (gas < BROADCASTER_FLOAT / 2n) {
+    // Testnet ETH comes from faucets, so the owner may not hold the top-up. The broadcaster can still
+    // send whatever its balance covers; say so rather than stop setup over it.
+    const spare = await client.getBalance({ address: owner.address });
+    if (spare < BROADCASTER_FLOAT) {
+      return log.warn("broadcaster is low and the owner can't top it up: fund either from a Base Sepolia faucet", {
+        broadcaster: formatEther(gas),
+        owner: formatEther(spare),
+      });
+    }
     const hash = await ownerWallet.sendTransaction({ account: owner, chain, to: broadcaster.address, value: BROADCASTER_FLOAT - gas });
     await client.waitForTransactionReceipt({ hash });
     d.txs["fund broadcaster"] = basescan(hash);
