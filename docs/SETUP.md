@@ -40,7 +40,7 @@ cp .env.example .env && chmod 600 .env       # then fill it in (section 3)
 - Gemini: Google AI Studio, in a project of your own.
 - Groq: console.groq.com.
 
-Both go in `.env` as `GEMINI_API_KEY` and `GROQ_API_KEY`.
+Both go in `.env` as `GEMINI_API_KEY` and `GROQ_API_KEY`. The server can have keys of its own, so tests never spend the live judges' quota: `SERVER_GEMINI_API_KEY` and `SERVER_GROQ_API_KEY` (`deploy/README.md`).
 
 **Hedera and Base Sepolia keys depend on the work.** Nixon shares only what's needed:
 

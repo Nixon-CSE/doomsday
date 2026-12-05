@@ -104,7 +104,7 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
   - Bloxchain's whitelist bounds the target and function; CappedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage (DECISIONS 027);
-  - the Builder Feedback Form is filled in. **[TODO N: fill it in, then keep this line.]**
+  - the Builder Feedback Form is filled in. **[TODO N: paste and edit `docs/BLOXCHAIN-FEEDBACK.md` into the form, then keep this line.]**
 
 ## Before submitting (PHASES 8.6)
 
