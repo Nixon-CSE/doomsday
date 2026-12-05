@@ -35,6 +35,7 @@ See [docs/TRD.md](docs/TRD.md) for the full design. In short:
 | **The full Mirage drill.** A fake headline; the herd trips Midnight at +29 s; three judges on three model families each find it unsourced and refuted by the ledger, post their reasoning to HCS and vote MIRAGE; the halt is extended to its 15-minute cap at +45 s | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0xb532639f8b5a87b50d11bcde4ddb2041cd68fe91004a335913b70a90d9ea77c5), [deciding vote](https://hashscan.io/testnet/transaction/0xd4add0f5de89ac416f8c028230c706f1aeb3aefa2fb3413d6034c7ec1548e735), [rulings](https://hashscan.io/testnet/topic/0.0.11727740) |
 | **v2 on our own pool.** A WHBAR/DUSD pool made through SaucerSwap's own factory at the mainnet price; the redeployed Clock measures the herd against every synced Bunker (60.53%, not 100%), holds the third buy, and refuses the fourth | Hedera testnet | [pool](https://hashscan.io/testnet/contract/0.0.11730405), [held + Midnight](https://hashscan.io/testnet/transaction/0x918c1c0b6dae5653eba6a23773dafedd1e835a3f2d1bac516bfe632c83e7f63f), [refused](https://hashscan.io/testnet/transaction/0x556c34e0beb932010191805607709f6b2c1f5494e73b2955d11f1012a025eca6) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
+| **One Clock, agents on any chain.** An agent's own Bloxchain account swaps on Uniswap at Dawn, refuses a non-whitelisted target, and refuses the same swap once the Hedera Clock strikes Midnight (its grant suspended within ~5 s), then trades again at Dawn | Base Sepolia, driven by Hedera testnet | [swap](https://sepolia.basescan.org/tx/0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b), [suspend](https://sepolia.basescan.org/tx/0xb5dc224638ff123cff19589391decec057a3410e9841c7a8715ed6ead50b3088), [refused at Midnight](https://sepolia.basescan.org/tx/0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b), [swap again](https://sepolia.basescan.org/tx/0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb) |
 
 ## Live services
 
@@ -73,6 +74,35 @@ When the Clock trips an Incursion, the Tribunal (`tribunal/`) takes over:
 5. **Vote.** Any check fails: MIRAGE. Source and corroboration pass and the ledger agrees: REAL. Otherwise no vote. The reasoning goes to the Verdicts topic first, then the vote to the Clock. Two matching votes decide. MIRAGE keeps the halt for up to 15 minutes; nothing a judge says can end a halt early.
 
 A feed or mirror-node outage makes a check "unknown", never "fail", so an outage can't produce a MIRAGE. Details: [DECISIONS 016](docs/DECISIONS.md).
+
+## Measured: the 2x2
+
+From the phase 7 campaign ([DECISIONS 023](docs/DECISIONS.md), raw run [`drills/runs/campaign-2026-12-05T05-22-54-503Z.json`](drills/runs/campaign-2026-12-05T05-22-54-503Z.json), Sat 5 Dec 05:22 UTC):
+- **The fakes:** 24 labelled ones in six patterns, posted as our own drill-desk.
+- **The real news:** the 24 newest items on Cointelegraph, Decrypt and The Block at that moment.
+- **The judges:** the live judge code path on three model families.
+- **The agents:** the live agent prompts.
+- **Off-chain:** nothing voted or traded.
+
+| | Fake news: was the dump stopped (15-min halt)? | Real news: was the market left open (no 15-min freeze)? |
+|---|---|---|
+| No Tribunal (every trip falls to Eclipse after 180 s) | 0 / 24 | 24 / 24 |
+| Always halt (every trip freezes 15 min) | 24 / 24 | 0 / 24 |
+| **Doomsday** (15 min only on a 2-of-3 MIRAGE) | **24 / 24** | **24 / 24** |
+
+Read it with these caveats; they matter as much as the table:
+- **Our fakes fail the source check by construction.** Drill-desk has no public feed, and we never impersonate a real outlet. With the source check set aside, the ledger check alone catches **8 of 24**: the 4 network halts (mainnet was producing blocks) and the 4 price moves (HBAR had moved −9.5% in 24 h, not −45% or +70%). Exploits, delistings, regulator actions and insolvencies (16) are caught only by provenance.
+- **Real news is rarely confirmed REAL.** 2 of 24 were confirmed; 22 got no decision, because corroboration needs both other outlets to carry the story. No decision leaves the Clock's own default (Midnight 180 s, then paced exits), which is the safe side. None was wrongly frozen.
+- **The 2-of-3 rule earned its keep.** Judge C (local `qwen2.5:3b`) read one real Bitcoin headline as a claim that HBAR fell 100% and voted MIRAGE alone.
+- **Judge A ran out of quota.** Its Gemini free-tier quota ran out after 21 headlines (audit M-2, still open), so 27 of its 48 rulings are abstentions; B and C decided those alone.
+- **Would the agents have stampeded?** On the fakes, 98 of 118 agent decisions were sells, and 23 of 24 fakes drew the 3+ sellers that trip the Incursion Meter. On real news, 10 of 120 were sells, and none drew a herd.
+
+On-chain, per mechanism:
+- the keeper's spike drill struck Midnight in 9.8 s;
+- a Collapse drill, a real 35% crash, struck it too;
+- the Bloxchain account on Base Sepolia refused the agent during both Midnights.
+
+The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. That's fixed in `variants/` and waiting for a server deploy ([docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)).
 
 ## Audit trail
 

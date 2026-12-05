@@ -1,5 +1,34 @@
 # Deployments
 
+## Base Sepolia: the Bloxchain port, driven by the Hedera Clock (PHASES 6.1, Sat 5 Dec, ~10:30–10:50 IST)
+
+Code: `ports/bloxchain/` (`npm run port -- setup | swap | stray | watch | demo`). Design: DECISIONS 022. Addresses and setup transactions: `ports/bloxchain/base-sepolia.json`. Saved run: `ports/bloxchain/runs/demo-2026-12-05T05-05-12-017Z.json`.
+
+| What | Address |
+|---|---|
+| Official BasicAccount (from the 1.3 spike) | [`0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5`](https://sepolia.basescan.org/address/0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5) |
+| Agent wallet (runtime role `DOOMSDAY_AGENT`, max 1 wallet) | [`0x740851c13457c1699b63354358E9768f61bA4A8c`](https://sepolia.basescan.org/address/0x740851c13457c1699b63354358E9768f61bA4A8c) |
+| Uniswap v3 SwapRouter02, the one whitelisted swap target (checked on-chain: factory `0x4752…aD24`, WETH9 `0x4200…0006`) | [`0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4`](https://sepolia.basescan.org/address/0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4) |
+| dRISK / dUSD test tokens (DrillToken, 1M each to the owner) | [`0x2fdf…8bb1`](https://sepolia.basescan.org/address/0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1), [`0x0877…ef4d`](https://sepolia.basescan.org/address/0x08770b905cbd536fe10de73e8f355ebb799def4d) |
+
+Setup came first: the pool at 1:1 with 100k a side, full range, and 1,000 of each token to the account. Then one guard batch (register `exactInputSingle` and `approve`, whitelist the router and both tokens), role batches, and the owner-signed router approvals. Two failures along the way, both kept in the code comments:
+- The first guard batch ran out of gas (970,975 of 1,000,000, [`0xaee66d71…97ec`](https://sepolia.basescan.org/tx/0xaee66d719080a16191fc8b9f874acf2c1648b7f68397206e193d2b09d2bc97ec)). Batch gas now scales with the action count.
+- The agent's first swap was refused `SignerNotAuthorized`, because the agent also needs a grant on the `requestAndApproveExecution` handler. It was granted in [`0x29c1d6ad…8a6a`](https://sepolia.basescan.org/tx/0x29c1d6ad5128587b21998ac7a563911003923c295c4c323d46f6d0f3f6bd8a6a).
+
+**The four "done when" steps of `docs/TEAMMATE.md`, against the live Hedera Clock (`demo`, `result: ok`):**
+
+| Step (UTC) | Hedera Clock | What happened on Base Sepolia | Tx |
+|---|---|---|---|
+| 1 · 05:05:16 | Dawn | Agent-signed swap of 10 dUSD → dRISK through the account: **settled** (655,113 gas) | [`0xdd0bcebd…f27d`](https://sepolia.basescan.org/tx/0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d) |
+| 2 · 05:05:19 | Dawn | The same signed call aimed at the position manager (not whitelisted): **refused `TargetNotWhitelisted(0x27F9…faA2, 0x04e45aaf)`** | [`0xca81c907…6b1b`](https://sepolia.basescan.org/tx/0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b) |
+| — · 05:05:48 | **Midnight**, struck by the keeper on a 45% spike (`npm run drill:spike`) | | [HashScan `0xd9432aa1…4184`](https://hashscan.io/testnet/transaction/0xd9432aa1cbec044016c135808fc338a577a9738b0358d30d5fef7455cab04184) |
+| 3a · 05:05:53 | Midnight | Watcher: owner-signed role batch removes the agent's swap grant | [`0xb5dc2246…3088`](https://sepolia.basescan.org/tx/0xb5dc224638ff123cff19589391decec057a3410e9841c7a8715ed6ead50b3088) |
+| 3b · 05:05:56 | Midnight | The same swap: **refused by the account, `SignerNotAuthorized(0x7408…4A8c)`** (DECISIONS 022: D5 guessed `NoPermission`) | [`0xfd06d240…cb4b`](https://sepolia.basescan.org/tx/0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b) |
+| 4a · 05:18:55 | Dawn again | Watcher restores the grant | [`0xf4675cb4…09eb`](https://sepolia.basescan.org/tx/0xf4675cb47515c715317c31c1be6797e39e0d64e8bdf37d0407f8dcec012609eb) |
+| 4b · 05:18:58 | Dawn | The swap: **settled** again (630,299 gas) | [`0x5f5bb6a0…1dbb`](https://sepolia.basescan.org/tx/0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb) |
+
+From Midnight on Hedera to the suspension on Base Sepolia took about 5 s (a 15 s poll, then one batch). What it doesn't prove: the whitelist doesn't bound the amount or the recipient (DECISIONS 022). The screen recording of these steps is still to do, for the video.
+
 ## Hedera testnet v2, on our own drill pool (Fri 4 Dec 2026, ~20:45 IST, H22) — current
 
 The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2.8a), a per-token Exit Hatch (2.8b) and vote counts in `votesFor` (2.8c). It runs on a SaucerSwap V2 pool of our own. The addresses are in `contracts/deployments/hedera-testnet.json`; the pool and its token are in `contracts/deployments/drill-pool.json`.
