@@ -99,6 +99,7 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - **The agent's own account refuses, not our code.**
   - Each agent has an official BasicAccount on Base Sepolia, minted by the official BasicFactory, using `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0.
   - The agent holds a runtime role that may sign exactly one call: `swapExactIn` on CappedSwap, our swap contract with one pool, output back to the account and a cap per swap and per hour. Nobody may submit the router's own swap any more (DECISIONS 027).
+- **A fleet on one Clock.** Two official BasicAccounts, each with its own agent key and role. One Hedera Midnight halts both; Dawn restores both (DECISIONS 028).
 - **The governance comes from another chain.** A watcher reads the Hedera Clock. At Midnight, an owner-signed role batch withdraws the agent's grant; at Dawn it restores it. The account then reverts the agent's swap with `SignerNotAuthorized(agent)`.
 - **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, the suspension, `SignerNotAuthorized` at Midnight, and the restored swap (`docs/DEPLOYMENTS.md`).
 - **The edges, stated honestly:**
