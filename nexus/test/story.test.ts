@@ -38,7 +38,7 @@ describe("storyOf, the landing page's story from the 17:11 Mirage run", () => {
 describe("looks", () => {
   it("has a shot for every chapter, and holds a shot for the first half of its section", () => {
     const looks = CHAPTERS.map((c) => SHOTS[c]);
-    assert.equal(looks.length, 6);
+    assert.equal(looks.length, 7);
     assert.deepEqual(lookAt(looks, 2, 0.3), SHOTS.herd);
     assert.equal(lookAt(looks, 2, 1).gate, SHOTS.midnight.gate);
     assert.deepEqual(lookAt(looks, 9, 0.5), SHOTS.proof);

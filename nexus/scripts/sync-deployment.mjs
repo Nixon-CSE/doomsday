@@ -42,3 +42,16 @@ const replays = Object.fromEntries(
 );
 writeFileSync(new URL("../src/replays.json", import.meta.url), `${JSON.stringify(replays)}\n`);
 console.log("nexus: replays synced", Object.keys(replays).join(", "));
+
+// The "another chain" chapter: one Bloxchain port demo on Base Sepolia and the spike drill that struck
+// Midnight during it. Copied as recorded; only the fields the chapter reads are kept.
+const CHAIN = { run: "demo-2026-12-05T19-05-12-202Z.json", spike: "spike-2026-12-05T19-05-40-344Z.json" };
+const STEP = ["at", "step", "account", "tx", "error", "settled", "attester", "agentsLastProofUntil", "accounts", "topic", "messages"];
+const portRun = JSON.parse(readFileSync(new URL(`../../ports/bloxchain/runs/${CHAIN.run}`, import.meta.url), "utf8"));
+const spikeRun = JSON.parse(readFileSync(new URL(`../../drills/runs/${CHAIN.spike}`, import.meta.url), "utf8"));
+const chain = {
+  run: { file: CHAIN.run, steps: portRun.steps.map((s) => Object.fromEntries(STEP.filter((k) => k in s).map((k) => [k, s[k]]))) },
+  spike: { file: CHAIN.spike, events: spikeRun.events },
+};
+writeFileSync(new URL("../src/chain.json", import.meta.url), `${JSON.stringify(chain)}\n`);
+console.log("nexus: chain synced", CHAIN.run);

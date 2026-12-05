@@ -24,6 +24,8 @@ import { strike } from "@/lib/sound";
 import { storyOf } from "@/lib/story";
 import { statusOf } from "@/lib/words";
 import replaysJson from "@/replays.json";
+import chainJson from "@/chain.json";
+import { type PortRun, type SpikeRun, chainOf } from "@/lib/chain";
 
 const PoolScene = dynamic(() => import("@/components/pool/PoolScene"), { ssr: false });
 
@@ -38,6 +40,7 @@ const STORY_ASKS = 15;
 
 const RUNS = Object.fromEntries(Object.entries(replaysJson as unknown as Record<DrillId, RawRun>).map(([id, raw]) => [id, prepareRun(id, raw)])) as Record<DrillId, ReturnType<typeof prepareRun>>;
 const STORY_LOOKS: Look[] = CHAPTERS.map((c) => SHOTS[c]);
+const CHAIN = { facts: chainOf(chainJson.run as PortRun, chainJson.spike as SpikeRun), file: chainJson.run.file };
 const SECTIONS = [...CHAPTERS.map((c) => (c === "hero" ? "top" : c)), "live"];
 const MIDNIGHT_CHAPTER = CHAPTERS.indexOf("midnight");
 
@@ -287,7 +290,7 @@ export default function Nexus() {
       <TopBar state={frame?.state} mode={frame?.mode ?? "live"} active={SECTIONS[active] ?? "top"} go={go} />
       <motion.main className="relative z-10" initial={{ opacity: 0 }} animate={booted ? { opacity: 1 } : {}} transition={{ duration: 1, delay: 0.5 }}>
         <Hero ready={booted} state={view.clock?.state} go={go} />
-        {story && <Story story={story} {...(storyHearing ? { hearing: storyHearing } : {})} />}
+        {story && <Story story={story} chain={CHAIN} {...(storyHearing ? { hearing: storyHearing } : {})} />}
         <Console
           {...(frame ? { frame } : {})}
           {...(liveHearing ? { hearing: liveHearing } : {})}

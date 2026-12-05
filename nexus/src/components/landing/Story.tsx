@@ -2,7 +2,9 @@
 
 import { type ReactNode, useRef } from "react";
 import type { Hearing } from "@/lib/council";
+import type { ChainFacts } from "@/lib/chain";
 import type { StoryFacts } from "@/lib/story";
+import { ChainBeats } from "./Chain";
 import { Proof as Link, REPO, txUrl as tx } from "./links";
 import { useReveal } from "./motion";
 
@@ -33,7 +35,7 @@ function Chapter({ id, n, kicker, title, children }: { id: string; n: string; ki
 
 const say = "over-scene font-serif text-[clamp(19px,1.45vw,23px)] leading-snug text-frost/90";
 
-export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing }) {
+export function Story({ story, hearing, chain }: { story: StoryFacts; hearing?: Hearing; chain: { facts: ChainFacts; file: string } }) {
   const when = new Date(story.startedAt * 1000);
   const date = `${when.getUTCDate()} DEC ${when.getUTCFullYear()} · ${when.toISOString().slice(11, 16)} UTC`;
   const share = story.herd.shareBps / 100;
@@ -157,7 +159,11 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
         )}
       </Chapter>
 
-      <Chapter id="proof" n="05" kicker="48 HEADLINES · 24 FAKE, 24 REAL" title="Measured, not claimed.">
+      <Chapter id="chain" n="05" kicker="ANOTHER CHAIN · BASE SEPOLIA" title="The halt crosses chains.">
+        <ChainBeats chain={chain.facts} file={chain.file} />
+      </Chapter>
+
+      <Chapter id="proof" n="06" kicker="48 HEADLINES · 24 FAKE, 24 REAL" title="Measured, not claimed.">
         <div className="grid grid-cols-2 gap-3">
           <div className="smoke px-6 py-5" data-rise>
             <p className="font-display text-[clamp(56px,5.2vw,88px)] leading-none font-black text-emerald-hi glow">
