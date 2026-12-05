@@ -70,20 +70,21 @@ const recordedDeployment = (): { agent?: Address; fleet?: FleetEntry[] } =>
   existsSync(DEPLOYMENT_FILE) ? (JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")) as { agent?: Address; fleet?: FleetEntry[] }) : {};
 
 /**
- * An agent's Base Sepolia key, generated before its account's first setup, next to the other role
- * keys (git-ignored, mode 600). After setup has recorded the agent, the key here must be that
- * agent's: a new or different one holds no role, and its refused swaps would look like a Midnight halt.
+ * A role key (an agent's, or the Dawn attester's), generated before the setup that first records it,
+ * next to the other role keys (git-ignored, mode 600). After setup has recorded its address, the key
+ * here must be that one: a new or different agent key holds no role, and its refused swaps would look
+ * like a Midnight halt; a different attester key signs proofs ClockGatedSwap refuses.
  */
-export function ensureAgentKey(name: string, recorded: string | undefined): Hex {
+export function ensureRoleKey(name: string, recorded: string | undefined, role = "agent"): Hex {
   const current = existsSync(ACCOUNTS_FILE) ? readFileSync(ACCOUNTS_FILE, "utf8") : "";
   const found = new RegExp(`^${name}=(\\S+)`, "m").exec(current)?.[1] ?? process.env[name];
   const plan = agentKeyPlan(recorded, found);
   if (plan.kind === "use") return found as Hex;
   if (plan.kind === "missing") {
-    throw new Error(`${name} is not set, but setup recorded agent ${plan.recorded}. Copy that agent's key into .env.accounts; a new key would hold no role.`);
+    throw new Error(`${name} is not set, but setup recorded ${role} ${plan.recorded}. Copy that ${role}'s key into .env.accounts; a new key wouldn't be trusted.`);
   }
   if (plan.kind === "mismatch") {
-    throw new Error(`${name} is ${plan.derived}'s key, but setup recorded agent ${plan.recorded}. Use the recorded agent's key; this one holds no role.`);
+    throw new Error(`${name} is ${plan.derived}'s key, but setup recorded ${role} ${plan.recorded}. Use the recorded ${role}'s key; this one isn't trusted.`);
   }
   const key = generatePrivateKey();
   appendFileSync(ACCOUNTS_FILE, `${current.endsWith("\n") || current === "" ? "" : "\n"}${name}=${key}\n`);
@@ -92,7 +93,7 @@ export function ensureAgentKey(name: string, recorded: string | undefined): Hex 
   return key;
 }
 
-ensureAgentKey(agentKeyName(0), recordedDeployment().agent);
+ensureRoleKey(agentKeyName(0), recordedDeployment().agent);
 const hexKey = z.string().regex(/^0x[0-9a-fA-F]{64}$/).transform((s) => s as Hex);
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/).transform((s) => s as Address);
 export const env = loadEnv(
@@ -100,10 +101,11 @@ export const env = loadEnv(
     BASE_SEPOLIA_PRIVATE_KEY: hexKey, // the account's owner: signs config batches and approvals
     BASE_SEPOLIA_RPC: z.url().default("https://sepolia.base.org"),
     BLOX_BROADCASTER_PRIVATE_KEY: hexKey, // submits signed meta-transactions, pays gas
-    BLOX_AGENT_PRIVATE_KEY: hexKey, // the trading agent: may sign one thing, a capped swap
+    BLOX_AGENT_PRIVATE_KEY: hexKey, // the trading agent: may sign one thing, a Clock-gated swap
     BLOX_ACCOUNT_ADDRESS: address,
     BLOX_RECOVERY_ADDRESS: address.optional(), // only to mint another fleet account
     HEDERA_JSON_RPC: z.url(),
+    DAWN_ATTESTER_URL: z.url().default("http://localhost:4031"), // where agents get their Dawn proof
   }),
 );
 
@@ -153,7 +155,7 @@ export function fleet(): Member[] {
   const recorded = recordedDeployment().fleet ?? [];
   return [
     member(0, env.BLOX_ACCOUNT_ADDRESS, env.BLOX_AGENT_PRIVATE_KEY),
-    ...recorded.map((f) => member(f.index, f.account, ensureAgentKey(agentKeyName(f.index), f.agent))),
+    ...recorded.map((f) => member(f.index, f.account, ensureRoleKey(agentKeyName(f.index), f.agent))),
   ];
 }
 export const primary = fleet()[0] as Member;
@@ -170,21 +172,25 @@ export const POOL_FEE = 3000;
 export const SWAP_SIGNATURE = "exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))";
 export const APPROVE_SIGNATURE = "approve(address,uint256)";
 export const SWAP = { selector: toFunctionSelector(SWAP_SIGNATURE), operation: "UNISWAP_EXACT_INPUT_SINGLE" };
-// CappedSwap (contracts/src/port): the agent's only swap since review R-3. The router's own
-// exactInputSingle let a signed call name any recipient and any amount; this one can't.
-export const CAPPED_SIGNATURE = "swapExactIn(address,uint256,uint256)";
-export const CAPPED = { selector: toFunctionSelector(CAPPED_SIGNATURE), operation: "DOOMSDAY_CAPPED_SWAP" };
-export const cappedSwapAbi = parseAbi([
-  "function swapExactIn(address tokenIn, uint256 amountIn, uint256 minOut) returns (uint256)",
+// CappedSwap (contracts/src/port): the agent's swap from review R-3 until ClockGatedSwap replaced it.
+// Kept so setup can retire it from accounts that still allow it.
+export const CAPPED = { selector: toFunctionSelector("swapExactIn(address,uint256,uint256)"), operation: "DOOMSDAY_CAPPED_SWAP" };
+// ClockGatedSwap (contracts/src/port, DECISIONS 029): CappedSwap's swap, plus a live Dawn proof from
+// the attester with every call. The agent's only swap.
+export const GATED_SIGNATURE = "swapExactIn(address,uint256,uint256,uint256,bytes)";
+export const GATED = { selector: toFunctionSelector(GATED_SIGNATURE), operation: "DOOMSDAY_GATED_SWAP" };
+export const gatedSwapAbi = parseAbi([
+  "function swapExactIn(address tokenIn, uint256 amountIn, uint256 minOut, uint256 validUntil, bytes dawnSig) returns (uint256)",
   "function spent(address) view returns (uint64 start, uint192 used)",
-  "function maxPerSwap() view returns (uint256)",
-  "function maxPerWindow() view returns (uint256)",
-  "function window() view returns (uint256)",
+  "function attester() view returns (address)",
   "error BadConfig()",
   "error NotPoolToken(address token)",
   "error ZeroAmount()",
   "error OverSwapCap(uint256 amountIn, uint256 cap)",
   "error OverWindowCap(uint256 wouldUse, uint256 cap)",
+  "error DawnExpired(uint256 validUntil)",
+  "error DawnTooFar(uint256 validUntil, uint256 latest)",
+  "error NotDawnAttester(address signer)",
   "error SafeERC20FailedOperation(address token)",
 ]);
 export const APPROVE = { selector: toFunctionSelector(APPROVE_SIGNATURE), operation: "ERC20_APPROVE" };
@@ -305,8 +311,8 @@ export async function execute(m: Member, signed: MetaTransaction): Promise<Outco
   const receipt = await client.waitForTransactionReceipt({ hash: sent.hash });
   const base = { tx: sent.hash, url: basescan(sent.hash), gasUsed: receipt.gasUsed.toString() };
   if (receipt.status === "success") {
-    // Outer success can hide an inner failure: a CappedSwap cap, say, reverts inside the account.
-    const failed = readInnerOutcomes(receipt, { address: account, abi: cappedSwapAbi }).find((o) => o.statusName !== "COMPLETED");
+    // Outer success can hide an inner failure: a ClockGatedSwap cap or stale proof, say, reverts inside the account.
+    const failed = readInnerOutcomes(receipt, { address: account, abi: gatedSwapAbi }).find((o) => o.statusName !== "COMPLETED");
     if (!failed) return { ...base, settled: true };
     return { ...base, settled: false, refusedBy: "target", error: failed.failure?.errorName ?? failed.statusName, args: plain(failed.failure?.args) };
   }
