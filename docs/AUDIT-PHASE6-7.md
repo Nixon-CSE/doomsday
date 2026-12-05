@@ -16,6 +16,7 @@
 **Result:**
 - No critical findings: 2 high, 5 medium, 6 low.
 - Fixed in the branch: H-2 (code), M-1, L-1, L-2, L-3.
+- Found later and fixed: M-6, the watcher flap in an RPC outage.
 - Open: H-1 (accepted for the hackathon, documented), H-2's deploy, M-2, M-3, and the human items.
 
 ## How we audited
@@ -46,6 +47,7 @@
 | L-4 | Low | D5 and TEAMMATE.md expected `NoPermission`; Bloxchain actually reverts `SignerNotAuthorized(agent)`. | **Documented** (DECISIONS 022). Same guarantee, different error name |
 | L-5 | Low | One agent account, not one per agent (TEAMMATE.md "each agent"). | **Open, by choice.** The role is per agent (max 1 wallet), so adding agents is `setup` with another key. One is enough to prove the four steps |
 | L-6 | Low | Judge C (`qwen2.5:3b`) read a real Bitcoin headline as "HBAR fell 100%" and voted MIRAGE. | **Contained by design:** 2-of-3 overruled it. Worth knowing for the demo |
+| M-6 | Med | **The watcher flapped in an RPC outage** (found live, 5 Dec 07:51–08:52 UTC, after the audit). Hashio and sepolia.base.org timed out for an hour. The fail-closed suspend fired at 08:50 as designed. But the watcher counted *any* failed step as a failed Clock read: the restore after a real Dawn timed out, so it went blind again and re-suspended. It flipped about 3 times, and each flip cost broadcaster gas (now 0.000186 ETH). One restore also reverted `ResourceAlreadyExists`: a grant read from a node that was behind. | **Fixed** (branch `mithilesh/watcher-flap`). Only a failed Hedera read counts toward blindness (`nextFailedReads`). A grant change that finds the grant already in place counts as done (`alreadyDone`). 5 new tests. **Team: top up the broadcaster** before the demo |
 
 ## What was proven, with links
 

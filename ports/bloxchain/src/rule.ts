@@ -29,3 +29,22 @@ export function clockState(raw: number | bigint): ClockState {
 
 /** Failed Clock reads in a row before the watcher treats the Clock as unreadable (60 s at a 15 s poll). */
 export const UNREADABLE_AFTER = 4;
+
+/**
+ * A grant change that reverts because the grant is already where the action wanted it is done, not
+ * failed: a read just after our own tx can come from an RPC node that hasn't seen it yet.
+ */
+export function alreadyDone(action: Exclude<GrantAction, null>, errorName: string | undefined): boolean {
+  return (action === "restore" && errorName === "ResourceAlreadyExists") || (action === "suspend" && errorName === "ResourceNotFound");
+}
+
+/**
+ * Only a failed Clock read makes the watcher blind. A failed Base Sepolia call (grant read or grant
+ * change) says nothing about the Clock: counting it once turned a real Dawn into "Unreadable" and
+ * suspended the agent again right after a restore (5 Dec, 08:50 UTC, RPC timeouts).
+ */
+export function nextFailedReads(failedReads: number, step: "ok" | "clock-unreadable" | "base-failed"): number {
+  if (step === "clock-unreadable") return failedReads + 1;
+  if (step === "ok") return 0;
+  return failedReads;
+}
