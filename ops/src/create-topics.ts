@@ -3,6 +3,7 @@
  *   chronicle   agent decisions   any one of the five Variants
  *   verdicts    Tribunal verdicts any one of the three judges
  *   herald-log  news item hashes  Herald only
+ *   port-log    Base halts        the port watcher only (laptop; ports/bloxchain/src/port-log.ts)
  * The operator holds the admin key. Topic ids are public and go to contracts/deployments/hcs-topics.json.
  *
  *   npm run topics
@@ -21,7 +22,7 @@ const JUDGES = ["JUDGE_A", "JUDGE_B", "JUDGE_C"] as const;
 
 const env = loadEnv(
   operatorEnv.extend(
-    Object.fromEntries([...VARIANTS, ...JUDGES, "HERALD"].map((r) => [`${r}_PRIVATE_KEY_HEX`, privateKeyHex])) as Record<
+    Object.fromEntries([...VARIANTS, ...JUDGES, "HERALD", "PORT_WATCHER"].map((r) => [`${r}_PRIVATE_KEY_HEX`, privateKeyHex])) as Record<
       string,
       typeof privateKeyHex
     >,
@@ -35,6 +36,7 @@ const TOPICS: Record<string, { memo: string; submitKey: Key }> = {
   chronicle: { memo: "doomsday:chronicle (agent decisions)", submitKey: anyOf(VARIANTS) },
   verdicts: { memo: "doomsday:verdicts (tribunal)", submitKey: anyOf(JUDGES) },
   heraldLog: { memo: "doomsday:herald-log (news item hashes)", submitKey: publicKey("HERALD") },
+  portLog: { memo: "doomsday:port-log (Base Sepolia suspends and restores)", submitKey: publicKey("PORT_WATCHER") },
 };
 
 async function main(): Promise<void> {

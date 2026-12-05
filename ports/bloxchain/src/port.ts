@@ -93,6 +93,7 @@ import {
   signMeta,
 } from "./blox.ts";
 import { type DawnProof, dawnProofSchema, signDawn } from "./dawn.ts";
+import { type PortLog, startPortLog } from "./port-log.ts";
 import { type ClockState, UNREADABLE_AFTER, alreadyDone, clockState, grantAction, nextFailedReads } from "./rule.ts";
 import { takeLock } from "./safety.ts";
 
@@ -638,6 +639,9 @@ async function setGrant(m: Member, on: boolean): Promise<string> {
   return basescan(await roleBatch(m, [action]));
 }
 
+/** Set for the watcher and the demo: each halt they make on Base Sepolia is also logged on Hedera. */
+let portLog: PortLog | undefined;
+
 interface GrantStep {
   account: string;
   granted: boolean;
@@ -656,7 +660,10 @@ async function syncGrant(m: Member, state: ClockState | "Unreadable"): Promise<G
     log.info(`Clock at ${state}: ${m.name}'s agent swap grant was already ${done}`);
     return undefined;
   });
-  if (tx) log.info(`Clock at ${state}: ${m.name}'s agent swap grant ${done}`, { tx });
+  if (tx) {
+    log.info(`Clock at ${state}: ${m.name}'s agent swap grant ${done}`, { tx });
+    portLog?.record({ account: m.name, accountAddress: m.account, action, clock: state, baseTx: tx.split("/").pop()!, at: new Date().toISOString() });
+  }
   return { account: m.name, granted: action === "restore", action, ...(tx && { tx }) };
 }
 
@@ -820,8 +827,16 @@ async function demo(): Promise<void> {
     unwatched.every((o) => refused(o, "DawnExpired") && o.refusedBy === "target") &&
     halted.every((o) => refused(o, "SignerNotAuthorized")) &&
     again.every((o) => o.settled);
-  save({ step: "result", ok });
-  if (!ok) process.exitCode = 1;
+  // Every suspend and restore above (7a, 8a) is on the Hedera port log too.
+  const logged = await portLog!.flush();
+  save({
+    step: "9. every suspend and restore is on Hedera too",
+    topic: `https://hashscan.io/testnet/topic/${portLog!.topicId}`,
+    messages: logged.map((l) => ({ sequence: l.sequence, account: l.halt.account, action: l.halt.action, baseTx: l.halt.baseTx })),
+  });
+  const onHedera = logged.filter((l) => l.halt.action === "suspend").length >= members.length && logged.filter((l) => l.halt.action === "restore").length >= members.length;
+  save({ step: "result", ok: ok && onHedera });
+  if (!(ok && onHedera)) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {
@@ -833,7 +848,8 @@ async function main(): Promise<void> {
     for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(130));
     if (step === "setup") return setup();
     if (step === "fleet-add") return addFleetAccount(readDeployment()).then(setup);
-    return step === "watch" ? watch() : demo();
+    portLog = startPortLog();
+    return step === "watch" ? watch() : demo().finally(() => portLog?.close());
   }
   if (step === "swap" || step === "stray" || step === "overcap" || step === "router" || step === "forged") {
     const n = Number(process.argv[3] ?? 1);

@@ -9,6 +9,7 @@ export const NAV = [
   { id: "herd", label: "Herd" },
   { id: "midnight", label: "Midnight" },
   { id: "council", label: "Council" },
+  { id: "chain", label: "Base" },
   { id: "proof", label: "Proof" },
   { id: "live", label: "Live" },
 ] as const;

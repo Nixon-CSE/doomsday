@@ -1,0 +1,211 @@
+
+Detector: unchecked-transfer
+SwapSpike.sweep() (src/spike/SwapSpike.sol#140-149) ignores return value by IERC20Facade(usdc).transfer(owner,u) (src/spike/SwapSpike.sol#143-144)
+SwapSpike.sweep() (src/spike/SwapSpike.sol#140-149) ignores return value by IERC20Facade(whbar).transfer(owner,w) (src/spike/SwapSpike.sol#145-146)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-transfer
+
+Detector: incorrect-equality
+BunkerVault._check(IDoomsdayClock.State,IDoomsdayClock.Direction,uint256,uint256) (src/BunkerVault.sol#192-213) uses a dangerous strict equality:
+	- s == IDoomsdayClock.State.Midnight (src/BunkerVault.sol#196-198)
+BunkerVault._check(IDoomsdayClock.State,IDoomsdayClock.Direction,uint256,uint256) (src/BunkerVault.sol#192-213) uses a dangerous strict equality:
+	- s == IDoomsdayClock.State.Eclipse (src/BunkerVault.sol#199-201)
+BunkerVault._check(IDoomsdayClock.State,IDoomsdayClock.Direction,uint256,uint256) (src/BunkerVault.sol#192-213) uses a dangerous strict equality:
+	- s == IDoomsdayClock.State.Eclipse (src/BunkerVault.sol#207-208)
+BunkerVault._check(IDoomsdayClock.State,IDoomsdayClock.Direction,uint256,uint256) (src/BunkerVault.sol#192-213) uses a dangerous strict equality:
+	- s == IDoomsdayClock.State.Dusk (src/BunkerVault.sol#203-205)
+BunkerVault.exitHatch(address) (src/BunkerVault.sol#151-166) uses a dangerous strict equality:
+	- hbar == 0 (src/BunkerVault.sol#153)
+BunkerVault.exitHatch(address) (src/BunkerVault.sol#151-166) uses a dangerous strict equality:
+	- bal == 0 (src/BunkerVault.sol#162)
+BunkerVault.holdingsValue() (src/BunkerVault.sol#176-183) uses a dangerous strict equality:
+	- riskBal == 0 (src/BunkerVault.sol#181-183)
+DoomsdayClock.restrictionsLeft() (src/DoomsdayClock.sol#208-214) uses a dangerous strict equality:
+	- _restrictions[i] == 0 || _restrictions[i] <= day (src/DoomsdayClock.sol#213)
+CappedSwap.swapExactIn(address,uint256,uint256) (src/port/CappedSwap.sol#85-117) uses a dangerous strict equality:
+	- s.start == 0 || block.timestamp >= uint256(s.start) + window (src/port/CappedSwap.sol#96)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+
+Detector: reentrancy-no-eth
+Reentrancy in BunkerVault.swap(address,uint256,uint256) (src/BunkerVault.sol#95-131):
+	External calls:
+	- current = clock.report(direction,holdings) (src/BunkerVault.sol#111-112)
+	State variables written after the call(s):
+	- _book(direction,value,holdings) (src/BunkerVault.sol#116-117)
+		- dayStart = uint64(block.timestamp) (src/BunkerVault.sol#220)
+	BunkerVault.dayStart (src/BunkerVault.sol#44-45) can be used in cross function reentrancies:
+	- BunkerVault._spentToday() (src/BunkerVault.sol#230-232)
+	- BunkerVault.dayStart (src/BunkerVault.sol#44-45)
+	- _book(direction,value,holdings) (src/BunkerVault.sol#116-117)
+		- exitBase = holdings (src/BunkerVault.sol#229)
+	BunkerVault.exitBase (src/BunkerVault.sol#47-48) can be used in cross function reentrancies:
+	- BunkerVault._exitWindow(uint256) (src/BunkerVault.sol#233-242)
+	- BunkerVault.exitBase (src/BunkerVault.sol#47-48)
+	- _book(direction,value,holdings) (src/BunkerVault.sol#116-117)
+		- exitWindowStart = uint64(block.timestamp) (src/BunkerVault.sol#226-229)
+	BunkerVault.exitWindowStart (src/BunkerVault.sol#46-47) can be used in cross function reentrancies:
+	- BunkerVault._exitWindow(uint256) (src/BunkerVault.sol#233-242)
+	- BunkerVault.exitWindowStart (src/BunkerVault.sol#46-47)
+	- _book(direction,value,holdings) (src/BunkerVault.sol#116-117)
+		- exitedInWindow = 0 (src/BunkerVault.sol#229)
+		- exitedInWindow += value (src/BunkerVault.sol#229-230)
+	BunkerVault.exitedInWindow (src/BunkerVault.sol#48-49) can be used in cross function reentrancies:
+	- BunkerVault._exitWindow(uint256) (src/BunkerVault.sol#233-242)
+	- BunkerVault.exitedInWindow (src/BunkerVault.sol#48-49)
+	- _book(direction,value,holdings) (src/BunkerVault.sol#116-117)
+		- spentToday = 0 (src/BunkerVault.sol#220)
+		- spentToday += value (src/BunkerVault.sol#221)
+	BunkerVault.spentToday (src/BunkerVault.sol#45-46) can be used in cross function reentrancies:
+	- BunkerVault._spentToday() (src/BunkerVault.sol#230-232)
+	- BunkerVault.spentToday (src/BunkerVault.sol#45-46)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+
+Detector: uninitialized-local
+DoomsdayClock._detectIncursion(IDoomsdayClock.Direction,uint64).herdValue (src/DoomsdayClock.sol#358-359) is a local variable never initialized
+ClockGatedSwap.swapExactIn(address,uint256,uint256,uint256,bytes).tokenOut (src/port/ClockGatedSwap.sol#92-93) is a local variable never initialized
+DoomsdayClock._detectIncursion(IDoomsdayClock.Direction,uint64).herd (src/DoomsdayClock.sol#358) is a local variable never initialized
+CappedSwap.swapExactIn(address,uint256,uint256).tokenOut (src/port/CappedSwap.sol#87) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+
+Detector: unused-return
+BunkerVault._associate(address) (src/BunkerVault.sol#248-254) ignores return value by IHRC719(token).associate() (src/BunkerVault.sol#251)
+DoomsdayClock.constructor(DoomsdayClock.Config) (src/DoomsdayClock.sol#125-170) ignores return value by (None,lastTick,None,None,None,None,None) = pool.slot0() (src/DoomsdayClock.sol#168-169)
+DoomsdayClock.quoteStable(uint256) (src/DoomsdayClock.sol#188-199) ignores return value by (sqrtPriceX96,None,None,None,None,None,None) = pool.slot0() (src/DoomsdayClock.sol#192)
+DoomsdayClock._observePrice(uint64) (src/DoomsdayClock.sol#327-350) ignores return value by (None,tick,None,None,None,None,None) = pool.slot0() (src/DoomsdayClock.sol#330)
+ClockGatedSwap.checkDawn(uint256,bytes) (src/port/ClockGatedSwap.sol#128-138) ignores return value by (signer,err,None) = ECDSA.tryRecover(_hashTypedDataV4(keccak256(bytes)(abi.encode(DAWN_TYPEHASH,validUntil))),dawnSig) (src/port/ClockGatedSwap.sol#135-137)
+SwapSpike.sellUsdc(uint256,uint256) (src/spike/SwapSpike.sol#114-125) ignores return value by IERC20Facade(usdc).approve(router,amountIn) (src/spike/SwapSpike.sol#117-118)
+SwapSpike.recordPrice() (src/spike/SwapSpike.sol#129-133) ignores return value by (sqrtPriceX96,tick,None,None,None,None,None) = ISaucerSwapV2Pool(pool).slot0() (src/spike/SwapSpike.sol#132-133)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+
+Detector: missing-zero-check
+SwapSpike.constructor(address,address,address,address).router_ (src/spike/SwapSpike.sol#68) lacks a zero-check on :
+		- router = router_ (src/spike/SwapSpike.sol#70)
+SwapSpike.constructor(address,address,address,address).pool_ (src/spike/SwapSpike.sol#68) lacks a zero-check on :
+		- pool = pool_ (src/spike/SwapSpike.sol#70-71)
+SwapSpike.constructor(address,address,address,address).usdc_ (src/spike/SwapSpike.sol#68) lacks a zero-check on :
+		- usdc = usdc_ (src/spike/SwapSpike.sol#71)
+SwapSpike.constructor(address,address,address,address).whbar_ (src/spike/SwapSpike.sol#68-70) lacks a zero-check on :
+		- whbar = whbar_ (src/spike/SwapSpike.sol#72)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+
+Detector: reentrancy-events
+Reentrancy in BunkerVault._associate(address) (src/BunkerVault.sol#248-254):
+	External calls:
+	- IHRC719(token).associate() (src/BunkerVault.sol#251)
+	Event emitted after the call(s):
+	- Associated(token) (src/BunkerVault.sol#253)
+Reentrancy in BunkerVault.associate() (src/BunkerVault.sol#136-138):
+	External calls:
+	- _associate(stable) (src/BunkerVault.sol#138)
+		- IHRC719(token).associate() (src/BunkerVault.sol#251)
+	- _associate(risk) (src/BunkerVault.sol#138)
+		- IHRC719(token).associate() (src/BunkerVault.sol#251)
+	Event emitted after the call(s):
+	- Associated(token) (src/BunkerVault.sol#253)
+		- _associate(risk) (src/BunkerVault.sol#138)
+Reentrancy in SwapSpike.associate() (src/spike/SwapSpike.sol#83-94):
+	External calls:
+	- (ok,ret) = HTS.call(abi.encodeWithSelector(IHederaTokenService.associateTokens.selector,address(this),tokens)) (src/spike/SwapSpike.sol#87-91)
+	Event emitted after the call(s):
+	- Associated(rc) (src/spike/SwapSpike.sol#93-94)
+Reentrancy in SwapSpike.buyUsdc(uint256) (src/spike/SwapSpike.sol#98-112):
+	External calls:
+	- results = ISaucerSwapV2Router(router).multicall{value: msg.value}(calls) (src/spike/SwapSpike.sol#109-111)
+	Event emitted after the call(s):
+	- Swapped(whbar,usdc,msg.value,out) (src/spike/SwapSpike.sol#112)
+Reentrancy in SwapSpike.sellUsdc(uint256,uint256) (src/spike/SwapSpike.sol#114-125):
+	External calls:
+	- IERC20Facade(usdc).approve(router,amountIn) (src/spike/SwapSpike.sol#117-118)
+	- out = ISaucerSwapV2Router(router).exactInput(ISaucerSwapV2Router.ExactInputParams({path:abi.encodePacked(usdc,FEE,whbar),recipient:address(this),deadline:block.timestamp + 300,amountIn:amountIn,amountOutMinimum:minOut})) (src/spike/SwapSpike.sol#118-124)
+	Event emitted after the call(s):
+	- Swapped(usdc,whbar,amountIn,out) (src/spike/SwapSpike.sol#124-125)
+Reentrancy in CappedSwap.swapExactIn(address,uint256,uint256) (src/port/CappedSwap.sol#85-117):
+	External calls:
+	- amountOut = router.exactInputSingle(ISwapRouter02.ExactInputSingleParams({tokenIn:tokenIn,tokenOut:tokenOut,fee:fee,recipient:msg.sender,amountIn:amountIn,amountOutMinimum:minOut,sqrtPriceLimitX96:0})) (src/port/CappedSwap.sol#107-115)
+	Event emitted after the call(s):
+	- Swapped(msg.sender,tokenIn,amountIn,amountOut) (src/port/CappedSwap.sol#115-117)
+Reentrancy in ClockGatedSwap.swapExactIn(address,uint256,uint256,uint256,bytes) (src/port/ClockGatedSwap.sol#89-125):
+	External calls:
+	- amountOut = router.exactInputSingle(ISwapRouter02.ExactInputSingleParams({tokenIn:tokenIn,tokenOut:tokenOut,fee:fee,recipient:msg.sender,amountIn:amountIn,amountOutMinimum:minOut,sqrtPriceLimitX96:0})) (src/port/ClockGatedSwap.sol#115-123)
+	Event emitted after the call(s):
+	- Swapped(msg.sender,tokenIn,amountIn,amountOut) (src/port/ClockGatedSwap.sol#123-125)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+
+Detector: timestamp
+BunkerVault._book(IDoomsdayClock.Direction,uint256,uint256) (src/BunkerVault.sol#213-230) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= uint256(dayStart) + 86400 (src/BunkerVault.sol#216-220)
+	- block.timestamp >= uint256(exitWindowStart) + clock.exitWindow() (src/BunkerVault.sol#223-226)
+BunkerVault._spentToday() (src/BunkerVault.sol#230-232) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= uint256(dayStart) + 86400 (src/BunkerVault.sol#231-232)
+BunkerVault._exitWindow(uint256) (src/BunkerVault.sol#233-242) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= uint256(exitWindowStart) + clock.exitWindow() (src/BunkerVault.sol#238-239)
+DoomsdayClock.state() (src/DoomsdayClock.sol#174-180) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < _strictUntil[s] (src/DoomsdayClock.sol#178)
+DoomsdayClock.restrictionsLeft() (src/DoomsdayClock.sol#208-214) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _restrictions[i] == 0 || _restrictions[i] <= day (src/DoomsdayClock.sol#213)
+	- block.timestamp > 86400 (src/DoomsdayClock.sol#208-209)
+DoomsdayClock.vote(uint64,DoomsdayClock.Verdict) (src/DoomsdayClock.sol#275-294) uses timestamp for comparisons
+	Dangerous comparisons:
+	- applied = until > block.timestamp && _takeRestriction() (src/DoomsdayClock.sol#290-292)
+DoomsdayClock._observePrice(uint64) (src/DoomsdayClock.sol#327-350) uses timestamp for comparisons
+	Dangerous comparisons:
+	- age > maxPriceAge (src/DoomsdayClock.sol#331)
+	- jumpSeenAt == 0 (src/DoomsdayClock.sol#340-341)
+	- t > jumpSeenAt (src/DoomsdayClock.sol#343-344)
+DoomsdayClock._detectIncursion(IDoomsdayClock.Direction,uint64) (src/DoomsdayClock.sol#351-380) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _lastTripAt[d] != 0 && t < _lastTripAt[d] + herdWindow (src/DoomsdayClock.sol#356-357)
+	- last != 0 && t - last < herdWindow (src/DoomsdayClock.sol#367)
+DoomsdayClock._raiseMidnight(uint64,uint64) (src/DoomsdayClock.sol#387-398) uses timestamp for comparisons
+	Dangerous comparisons:
+	- lastEnd != 0 && runStart >= lastEnd && t < lastEnd + relaxStep (src/DoomsdayClock.sol#392)
+	- until > cap (src/DoomsdayClock.sol#396-397)
+	- until <= t (src/DoomsdayClock.sol#397)
+DoomsdayClock._raise(IDoomsdayClock.State,uint64) (src/DoomsdayClock.sol#400-411) uses timestamp for comparisons
+	Dangerous comparisons:
+	- u > _strictUntil[s] (src/DoomsdayClock.sol#406-407)
+DoomsdayClock._takeRestriction() (src/DoomsdayClock.sol#413-422) uses timestamp for comparisons
+	Dangerous comparisons:
+	- oldest != 0 && block.timestamp < uint256(oldest) + 86400 (src/DoomsdayClock.sol#416-418)
+CappedSwap.swapExactIn(address,uint256,uint256) (src/port/CappedSwap.sol#85-117) uses timestamp for comparisons
+	Dangerous comparisons:
+	- s.start == 0 || block.timestamp >= uint256(s.start) + window (src/port/CappedSwap.sol#96)
+	- used > maxPerWindow (src/port/CappedSwap.sol#98-99)
+ClockGatedSwap.swapExactIn(address,uint256,uint256,uint256,bytes) (src/port/ClockGatedSwap.sol#89-125) uses timestamp for comparisons
+	Dangerous comparisons:
+	- s.start == 0 || block.timestamp >= uint256(s.start) + window (src/port/ClockGatedSwap.sol#104)
+	- used > maxPerWindow (src/port/ClockGatedSwap.sol#106-107)
+ClockGatedSwap.checkDawn(uint256,bytes) (src/port/ClockGatedSwap.sol#128-138) uses timestamp for comparisons
+	Dangerous comparisons:
+	- validUntil < block.timestamp (src/port/ClockGatedSwap.sol#131)
+	- validUntil > block.timestamp + MAX_VALIDITY (src/port/ClockGatedSwap.sol#134-135)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+Detector: cyclomatic-complexity
+DoomsdayClock.constructor(DoomsdayClock.Config) (src/DoomsdayClock.sol#125-170) has a high cyclomatic complexity (14).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+
+Detector: low-level-calls
+Low level call in BunkerVault.exitHatch(address) (src/BunkerVault.sol#151-166):
+	- (ok,None) = owner.call{value: hbar}() (src/BunkerVault.sol#153-154)
+Low level call in SwapSpike.associate() (src/spike/SwapSpike.sol#83-94):
+	- (ok,ret) = HTS.call(abi.encodeWithSelector(IHederaTokenService.associateTokens.selector,address(this),tokens)) (src/spike/SwapSpike.sol#87-91)
+Low level call in SwapSpike.sweep() (src/spike/SwapSpike.sol#140-149):
+	- (ok,None) = address(owner).call{value: address(this).balance}() (src/spike/SwapSpike.sol#147-148)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+
+Detector: unindexed-event-address
+Event SwapSpike.Swapped(address,address,uint256,uint256) (src/spike/SwapSpike.sol#59-62) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+
+Detector: immutable-states
+DrillToken.totalSupply (src/spike/DrillToken.sol#9-10) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+. analyzed (35 contracts with 102 detectors), 54 result(s) found
+'forge clean' running (wd: contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: contracts)

@@ -1,0 +1,984 @@
+{
+  "drill": "soak",
+  "startedAt": 1796497331.801,
+  "base": "https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com",
+  "everySeconds": 30,
+  "planned": 60,
+  "summary": {
+    "herald": {
+      "polls": 60,
+      "healthy": 60,
+      "slowestMs": 3115,
+      "medianMs": 189
+    },
+    "attester": {
+      "polls": 60,
+      "healthy": 60,
+      "slowestMs": 3106,
+      "medianMs": 186
+    }
+  },
+  "passed": true,
+  "polls": [
+    {
+      "at": "2026-12-05T19:02:11.809Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 278,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:02:11.820Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 225,
+      "healthy": true,
+      "note": "Dawn proof, 25 s left"
+    },
+    {
+      "at": "2026-12-05T19:02:41.815Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 239,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:02:41.818Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 237,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:03:11.811Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 209,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:03:11.814Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 186,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:03:41.803Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 176,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:03:41.806Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 175,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:04:11.816Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 216,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:04:11.817Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 206,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:04:41.801Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 242,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:04:41.802Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 235,
+      "healthy": true,
+      "note": "Dawn proof, 25 s left"
+    },
+    {
+      "at": "2026-12-05T19:05:11.805Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 191,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:05:11.807Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 190,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:05:41.806Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 175,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:05:41.807Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 169,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:06:11.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 254,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:06:11.805Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 357,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:06:41.809Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 204,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:06:41.810Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 201,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:07:11.816Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 165,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:07:11.818Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 163,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:07:41.805Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 196,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:07:41.806Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 186,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:08:11.808Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 166,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:08:11.810Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 150,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:08:41.812Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 201,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:08:41.813Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 208,
+      "healthy": true,
+      "note": "refuses: Clock is Midnight"
+    },
+    {
+      "at": "2026-12-05T19:09:11.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 160,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:09:11.815Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 158,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:09:41.814Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 165,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:09:41.816Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 157,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:10:11.806Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 171,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:10:11.806Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 173,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:10:41.803Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 170,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:10:41.804Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 169,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:11:11.809Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 168,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:11:11.810Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 1188,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:11:41.815Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 208,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:11:41.816Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 206,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:12:11.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 170,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:12:11.814Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 164,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:12:41.805Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 162,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:12:41.807Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 154,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:13:11.808Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 199,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:13:11.809Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 198,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:13:41.807Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 168,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:13:41.808Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 164,
+      "healthy": true,
+      "note": "refuses: Clock is Eclipse"
+    },
+    {
+      "at": "2026-12-05T19:14:11.803Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 208,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:14:11.804Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 207,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:14:41.809Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 159,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:14:41.810Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 157,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:15:11.807Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 147,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:15:11.808Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 167,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:15:41.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 192,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:15:41.806Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 176,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:16:11.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 175,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:16:11.814Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 174,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:16:41.816Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 150,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:16:41.818Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 179,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:17:11.810Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 186,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:17:11.812Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 192,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:17:41.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 202,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:17:41.815Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 200,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:18:11.801Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 178,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:18:11.802Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 150,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:18:41.808Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 189,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:18:41.809Z",
+      "endpoint": "attester",
+      "status": 409,
+      "ms": 182,
+      "healthy": true,
+      "note": "refuses: Clock is Dusk"
+    },
+    {
+      "at": "2026-12-05T19:19:11.807Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 131,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:19:11.808Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 125,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:19:41.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 165,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:19:41.807Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 146,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:20:11.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 191,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:20:11.807Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 181,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:20:41.810Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 2833,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:20:41.812Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 2826,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:21:11.809Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 3115,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:21:11.811Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 3106,
+      "healthy": true,
+      "note": "Dawn proof, 30 s left"
+    },
+    {
+      "at": "2026-12-05T19:21:41.807Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 199,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:21:41.809Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 190,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:22:11.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 164,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:22:11.814Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 171,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:22:41.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 209,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:22:41.814Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 202,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:23:11.808Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 172,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:23:11.810Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 164,
+      "healthy": true,
+      "note": "Dawn proof, 30 s left"
+    },
+    {
+      "at": "2026-12-05T19:23:41.812Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 164,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:23:41.813Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 169,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:24:11.816Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 170,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:24:11.818Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 162,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:24:41.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 187,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:24:41.816Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 175,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:25:11.815Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 2554,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:25:11.817Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 2559,
+      "healthy": true,
+      "note": "Dawn proof, 25 s left"
+    },
+    {
+      "at": "2026-12-05T19:25:41.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 197,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:25:41.805Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 189,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:26:11.815Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 606,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:26:11.817Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 600,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:26:41.811Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 198,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:26:41.813Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 200,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:27:11.807Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 323,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:27:11.808Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 305,
+      "healthy": true,
+      "note": "Dawn proof, 27 s left"
+    },
+    {
+      "at": "2026-12-05T19:27:41.813Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 198,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:27:41.815Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 192,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    },
+    {
+      "at": "2026-12-05T19:28:11.814Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 210,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:28:11.815Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 186,
+      "healthy": true,
+      "note": "Dawn proof, 25 s left"
+    },
+    {
+      "at": "2026-12-05T19:28:41.802Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 198,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:28:41.805Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 190,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:29:11.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 188,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:29:11.806Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 197,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:29:41.806Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 204,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:29:41.808Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 248,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:30:11.808Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 192,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:30:11.809Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 186,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:30:41.804Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 179,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:30:41.806Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 178,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:31:11.805Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 144,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:31:11.806Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 168,
+      "healthy": true,
+      "note": "Dawn proof, 26 s left"
+    },
+    {
+      "at": "2026-12-05T19:31:41.815Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 174,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:31:41.818Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 175,
+      "healthy": true,
+      "note": "Dawn proof, 29 s left"
+    }
+  ]
+}

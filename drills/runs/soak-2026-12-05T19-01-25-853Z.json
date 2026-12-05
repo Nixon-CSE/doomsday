@@ -1,0 +1,56 @@
+{
+  "drill": "soak",
+  "startedAt": 1796497285.853,
+  "base": "https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com",
+  "everySeconds": 30,
+  "planned": 2,
+  "summary": {
+    "herald": {
+      "polls": 2,
+      "healthy": 2,
+      "slowestMs": 220,
+      "medianMs": 203
+    },
+    "attester": {
+      "polls": 2,
+      "healthy": 2,
+      "slowestMs": 210,
+      "medianMs": 197
+    }
+  },
+  "passed": true,
+  "polls": [
+    {
+      "at": "2026-12-05T19:01:25.864Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 203,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:01:25.874Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 197,
+      "healthy": true,
+      "note": "Dawn proof, 28 s left"
+    },
+    {
+      "at": "2026-12-05T19:01:55.867Z",
+      "endpoint": "herald",
+      "status": 200,
+      "ms": 220,
+      "healthy": true,
+      "note": "ok"
+    },
+    {
+      "at": "2026-12-05T19:01:55.871Z",
+      "endpoint": "attester",
+      "status": 200,
+      "ms": 210,
+      "healthy": true,
+      "note": "Dawn proof, 25 s left"
+    }
+  ]
+}

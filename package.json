@@ -35,6 +35,7 @@
     "drill:replay": "tsx drills/src/replay.ts",
     "keeper": "tsx keeper/src/main.ts",
     "drill:spike": "tsx drills/src/spike.ts",
+    "drill:soak": "tsx drills/src/soak.ts",
     "campaign": "tsx drills/src/campaign.ts",
     "port": "tsx ports/bloxchain/src/port.ts",
     "attester": "tsx ports/bloxchain/src/attester.ts",

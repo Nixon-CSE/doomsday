@@ -67,7 +67,7 @@ export function Console({ frame, hearing, replay, canReplay, stale, gaveUp, onPl
       <div className="max-w-[560px]">
         <p className="over-scene flex items-center gap-3 font-mono text-xs tracking-[0.28em] text-emerald-hi">
           <span className={`size-2 animate-beacon rounded-full ${replay ? "bg-amber" : "bg-emerald-hi"}`} />
-          {replay ? `REPLAY · ${DRILLS.find((d) => d.id === replay.id)?.label.toUpperCase()}` : "06 · LIVE FROM HEDERA TESTNET"}
+          {replay ? `REPLAY · ${DRILLS.find((d) => d.id === replay.id)?.label.toUpperCase()}` : "07 · LIVE FROM HEDERA TESTNET"}
         </p>
 
         <div className="smoke mt-5 p-7">
