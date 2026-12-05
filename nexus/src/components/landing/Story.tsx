@@ -188,7 +188,7 @@ export function Story({ story, hearing, chain }: { story: StoryFacts; hearing?: 
           By the Clock&apos;s own rules, a fixed pause can&apos;t stop a fake, and halting every time freezes every real story. Measured on 48 headlines, Doomsday did both.
         </p>
         <div className="mt-5 flex flex-wrap gap-2" data-rise="0.2">
-          <Link href={`${REPO}/drills/runs/campaign-2026-12-05T22-33-41-639Z.json`}>the campaign run</Link>
+          <Link href={`${REPO}/drills/runs/campaign-2026-12-05T23-44-59-839Z.json`}>the campaign run</Link>
           <Link href={`${REPO}/README.md#measured-the-2x2`}>caveats</Link>
         </div>
       </Chapter>
