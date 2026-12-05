@@ -148,18 +148,29 @@ export async function signMeta(signer: PrivateKeyAccount, key: Hex, handlerSelec
   return metaSigner.signMetaTransaction(unsigned, signer.address, key);
 }
 
+/**
+ * The SDK's batch envelopes are measured for one action; a batch of n actions needs about n times
+ * that inside, plus the meta-tx checks outside. A setup guard batch of 5 actions ran out of gas at
+ * 970,975 of 1,000,000 (0xaee66d71…97ec), hence the scaling.
+ */
+function batchGas(envelope: bigint, actions: number): { inner: bigint; outer: bigint } {
+  const inner = envelope * BigInt(Math.max(1, actions));
+  return { inner, outer: inner + 600_000n };
+}
+
 /** The owner signs a guard config batch (schemas, whitelists); the broadcaster submits it. */
 export async function guardBatch(actions: GuardConfigAction[]): Promise<Hex> {
+  const gas = batchGas(GAS_ENVELOPE.guardConfigBatch, actions.length);
   const signed = await signMeta(owner, env.BASE_SEPOLIA_PRIVATE_KEY, GC_SEL.GUARD_CONFIG_BATCH_META_SELECTOR, {
     target: account,
     operationType: GC_OP.CONTROLLER_CONFIG_BATCH,
     executionSelector: GC_SEL.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR,
     executionParams: guardConfigBatchExecutionParams(client, definitions.guard, actions),
-    gasLimit: GAS_ENVELOPE.guardConfigBatch,
+    gasLimit: gas.inner,
   });
   const sent = await guard.guardConfigBatchRequestAndApprove(signed, {
     from: broadcaster.address,
-    gas: GAS_ENVELOPE.guardConfigBatch,
+    gas: gas.outer,
     simulationMode: "warn-only",
   });
   await waitForTransactionAndAssertInner(client, sent.hash);
@@ -168,16 +179,17 @@ export async function guardBatch(actions: GuardConfigAction[]): Promise<Hex> {
 
 /** The owner signs a role config batch (roles, wallets, grants); the broadcaster submits it. */
 export async function roleBatch(actions: RoleConfigAction[]): Promise<Hex> {
+  const gas = batchGas(GAS_ENVELOPE.roleConfigBatch, actions.length);
   const signed = await signMeta(owner, env.BASE_SEPOLIA_PRIVATE_KEY, RBAC_SEL.ROLE_CONFIG_BATCH_META_SELECTOR, {
     target: account,
     operationType: RBAC_OP.ROLE_CONFIG_BATCH,
     executionSelector: RBAC_SEL.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR,
     executionParams: roleConfigBatchExecutionParams(client, definitions.rbac, actions),
-    gasLimit: GAS_ENVELOPE.roleConfigBatch,
+    gasLimit: gas.inner,
   });
   const sent = await rbac.roleConfigBatchRequestAndApprove(signed, {
     from: broadcaster.address,
-    gas: GAS_ENVELOPE.roleConfigBatch,
+    gas: gas.outer,
     simulationMode: "warn-only",
   });
   await waitForTransactionAndAssertInner(client, sent.hash);

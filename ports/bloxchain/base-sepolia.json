@@ -1,0 +1,34 @@
+{
+  "network": "base-sepolia",
+  "account": "0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5",
+  "owner": "0x4fE0f57d549b5ca855cd555fC943CB7028e71969",
+  "broadcaster": "0x45B19eab1f9e720656cB50dCCB111088AD7a2264",
+  "agent": "0x740851c13457c1699b63354358E9768f61bA4A8c",
+  "agentRole": "DOOMSDAY_AGENT",
+  "uniswap": {
+    "factory": "0x4752ba5DBc23f44D87826276BF6Fd6b1C372aD24",
+    "router": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+    "positions": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2"
+  },
+  "txs": {
+    "deploy dRISK": "https://sepolia.basescan.org/tx/0x74c06b3066121b19276bdbffb7e62ba356e38d492a63ae17cdfc7330fc8c1f16",
+    "deploy dUSD": "https://sepolia.basescan.org/tx/0x55796b394856e3eed987509be8798b09c59db0f1ca87d41212a6450cc17ba9bf",
+    "create pool": "https://sepolia.basescan.org/tx/0xc45db6daa852ac0f1b3841b16c5e03197369493d445b8ec46b22541058771a09",
+    "owner approves positions for 0x08770b905cbd536fe10de73e8f355ebb799def4d": "https://sepolia.basescan.org/tx/0xd72c24d77197c604326964dfe5fc9a962a97ba547b915e852617b8f8707f2475",
+    "owner approves positions for 0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1": "https://sepolia.basescan.org/tx/0x3a7536f5983ee6733629995663ff5189af06a2d56c4ecdbfb3c9440b0459a730",
+    "add liquidity": "https://sepolia.basescan.org/tx/0xb8807d80c093081481873b9dd1d60cf0c1bcd9e009fc550bba5efdf3668786cc",
+    "fund account with dRISK": "https://sepolia.basescan.org/tx/0xaeb38c018d46579cd44855bcc22616ef0bc59e7bbc4d38b121d0600eaa41ede0",
+    "fund account with dUSD": "https://sepolia.basescan.org/tx/0x2f1442b2150e36ee0b54c57f2fecaa678c60943880413298593d6f2d76a303c9",
+    "fund broadcaster": "https://sepolia.basescan.org/tx/0x60a4c8fc1cab1a3fe87534659a8c3551896c2d9197b5eb28aa2e9fadbb3ef0f6",
+    "guard batch: register swap + approve, whitelist router + tokens": "https://sepolia.basescan.org/tx/0x3c85375c4ea1ebb6becaf5fd6cba6563edf73b6092dbf721457e8aba22302114",
+    "role batch: agent role, agent wallet, swap + approve grants": "https://sepolia.basescan.org/tx/0x6ce3d40d097d76f55c48fd437a47f10a89ad17d94afbf5ba2996426b436fa236",
+    "account approves router for dRISK": "https://sepolia.basescan.org/tx/0x06d5ed3a00ba2826442dd089a5634d6c0c399f98eec710fece37a70e9f19fed6",
+    "account approves router for dUSD": "https://sepolia.basescan.org/tx/0xd697507d8cde0004367cd4feaf50ec13143b0e6a544a0b88662255fde3655b4f",
+    "role batch 13: 1 actions (agent role, wallet, grants)": "https://sepolia.basescan.org/tx/0x29c1d6ad5128587b21998ac7a563911003923c295c4c323d46f6d0f3f6bd8a6a"
+  },
+  "tokens": {
+    "risk": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+    "usd": "0x08770b905cbd536fe10de73e8f355ebb799def4d"
+  },
+  "pool": "0x5D9A15fC4BCDD96A5A03162846814c932a0208cA"
+}

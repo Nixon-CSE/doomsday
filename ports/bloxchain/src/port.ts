@@ -29,6 +29,7 @@ import {
   flowReadiness,
   formatFlowReadiness,
   getBitValue,
+  resolveHandlerForSelectors,
 } from "@bloxchain/sdk";
 import {
   type Abi,
@@ -261,26 +262,38 @@ async function configureGuard(d: Deployment, tokens: { risk: Address; usd: Addre
   log.info("guard configured", { actions: actions.length, tx: basescan(tx) });
 }
 
-const grantOf = (role: Hex, selector: Hex, action: TxAction): RoleConfigAction => ({
+/** A grant whose handler list comes from the schema: self for our selectors, the built-in list otherwise. */
+const grantOf = async (role: Hex, selector: Hex, action: TxAction): Promise<RoleConfigAction> => ({
   actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE,
-  // handlerForSelectors omitted: a runtime-registered selector must reference itself.
-  data: encodeAddFunctionToRole(client, definitions.rbac, role, { functionSelector: selector, grantedActionsBitmap: getBitValue(createBitmapFromActions([action])) }),
+  data: encodeAddFunctionToRole(client, definitions.rbac, role, {
+    functionSelector: selector,
+    grantedActionsBitmap: getBitValue(createBitmapFromActions([action])),
+    handlerForSelectors: await resolveHandlerForSelectors(guard, selector),
+  }),
 });
 
 async function configureRoles(d: Deployment): Promise<void> {
   const actions: RoleConfigAction[] = [];
-  const roleExists = await rbac.getActiveRolePermissions(ROLES.agent).then(
-    () => true,
-    () => false,
+  // A missing role reads as an empty permission list but makes hasRole revert ResourceNotFound(role).
+  const agentInRole = await rbac.hasRole(ROLES.agent, agent.address).then(
+    (yes) => yes,
+    (err: unknown) => {
+      if (explainError(err).errorName === "ResourceNotFound") return undefined;
+      throw err;
+    },
   );
+  const roleExists = agentInRole !== undefined;
   if (!roleExists) {
     // One wallet per agent role: the role is the agent, so a suspension can't hit anyone else.
     actions.push({ actionType: RoleConfigActionType.CREATE_ROLE, data: encodeCreateRole(client, definitions.rbac, AGENT_ROLE_NAME, 1n) });
   }
-  if (!roleExists || !(await rbac.hasRole(ROLES.agent, agent.address))) {
+  if (!agentInRole) {
     actions.push({ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(client, definitions.rbac, ROLES.agent, agent.address) });
   }
+  // A meta-tx signer needs the action on both the execution selector and the handler it goes through
+  // (EngineBlox._verifyMetaTxCommon), else SignerNotAuthorized. The owner holds the handler built in.
   const grants: [Hex, Hex, TxAction][] = [
+    [ROLES.agent, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, TxAction.SIGN_META_REQUEST_AND_APPROVE],
     [ROLES.agent, SWAP.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE],
     [ROLES.broadcaster, SWAP.selector, TxAction.EXECUTE_META_REQUEST_AND_APPROVE],
     [ROLES.owner, APPROVE.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE],
@@ -289,11 +302,11 @@ async function configureRoles(d: Deployment): Promise<void> {
   for (const [role, selector, action] of grants) {
     // A role created in this same batch can't be read yet: it has no grants by definition.
     const held = role === ROLES.agent && !roleExists ? false : await holdsGrant(role, selector);
-    if (!held) actions.push(grantOf(role, selector, action));
+    if (!held) actions.push(await grantOf(role, selector, action));
   }
   if (actions.length === 0) return log.info("roles already configured");
   const tx = await roleBatch(actions);
-  d.txs["role batch: agent role, agent wallet, swap + approve grants"] = basescan(tx);
+  d.txs[`role batch ${Object.keys(d.txs).length}: ${actions.length} actions (agent role, wallet, grants)`] = basescan(tx);
   saveDeployment(d);
   log.info("roles configured", { actions: actions.length, tx: basescan(tx) });
 }
@@ -375,7 +388,7 @@ async function agentSwap(target: Address = UNISWAP.router) {
 /** Owner-signed role batch that removes or re-adds the agent's swap grant. */
 async function setGrant(on: boolean): Promise<string> {
   const action: RoleConfigAction = on
-    ? grantOf(ROLES.agent, SWAP.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
+    ? await grantOf(ROLES.agent, SWAP.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
     : { actionType: RoleConfigActionType.REMOVE_FUNCTION_FROM_ROLE, data: encodeRemoveFunctionFromRole(client, definitions.rbac, ROLES.agent, SWAP.selector) };
   return basescan(await roleBatch([action]));
 }
@@ -436,14 +449,14 @@ async function demo(): Promise<void> {
   await until("Midnight");
   save({ step: "3a. Clock at Midnight: watcher suspends the grant", ...(await watchOnce()) });
   const refused = await agentSwap();
-  save({ step: "3b. agent swap at Midnight", expect: "NoPermission", ...refused });
+  save({ step: "3b. agent swap at Midnight", expect: "SignerNotAuthorized", ...refused });
 
   await until("Dawn");
   save({ step: "4a. Clock back at Dawn: watcher restores the grant", ...(await watchOnce()) });
   const again = await agentSwap();
   save({ step: "4b. agent swap at Dawn again", expect: "settled", ...again });
 
-  const ok = first.settled && !stray.settled && stray.error === "TargetNotWhitelisted" && !refused.settled && refused.error === "NoPermission" && again.settled;
+  const ok = first.settled && !stray.settled && stray.error === "TargetNotWhitelisted" && !refused.settled && refused.error === "SignerNotAuthorized" && again.settled;
   save({ step: "result", ok });
   if (!ok) process.exitCode = 1;
 }
