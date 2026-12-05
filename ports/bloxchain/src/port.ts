@@ -77,10 +77,12 @@ import {
   signMeta,
 } from "./blox.ts";
 import { type ClockState, UNREADABLE_AFTER, alreadyDone, clockState, grantAction, nextFailedReads } from "./rule.ts";
+import { takeLock } from "./safety.ts";
 
 const log = createLogger("blox-port");
 const HERE = resolve(REPO_ROOT, "ports/bloxchain");
 const DEPLOYMENT_FILE = resolve(HERE, "base-sepolia.json");
+const LOCK_FILE = resolve(HERE, "grant-writer.lock");
 const RUNS_DIR = resolve(HERE, "runs");
 
 interface Deployment {
@@ -510,8 +512,13 @@ async function main(): Promise<void> {
   if (step === "setup") return setup();
   if (step === "swap") return void log.info("agent swap", await agentSwap());
   if (step === "stray") return void log.info("agent stray call", await agentSwap(UNISWAP.positions));
-  if (step === "watch") return watch();
-  if (step === "demo") return demo();
+  // Both change the agent's grant: one of them per machine at a time.
+  if (step === "watch" || step === "demo") {
+    const release = takeLock(LOCK_FILE);
+    process.on("exit", release);
+    for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(130));
+    return step === "watch" ? watch() : demo();
+  }
   throw new Error("usage: port.ts setup | swap | stray | watch | demo");
 }
 

@@ -49,14 +49,29 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { REPO_ROOT, loadEnv } from "@doomsday/shared";
 import { z } from "zod";
+import { agentKeyPlan } from "./safety.ts";
 
 const ACCOUNTS_FILE = resolve(REPO_ROOT, ".env.accounts");
+const DEPLOYMENT_FILE = resolve(REPO_ROOT, "ports/bloxchain/base-sepolia.json");
 export const basescan = (hash: Hex) => `https://sepolia.basescan.org/tx/${hash}`;
 
-/** Generates the agent's Base Sepolia key once, next to the other role keys (git-ignored, mode 600). */
+/**
+ * Generates the agent's Base Sepolia key before the first setup, next to the other role keys
+ * (git-ignored, mode 600). After setup has recorded the agent, the key here must be that agent's:
+ * a new or different one holds no role, and its refused swaps would look like a Midnight halt.
+ */
 function ensureAgentKey(): void {
   const current = existsSync(ACCOUNTS_FILE) ? readFileSync(ACCOUNTS_FILE, "utf8") : "";
-  if (/^BLOX_AGENT_PRIVATE_KEY=/m.test(current)) return;
+  const found = /^BLOX_AGENT_PRIVATE_KEY=(\S+)/m.exec(current)?.[1] ?? process.env.BLOX_AGENT_PRIVATE_KEY;
+  const recorded = existsSync(DEPLOYMENT_FILE) ? (JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")) as { agent?: string }).agent : undefined;
+  const plan = agentKeyPlan(recorded, found);
+  if (plan.kind === "use") return;
+  if (plan.kind === "missing") {
+    throw new Error(`BLOX_AGENT_PRIVATE_KEY is not set, but setup recorded agent ${plan.recorded}. Copy that agent's key into .env.accounts; a new key would hold no role.`);
+  }
+  if (plan.kind === "mismatch") {
+    throw new Error(`BLOX_AGENT_PRIVATE_KEY is ${plan.derived}'s key, but setup recorded agent ${plan.recorded}. Use the recorded agent's key; this one holds no role.`);
+  }
   const key = generatePrivateKey();
   appendFileSync(ACCOUNTS_FILE, `${current.endsWith("\n") || current === "" ? "" : "\n"}BLOX_AGENT_PRIVATE_KEY=${key}\n`);
   chmodSync(ACCOUNTS_FILE, 0o600);

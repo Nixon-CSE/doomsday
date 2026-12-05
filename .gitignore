@@ -22,5 +22,8 @@ contracts/broadcast/
 # third-party Solidity libs (install: see contracts/README.md)
 contracts/lib/
 
+# The Bloxchain port's one-writer lock (holds a process id)
+ports/bloxchain/grant-writer.lock
+
 # Browser checks (screenshots, logs)
 .playwright-mcp/
