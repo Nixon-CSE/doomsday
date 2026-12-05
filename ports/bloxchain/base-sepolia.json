@@ -31,7 +31,14 @@
     "account approves CappedSwap for dRISK": "https://sepolia.basescan.org/tx/0xba11450152e3863cdf34ecd11b341bd291eab5e271df0d646f0e72d7ba86673e",
     "account revokes the router's dRISK allowance": "https://sepolia.basescan.org/tx/0x0c3cd37d6ea631ad1593e42a94700433bb8bebfe7f62b9109783b8d4dd6ddc07",
     "account approves CappedSwap for dUSD": "https://sepolia.basescan.org/tx/0xbd1516362e5719c2fc3fc768256e786eac39e62b76859ac7d3b5e0e5b5dc974e",
-    "account revokes the router's dUSD allowance": "https://sepolia.basescan.org/tx/0xdaa0763020422f46fe437c1026e495a93046be350e0795314e05bddbc87e257e"
+    "account revokes the router's dUSD allowance": "https://sepolia.basescan.org/tx/0xdaa0763020422f46fe437c1026e495a93046be350e0795314e05bddbc87e257e",
+    "account 2: mint account (official BasicFactory)": "https://sepolia.basescan.org/tx/0x529dbf12ff0c4d7ecf34339c3c74df0f9f387acfc5859773f4aedcaf16eb6cb9",
+    "account 2: fund account with dRISK": "https://sepolia.basescan.org/tx/0x4b3d73518371f8a5d5d12b49a6a2120316fd4356d163bee60c23e254dbae3a6d",
+    "account 2: fund account with dUSD": "https://sepolia.basescan.org/tx/0x729294f6791c8ee1ca2a69e3c2cad807d3c930a3d5987511a83be655c706cfd9",
+    "account 2: guard batch: register DOOMSDAY_CAPPED_SWAP, register ERC20_APPROVE, whitelist CappedSwap, whitelist dRISK, whitelist dUSD": "https://sepolia.basescan.org/tx/0x1682c50e2fafee6eda2d7e0562594db35aea86b1e2142e68d6ce0fdda488602e",
+    "account 2: role batch: create agent role, add agent wallet, agent signs executions, agent signs capped swap, broadcaster submits capped swap, owner signs approve, broadcaster submits approve": "https://sepolia.basescan.org/tx/0xb032ccbe14dd188d9642ac95b5ef6df0a7aab28d87776bb99125ca68830a7846",
+    "account 2: account approves CappedSwap for dRISK": "https://sepolia.basescan.org/tx/0x72f3a18f9c9b7c323cbd9ba00190f4b3efdb7d2e4f9f09e6cbdfc531cebad71f",
+    "account 2: account approves CappedSwap for dUSD": "https://sepolia.basescan.org/tx/0x1abced3752977c8ea18ed576dfec4a74955da02c0919b8390bd6672b759bb2bb"
   },
   "tokens": {
     "risk": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
@@ -43,5 +50,12 @@
     "perSwap": "25",
     "perWindow": "100",
     "windowSeconds": 3600
-  }
+  },
+  "fleet": [
+    {
+      "index": 1,
+      "account": "0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b",
+      "agent": "0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984"
+    }
+  ]
 }

@@ -1,5 +1,42 @@
 # Deployments
 
+## Base Sepolia: a fleet of two accounts on one Clock (Sat 5 Dec, 17:27–17:42 UTC)
+
+Design: DECISIONS 028. Saved run: `ports/bloxchain/runs/demo-2026-12-05T17-28-03-625Z.json`, `result: ok`. Addresses and setup transactions: `ports/bloxchain/base-sepolia.json` (`fleet`).
+
+| What | Address |
+|---|---|
+| Account 2: official BasicAccount, index 1, same owner and broadcaster | [`0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b`](https://sepolia.basescan.org/address/0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b) |
+| Account 2's agent (its own key and `DOOMSDAY_AGENT` role) | [`0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984`](https://sepolia.basescan.org/address/0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984) |
+
+**`fleet-add`, one run (17:27:18–17:27:48 UTC).** Nixon funded the owner and broadcaster first.
+
+| Step | Tx |
+|---|---|
+| Mint through the official BasicFactory (`cloneBloxDeterministic`, index 1) | [`0x529dbf12…6cb9`](https://sepolia.basescan.org/tx/0x529dbf12ff0c4d7ecf34339c3c74df0f9f387acfc5859773f4aedcaf16eb6cb9) |
+| Owner funds it with 1,000 dRISK and 1,000 dUSD | [`0x4b3d7351…3a6d`](https://sepolia.basescan.org/tx/0x4b3d73518371f8a5d5d12b49a6a2120316fd4356d163bee60c23e254dbae3a6d), [`0x729294f6…cfd9`](https://sepolia.basescan.org/tx/0x729294f6791c8ee1ca2a69e3c2cad807d3c930a3d5987511a83be655c706cfd9) |
+| Guard batch: register `swapExactIn` and `approve`, whitelist CappedSwap and both tokens | [`0x1682c50e…602e`](https://sepolia.basescan.org/tx/0x1682c50e2fafee6eda2d7e0562594db35aea86b1e2142e68d6ce0fdda488602e) |
+| Role batch: create the agent role, add its wallet, grant the agent and broadcaster the capped swap, and the owner and broadcaster `approve` | [`0xb032ccbe…7846`](https://sepolia.basescan.org/tx/0xb032ccbe14dd188d9642ac95b5ef6df0a7aab28d87776bb99125ca68830a7846) |
+| Account approves CappedSwap (dRISK, dUSD) | [`0x72f3a18f…d71f`](https://sepolia.basescan.org/tx/0x72f3a18f9c9b7c323cbd9ba00190f4b3efdb7d2e4f9f09e6cbdfc531cebad71f), [`0x1abced37…b2bb`](https://sepolia.basescan.org/tx/0x1abced3752977c8ea18ed576dfec4a74955da02c0919b8390bd6672b759bb2bb) |
+
+**The demo, against the live Hedera Clock:**
+
+| Step (UTC) | Hedera Clock | What happened on Base Sepolia | Tx |
+|---|---|---|---|
+| 1 · 17:28:08 | Dawn | Account 1's agent swaps 10 through CappedSwap: **settled** | [`0xf8cfc66d…e7da`](https://sepolia.basescan.org/tx/0xf8cfc66dcf41fbfe9cc2c433d98ab0ec23b03094d34e731d9da9dfaad7f9e7da) |
+| 1 · 17:28:11 | Dawn | Account 2's agent swaps 10: **settled**. CappedSwap opens a separate window for it (10 used of 100) | [`0xb1e17dc6…a9ab`](https://sepolia.basescan.org/tx/0xb1e17dc61e0a2f717fc1988cc2ac950b690288fa07f9a8733c06553f648ca9ab) |
+| 2 · 17:28:14 | Dawn | Account 1, a non-whitelisted target: **`TargetNotWhitelisted`** | [`0xd58af97a…ec89`](https://sepolia.basescan.org/tx/0xd58af97a20c942d218874ad6a2be62f84a798e2ac9ddead0ee4fdbb8e690ec89) |
+| 3 · 17:28:17 | Dawn | Account 1, a swap of 50: **CappedSwap refuses, `OverSwapCap(50, 25)`** | [`0x62e615d7…5ecb`](https://sepolia.basescan.org/tx/0x62e615d74475d81c7be2cd9af952b6fbd5fea0b99891e0f7630325a0345d5ecb) |
+| 4 · 17:28:20 | Dawn | Account 1, straight on the router: **`NoPermission(broadcaster)`** | [`0x003abe96…9376`](https://sepolia.basescan.org/tx/0x003abe96fdb6d72bd40eecfce3a6ad8beae74acbf420ad2560ba4159c76d9376) |
+| — · 17:28:50 | **Midnight**, struck by the keeper 12.5 s after a 45% spike (`drills/runs/spike-2026-12-05T17-28-34-903Z.json`) | | [HashScan `0xe7f02ea0…c682`](https://hashscan.io/testnet/transaction/0xe7f02ea0b39399ab1cfe804b454e69a8f82044f45d725a9b5834aa5d6402c682) |
+| 5a · 17:29:13 | Midnight | One watcher step suspends both agents, one role batch per account | [`0x166bba28…111d`](https://sepolia.basescan.org/tx/0x166bba28330e5c3dd5c68ea0d4ea1a945a3c2f8b57d9807c9c7516f7fcbd111d), [`0xd19711b2…b015`](https://sepolia.basescan.org/tx/0xd19711b2a0c2a8cf96e2af9c04454af61bd10bdc70ad5b643ef05bbc237fb015) |
+| 5b · 17:29:17 | Midnight | Account 1's swap: **`SignerNotAuthorized(0x7408…4A8c)`** | [`0x4e59865b…f490`](https://sepolia.basescan.org/tx/0x4e59865b0c650a893ee2f055ef97ee7aeb5f45bbb625d41f03885794b86ff490) |
+| 5b · 17:29:21 | Midnight | Account 2's swap: **`SignerNotAuthorized(0x641c…5984)`** | [`0x2ad09585…cb68`](https://sepolia.basescan.org/tx/0x2ad0958593d1ad62bf4c90a9fa5c2be4573a1942f0653f31593d182b4347cb68) |
+| 6a · 17:42:05 | Dawn again | The watcher restores both | [`0x118c99cd…255d`](https://sepolia.basescan.org/tx/0x118c99cd97d2bd8dab3d2a4b5218389355280430daf80588c8100b38fef2255d), [`0xa0cc45d7…3f6e`](https://sepolia.basescan.org/tx/0xa0cc45d773f5afaa19dafe569a3f0a230f702f56ecce1b894108280d9a933f6e) |
+| 6b · 17:42:08–11 | Dawn | Both swaps **settle** again | [`0xed47abc4…0009`](https://sepolia.basescan.org/tx/0xed47abc47e6316a8ffbd00118ff5beb964ae96834af9f0f790f9af89d8830009), [`0xa0e15051…4205`](https://sepolia.basescan.org/tx/0xa0e1505115699596c23a870b1e14faa0a4fb4d4a9323772d07bcb55a036c4205) |
+
+The demo polls the Clock every 15 s, so the suspension landed 23 s after the strike. The watcher has governed both accounts since 17:42 UTC.
+
 ## Base Sepolia: the agent swaps only through CappedSwap (review R-3, Sat 5 Dec, 16:28–16:45 UTC)
 
 Design: DECISIONS 027. Contract: `contracts/src/port/CappedSwap.sol` (unit tests, plus fork tests against the real SwapRouter02 and our pool). Saved run: `ports/bloxchain/runs/demo-2026-12-05T16-31-30-768Z.json`, `result: ok`.
