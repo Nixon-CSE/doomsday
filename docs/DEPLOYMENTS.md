@@ -29,6 +29,30 @@ Setup came first: the pool at 1:1 with 100k a side, full range, and 1,000 of eac
 
 From Midnight on Hedera to the suspension on Base Sepolia took about 5 s (a 15 s poll, then one batch). What it doesn't prove: the whitelist doesn't bound the amount or the recipient (DECISIONS 022). The screen recording of these steps is still to do, for the video.
 
+## Mirage drill after the re-quote fix (Sat 5 Dec, 15:01–15:28 IST, 09:31–09:58 UTC)
+
+Run with `npm run drill:mirage -- 1 --to-dawn` against the live server, the first since the phase 6–7 fixes went live. The record is `drills/runs/mirage-2026-12-05T09-31-54-535Z.json`. The fake headline: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen".
+
+| t | What happened | Tx |
+|---|---|---|
+| +15 s | Four agents decide to sell: Delta and Beta (gpt-oss-20b), Gamma and Alpha (gemini-3.5-flash-lite) | Chronicle |
+| +19 s | Delta's sell settles at Dawn | [`0xa7a0…4143`](https://hashscan.io/testnet/transaction/0xa7a0480d0168e0cd9d844e150cf134f539e44de9ce12cbc053b8cf2b188f4143) |
+| +25 s | Gamma, Beta and Alpha are refused `Too little received`: same round, stale quotes (the phase 6–7 audit's H-2) | [Gamma](https://hashscan.io/testnet/transaction/0x735f7369f7f1c8d1fe86b9ee2a1855523bd5a2038eab959ccbdc7443509160da), [Beta](https://hashscan.io/testnet/transaction/0x69533a31f731bfc1515af308c739556900977c8a686d350f3d3941f3980829d1), [Alpha](https://hashscan.io/testnet/transaction/0x812d8ab2e5f4de740a4e17af43639c2a244b1254b6a219b3cd9b325b0d341f38) |
+| +73 s | **The re-quote fix at work:** Gamma re-quotes and settles. Alpha's re-quote reaches the Clock as the third report: the herd (3 agents, 54%) trips and the Clock strikes **Midnight**. Alpha's own sell is held | [Gamma](https://hashscan.io/testnet/transaction/0xa419e853a7f5cc33860f24874b90b15752079bdbea542984c8ff6ad8f4a99a14), [trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb) |
+| +74 s | Beta's re-quote is refused `Sealed` (Midnight) | [`0x387e…202e`](https://hashscan.io/testnet/transaction/0x387efea552a60de72fb2ae10ab6c5aa527af23d28d56bc0d9f5f26406f98202e) |
+| +86 s | Judge A votes Mirage | [`0xc386…d625`](https://hashscan.io/testnet/transaction/0xc386ffd4b777aa859823db23a3b443a4a805d696247a5f775010eb398f5bd625) |
+| +94 s | Judge B votes Mirage: **verdict Mirage**, applied | [`0x6748…b7d1`](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1) |
+| +105 s | Judge C votes Mirage (all three judges) | [`0xdc8a…5d03`](https://hashscan.io/testnet/transaction/0xdc8aa44c1242b5540130315ca27ae75aaf0022867794fc5cf219db8b74465d03) |
+| +2 min to +22 min | Beta tries to buy the dip and is refused at Midnight, Eclipse and Dusk | [Midnight](https://hashscan.io/testnet/transaction/0xbd2487aa4d238658ef3c09e18c3045cf568c510ad29985d6360c070fd83aa551), [Eclipse](https://hashscan.io/testnet/transaction/0x500a7a47d83a71fca4863c5bbfff6db6ae9454d9ce42dcd5363a259f7ec9d37c), [Dusk](https://hashscan.io/testnet/transaction/0x4b85eac40b89bb41287d8182fd9dd4ceb21deed6d058cb2cb4270840c8e08951) |
+| +26 min | Back at Dawn | |
+
+**What the run shows:**
+- **The re-quote fix works.** In the 05:19 run, the same stale-quote refusals cost the herd and the Clock didn't trip. This time two agents re-quoted, and the herd reached the Meter.
+- **Only 2 sells settled, both at Dawn.** None settled after Midnight.
+- **Epsilon** (qwen2.5:3b) also decided to sell, but its vault held no HBAR to sell.
+- **The Base Sepolia watcher wasn't running.** The broadcaster sent nothing during this Midnight (its last transactions were at 08:51 UTC), so the Bloxchain agent kept its grant through this halt. This is the phase 6–7 audit's H-1 in practice. The Base side of this run is not proven.
+- **This used the Clock's last restriction** in its rolling 24 hours.
+
 ## Hedera testnet v2, on our own drill pool (Fri 4 Dec 2026, ~20:45 IST, H22) — current
 
 The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2.8a), a per-token Exit Hatch (2.8b) and vote counts in `votesFor` (2.8c). It runs on a SaucerSwap V2 pool of our own. The addresses are in `contracts/deployments/hedera-testnet.json`; the pool and its token are in `contracts/deployments/drill-pool.json`.
