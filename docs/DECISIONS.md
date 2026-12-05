@@ -2,6 +2,18 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 030 · Every Base Sepolia halt is logged on Hedera (6 Dec)
+
+**Why.** The Clock, the agents' decisions and the judges' verdicts are all on Hedera, but the halt on Base Sepolia was only on BaseScan. A reader had to match two explorers by timestamp to see that one Midnight stopped both chains.
+
+**What.**
+- **A new HCS topic,** `portLog` (`0.0.11750320`). The watcher writes one JSON line per suspend or restore: account, action, Clock state and the Base transaction.
+- **Its own role account,** `port-watcher` (`0.0.11750319`, 3 HBAR). It is the topic's only submit key and pays its fees. It holds no other right, so the watcher doesn't need the operator key, which owns the contracts and the treasury. It stays on the laptop with the watcher; `deploy/vm-env.sh`'s allowlist doesn't carry it.
+- **The halt comes first.** A message is queued only after the Base transaction lands. A failed submit is retried in the background, oldest first, so the topic's order matches the halts' order and a Hedera hiccup never delays a suspend.
+- **The demo checks it.** It flushes the log at the end and fails unless every account's suspend and restore is on the topic (DEPLOYMENTS, 19:05 UTC run: messages 1–4).
+
+**What it doesn't do.** The log is the watcher's own account of what it did. The Base transaction it names is the proof, and anyone can check each message against BaseScan. The Dawn-proof halt (DECISIONS 029) needs no watcher, so it writes nothing here; the `DawnExpired` refusals are only on BaseScan.
+
 ### 029 · Base Sepolia swaps need a fresh Dawn proof: ClockGatedSwap and the Dawn attester (5 Dec)
 
 **Why.** The Bloxchain account can't read Hedera, so the halt on Base Sepolia depended on a watcher being online to withdraw the agent's grant. When the watcher's laptop dropped offline, the agent kept its grant through a Midnight (audit H-1, 5 Dec 09:31 UTC). We wanted the halt to need nobody to act.

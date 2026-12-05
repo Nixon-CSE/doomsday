@@ -10,6 +10,17 @@ When one headline makes a crowd of AI trading agents rush into the same trade, D
 
 Built for ETHGlobal Agentic Markets, 3–6 December 2026.
 
+## In 30 seconds
+
+- **What it is:** a circuit breaker for herds of AI trading agents. When one headline sends them all the same way, a Clock contract on Hedera strikes Midnight and their risky trades are refused on-chain, on Hedera and on another chain. AI judges check the headline, and they can only keep a halt, never lift one.
+- **Watch it:** https://doomsday-nexus.vercel.app. Chapters 01–06 replay recorded runs from their saved files; 07 is live from Hedera testnet.
+- **Three transactions that prove it:**
+  1. **The herd trips Midnight.** Five AI agents sell on a fake headline, and the Clock halts them ([trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb), live system, 5 Dec 09:31 UTC).
+  2. **The judges rule it fake.** Three judges on three model families vote MIRAGE, and the halt is held ([deciding vote](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1)).
+  3. **The halt crosses chains.** 22 s after a Hedera Midnight, an agent's swap on Base Sepolia is refused `DawnExpired` before any watcher acts ([refusal](https://sepolia.basescan.org/tx/0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d)), and every halt there is logged back on Hedera ([port log](https://hashscan.io/testnet/topic/0.0.11750320)).
+- **Measured, off-chain, on 48 headlines:** 24 of 24 fake dumps stopped and 24 of 24 real stories left open. By the Clock's own rules, a fixed pause stops none of the fakes and halting every time freezes all the real stories. Read [the caveats](#measured-the-2x2): our fakes fail the source check by construction.
+- **Ask it yourself:** `curl https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/health` (the news wire) and `curl https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/dawn` (the attester's current Dawn proof, or the Clock state that stops it signing).
+
 ## Why
 
 AI traders read the same feeds. In October 2026 researchers showed that one fake headline crashes a simulated market of 400 LLM-calibrated agents in every run, and that the exchange's price-only pause never fired ([arXiv 2609.19705](https://arxiv.org/abs/2609.19705), [arXiv 2610.26438](https://arxiv.org/abs/2610.26438)). Hedera has already seen a small version: HBAR roughly doubled intraday on a misread "BlackRock" post on 23 April 2024, then fell back.
@@ -47,6 +58,7 @@ The full loop runs on testnet. Five AI agents stampede on a fake headline, the C
 | **The live system, on the final code** (5 Dec, 09:31 UTC). A fake headline posted to the public Herald. All five agents decide to sell. Three are refused on stale quotes and re-quote, and the herd trips Midnight at +73 s. All three judges vote MIRAGE, and the verdict lands at +94 s. A dip-buy is refused at Midnight, Eclipse and Dusk | Hedera testnet | [trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb), [deciding vote](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1), [refused dip-buy](https://hashscan.io/testnet/transaction/0xbd2487aa4d238658ef3c09e18c3045cf568c510ad29985d6360c070fd83aa551) |
 | A Bloxchain governed account allows one action and refuses another, on-chain | Base Sepolia | [allowed](https://sepolia.basescan.org/tx/0x9cf523da3f2a1436a43a176240781ca02c92cc149f575f08d16e48dec6b6aab7), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xe4d842c468bc0d8ede8d2608d9962fff695d60a27718116e45cf1ef4cef0bdf4) |
 | **One Clock, agents on any chain.** An agent's own Bloxchain account swaps on Uniswap at Dawn, refuses a non-whitelisted target, and refuses the same swap once the Hedera Clock strikes Midnight (its grant suspended within ~5 s), then trades again at Dawn | Base Sepolia, driven by Hedera testnet | [swap](https://sepolia.basescan.org/tx/0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d), [`TargetNotWhitelisted`](https://sepolia.basescan.org/tx/0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b), [suspend](https://sepolia.basescan.org/tx/0xb5dc224638ff123cff19589391decec057a3410e9841c7a8715ed6ead50b3088), [refused at Midnight](https://sepolia.basescan.org/tx/0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b), [swap again](https://sepolia.basescan.org/tx/0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb) |
+| **The halt needs nobody, and Hedera sees it.** Two agents' Bloxchain accounts swap only through ClockGatedSwap, which needs a 30 s Dawn proof from the server's attester. A Hedera Midnight stops both within 15 s, before any watcher acts; the watcher then withdraws their grants too, and logs each suspend and restore to a Hedera topic (DECISIONS 029, 030) | Base Sepolia, driven by Hedera testnet | [`DawnExpired`](https://sepolia.basescan.org/tx/0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d), [suspend](https://sepolia.basescan.org/tx/0xaca62122848bb3bd3d142b1b225ac0e80e2e93eba0ac77214f66bb56dabffea8), [`SignerNotAuthorized`](https://sepolia.basescan.org/tx/0x59f93e39525fe54de3bb584207376f4d925826550f9103c76771c66429ee080b), [port log](https://hashscan.io/testnet/topic/0.0.11750320) |
 
 ## Live services
 
@@ -55,13 +67,14 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
 ## Nexus, the dashboard
 
 **Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). Code in `nexus/` (`cd nexus && npm ci && npm run dev`). One 3D scene, a pool of liquidity, runs behind the whole page (DECISIONS 025):
-- **The story (chapters 01–05):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
+- **The story (chapters 01–06):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
   - The headline and its x402 payment.
   - The herd, quoted from the agents' own Chronicle records.
   - The strike, and what was refused at Midnight.
   - The judges' votes.
+  - The halt crossing to Base Sepolia, from a recorded port demo (5 Dec, 19:05 UTC): timed from the Hedera strike, with every step on BaseScan and the halts on the Hedera port log.
   - The measured campaign, with its caveats.
-- **Live (06):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
+- **Live (07):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
 
 It's a static page with no backend and no keys:
 - **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics.
