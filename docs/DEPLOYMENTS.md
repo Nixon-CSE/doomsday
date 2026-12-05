@@ -1,5 +1,17 @@
 # Deployments
 
+## The soak: the live server from outside, every poll saved (Sat 5 Dec, 19:02–19:32 UTC)
+
+`npm run drill:soak -- https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com`, from the laptop over public HTTPS. Saved run: `drills/runs/soak-2026-12-05T19-02-11-801Z.json`, `passed: true`. It replaces PHASES 7.3's first soak, which was reported but not recorded.
+
+| Endpoint | Healthy means | Polls | Healthy | Median | Slowest |
+|---|---|---|---|---|---|
+| Herald `/health` | 200 and `ok: true` | 60 | 60 | 189 ms | 3.1 s |
+| Dawn attester `/dawn` | a proof that recovers to the recorded attester, for the live ClockGatedSwap, not expired; or 409 with the Clock's state. A 503 fails | 60 | 60 | 186 ms | 3.1 s |
+
+- **Through a real Midnight.** The 19:05 UTC port demo struck one during the soak. The attester served 34 verified Dawn proofs, then refused from 19:06:11 to 19:18:41: 6 polls at Midnight, 10 at Eclipse, 10 at Dusk. Agents may trade only at Dawn, so it refuses at Dusk too.
+- **The slow polls.** Three rounds took 2.5–3.1 s, on both endpoints at once (19:20:41, 19:21:11, 19:25:11). Both services were slow together, and the laptop was running the build and the test suite then. So the cause is probably the polling side, but that's not proven.
+
 ## Hedera: every Base Sepolia halt on its own topic (Sat 5 Dec, 19:05–19:19 UTC)
 
 Design: DECISIONS 030. The watcher writes each suspend and restore it makes on Base Sepolia to an HCS topic, after the Base transaction lands. Saved run: `ports/bloxchain/runs/demo-2026-12-05T19-05-12-202Z.json`, `result: ok`; spike: `drills/runs/spike-2026-12-05T19-05-40-344Z.json`. As before, the agents took their Dawn proofs from the server's attester.
