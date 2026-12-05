@@ -11,8 +11,9 @@ function Chapter({ id, n, kicker, title, children }: { id: string; n: string; ki
   const ref = useRef<HTMLElement>(null);
   useReveal(ref, [title]);
   return (
-    <section ref={ref} id={id} data-shot className="relative h-[175vh]">
-      <div className="sticky top-0 flex h-screen items-center px-[6vw]">
+    <section ref={ref} id={id} data-shot className="relative md:h-[175vh]">
+      {/* Pinned while the scene changes behind it; on a phone the words are taller than the screen, so they flow. */}
+      <div className="flex min-h-screen items-center px-[6vw] py-24 md:sticky md:top-0 md:h-screen md:py-0">
         <div className="relative max-w-[600px]">
           <span aria-hidden className="stamp pointer-events-none absolute -top-[0.55em] -left-[0.12em] text-[clamp(120px,14vw,220px)] text-transparent [-webkit-text-stroke:1px_rgba(142,163,154,0.22)]">
             {n}
@@ -126,7 +127,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
           {(hearing?.seats ?? []).map((s, i) => (
             <li key={s.judge} className="smoke flex items-center justify-between gap-4 px-5 py-3.5" data-rise={String(0.1 * i)}>
               <span className="min-w-0 font-mono text-xs text-mute">
-                <span className="text-ink">JUDGE {String.fromCharCode(65 + i)}</span> · {s.vendor ? `${s.vendor.maker} ${s.vendor.family}` : "reading the Verdicts topic…"}
+                <span className="text-ink">JUDGE {String.fromCharCode(65 + i)}</span> · {s.vendor ? `${s.vendor.maker} ${s.vendor.family}` : "not read from the Verdicts topic yet"}
                 {s.claim && <span className="block pt-1 text-[12px] text-mute/80">read it as: {s.claim}</span>}
               </span>
               <span className={`rounded-full px-3 py-1 font-mono text-xs font-semibold ${s.vote === "DECOY" ? "bg-crimson text-void shadow-[0_0_18px_-2px_#EF4444]" : s.vote === "REAL" ? "bg-emerald text-void" : "border border-white/15 text-mute"}`}>

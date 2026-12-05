@@ -62,15 +62,17 @@ export function TopBar({ state, mode, active, go }: Props) {
               setOn(!sound);
             }}
             aria-pressed={sound}
-            className="rounded-full border border-white/8 bg-black/50 px-3.5 py-2 font-mono text-xs text-mute backdrop-blur-md hover:text-ink"
+            aria-label={sound ? "Sound on" : "Sound off"}
+            className="rounded-full border border-white/8 bg-black/50 px-3.5 py-2 font-mono text-xs whitespace-nowrap text-mute backdrop-blur-md hover:text-ink"
             title="Sound for the strike, synthesised in your browser"
           >
-            {sound ? "♪ SOUND ON" : "♪ SOUND OFF"}
+            ♪<span className="hidden sm:inline">{sound ? " SOUND ON" : " SOUND OFF"}</span>
           </button>
           {state && (
-            <span className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold tracking-wider ${STAMP[state]}`}>
+            <span className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold tracking-wider whitespace-nowrap ${STAMP[state]}`}>
               {mode === "replay" ? "REPLAY · " : ""}
-              {SIGNAL[state]} · {state.toUpperCase()}
+              <span className="hidden sm:inline">{SIGNAL[state]} · </span>
+              {state.toUpperCase()}
             </span>
           )}
         </div>

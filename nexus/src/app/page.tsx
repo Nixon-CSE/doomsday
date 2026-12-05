@@ -32,6 +32,8 @@ const REPLAY_TICK_MS = 100;
 const BOOT_GIVE_UP_MS = 8_000;
 /** The story's refusals spark a beat after the hatch lands, so the eye is on the rim when they do. */
 const STORY_SPARK_DELAY_MS = 900;
+/** How many polls ask the Verdicts topic for the story's rulings before the council shows it couldn't. */
+const STORY_ASKS = 15;
 
 const RUNS = Object.fromEntries(Object.entries(replaysJson as unknown as Record<DrillId, RawRun>).map(([id, raw]) => [id, prepareRun(id, raw)])) as Record<DrillId, ReturnType<typeof prepareRun>>;
 const STORY_LOOKS: Look[] = CHAPTERS.map((c) => SHOTS[c]);
@@ -102,8 +104,9 @@ export default function Nexus() {
     };
     // What the judges said about the story's headline, from the Verdicts topic; asked again each poll until it answers.
     let storyHeard = false;
+    let storyAsks = 0;
     const hearStory = () => {
-      if (storyHeard) return;
+      if (storyHeard || storyAsks++ >= STORY_ASKS) return;
       const decoy = RUNS.decoy;
       void rulingsBetween(decoy.startedAt, decoy.endS + 120).then(
         (r) => {
@@ -172,7 +175,8 @@ export default function Nexus() {
     const gsap = gsapReady();
     history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
-    const smooth = new Lenis({ lerp: 0.085 });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const smooth = new Lenis({ lerp: 0.085, smoothWheel: !reduced });
     lenis.current = smooth;
     smooth.stop();
     smooth.on("scroll", ScrollTrigger.update);

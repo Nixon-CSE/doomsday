@@ -30,21 +30,21 @@ export function Hero({ ready, state, go }: Props) {
         ON-CHAIN CIRCUIT BREAKER · HEDERA
       </motion.p>
 
-      <h1 className="over-scene max-w-[min(64vw,1000px)] font-display leading-[0.95] font-extrabold tracking-[-0.04em] text-ink uppercase">
+      <h1 className="over-scene max-w-[1000px] md:max-w-[64vw] font-display leading-[0.95] font-extrabold tracking-[-0.04em] text-ink uppercase">
         {ready && (
           <>
             <span className="block overflow-hidden pb-[0.06em]">
-              <motion.span className="block text-[clamp(40px,5.6vw,96px)]" {...rise(0.15)}>
+              <motion.span className="block text-[clamp(34px,5.6vw,96px)]" {...rise(0.15)}>
                 Stop AI trading
               </motion.span>
             </span>
             <span className="block overflow-hidden pb-[0.06em]">
-              <motion.span className="block text-[clamp(40px,5.6vw,96px)]" {...rise(0.27)}>
+              <motion.span className="block text-[clamp(34px,5.6vw,96px)]" {...rise(0.27)}>
                 stampedes <span className="font-serif text-[1.08em] font-normal tracking-[-0.01em] normal-case italic">before</span>
               </motion.span>
             </span>
             <span className="block overflow-hidden pb-[0.12em]">
-              <motion.span className="block font-serif text-[clamp(46px,6.4vw,112px)] font-normal tracking-[-0.02em] normal-case italic" {...rise(0.39)}>
+              <motion.span className="block font-serif text-[clamp(40px,6.4vw,112px)] font-normal tracking-[-0.02em] normal-case italic" {...rise(0.39)}>
                 they drain <span className="glow text-emerald-hi">the pool.</span>
               </motion.span>
             </span>
@@ -75,7 +75,7 @@ export function Hero({ ready, state, go }: Props) {
 
       {state && (
         <motion.p
-          className="chip over-scene absolute top-24 right-[6vw]"
+          className="chip over-scene absolute top-24 right-[6vw] hidden sm:inline-flex"
           initial={{ opacity: 0 }}
           animate={ready ? { opacity: 1 } : {}}
           transition={{ delay: 1.1 }}
