@@ -2,6 +2,35 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 028 · One watcher, a fleet of Bloxchain accounts (5 Dec)
+
+**Why.** Nixon's review suggested a second agent account on the same Clock, which ParticleCS's brief calls "coordinated account fleets". One Clock halting several independently owned accounts is the point of Doomsday, so the port should show more than one.
+
+**What it is.**
+- **Each account is its own official BasicAccount**, minted by the official BasicFactory at the next deterministic index, with its own agent key (`BLOX_AGENT_n_PRIVATE_KEY` in `.env.accounts`) and its own `DOOMSDAY_AGENT` role. A stolen agent key reaches only its own account.
+- **They share the owner, the broadcaster, CappedSwap and the Clock.** CappedSwap's caps are per caller, so each account has its own window.
+- **`port.ts fleet-add` mints, then records.** The account goes into `base-sepolia.json` only once it exists, so the watcher never governs an empty address. A re-run reuses the key and won't mint twice. `setup` then configures every account the same way.
+- **The watcher reads the Clock once per poll and syncs every account in turn.** Not in parallel: they share the broadcaster's nonces. One account's failure doesn't skip the others, and it is reported after all have had their turn.
+- **`setup` and `fleet-add` now take the same lock as `watch` and `demo`.** All four change grants and send from the broadcaster.
+- **The demo runs the allowed swap, the Midnight refusal and the Dawn swap for every account.** The four kinds of refusal are shown once, on account 1.
+
+**Not done yet.** Minting needs the factory's full send limit, about 16.8M gas, available to the owner. That is about 0.00012 ETH, and the owner holds 0.0000985. The code refuses with that message and sends nothing (checked live, 16:49 UTC). Once the owner is topped up from a faucet: stop the watcher, then `npm run port -- fleet-add`, then `demo`, then restart the watcher.
+
+### 027 · The Bloxchain agent swaps only through CappedSwap (5 Dec)
+
+**Why.** Nixon's review (R-3) said the account stops the agent but doesn't limit it. 022 says so too: Bloxchain's guard checks the target and the function, not the arguments, so an agent key with its grant could swap the whole float in one call, or name another recipient.
+
+**What changed.**
+- **A swap contract that fixes the arguments that matter:** `contracts/src/port/CappedSwap.sol`. It has one pool (both tokens and the fee are set at deploy). The output always goes back to the caller. Each swap is capped at 25, and each caller's total at 100 per hour. It has no owner and holds nothing between calls.
+- **The account's whitelist moves to it.** `swapExactIn` is registered and whitelisted only to CappedSwap. The router comes off `exactInputSingle`'s whitelist, the agent's and the broadcaster's router grants are removed, and the router's allowances go to zero. The account approves CappedSwap without a limit. That is safe because CappedSwap only pulls from its caller, so only the account's own governed call can spend it.
+- **The halt is unchanged.** At Midnight the watcher withdraws the agent's grant, now on `swapExactIn`, and the account refuses with `SignerNotAuthorized` before CappedSwap is reached.
+- **Two kinds of refusal, reported apart.** `execute()` in `blox.ts` now reads the receipt's inner records: when the account runs the call and CappedSwap reverts it, Bloxchain records the inner transaction as FAILED inside a successful outer one. The demo shows both kinds: the account's refusals (`TargetNotWhitelisted`, `NoPermission`, `SignerNotAuthorized`) and CappedSwap's (`OverSwapCap`).
+- **`setup` only grants the agent's swap while the Clock is at Dawn.** Run at Midnight, it leaves the agent halted for the watcher to restore.
+
+**What it still doesn't do.**
+- A stolen agent key can still trade up to 100 an hour against the pool at a bad `minOut`. The loss is bounded by the caps and by slippage; the key can't move funds anywhere else.
+- The caps are per caller, set at deploy, and can't be changed: new caps mean a new CappedSwap and one guard batch.
+
 ### 026 · Nexus type: Big Shoulders, Fraunces, IBM Plex Mono (5 Dec)
 
 **Why.** Mithilesh asked for a change of font after seeing 025. We showed four sets on the hero line, and he chose the industrial one.

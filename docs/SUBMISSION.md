@@ -98,12 +98,12 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 
 - **The agent's own account refuses, not our code.**
   - Each agent has an official BasicAccount on Base Sepolia, minted by the official BasicFactory, using `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0.
-  - The agent holds a runtime role that may sign exactly one call: `exactInputSingle` on Uniswap's SwapRouter02.
+  - The agent holds a runtime role that may sign exactly one call: `swapExactIn` on CappedSwap, our swap contract with one pool, output back to the account and a cap per swap and per hour. Nobody may submit the router's own swap any more (DECISIONS 027).
 - **The governance comes from another chain.** A watcher reads the Hedera Clock. At Midnight, an owner-signed role batch withdraws the agent's grant; at Dawn it restores it. The account then reverts the agent's swap with `SignerNotAuthorized(agent)`.
-- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, the suspension, `SignerNotAuthorized` at Midnight, and the restored swap (`docs/DEPLOYMENTS.md`).
+- **On BaseScan:** an allowed swap, `TargetNotWhitelisted`, an over-cap swap refused `OverSwapCap`, the old router path refused `NoPermission`, the suspension, `SignerNotAuthorized` at Midnight, and the restored swap (`docs/DEPLOYMENTS.md`).
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
-  - the whitelist bounds the target and function, not the amount or recipient (DECISIONS 022);
+  - Bloxchain's whitelist bounds the target and function; CappedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage (DECISIONS 027);
   - the Builder Feedback Form is filled in. **[TODO N: paste and edit `docs/BLOXCHAIN-FEEDBACK.md` into the form, then keep this line.]**
 
 ## Before submitting (PHASES 8.6)

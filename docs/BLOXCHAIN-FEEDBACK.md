@@ -34,7 +34,7 @@ A Clock on Hedera halts AI-agent stampedes. When it strikes Midnight, an owner-s
 
 ## What we'd most like next
 
-- **Calldata-aware limits.** The guard checks the target and the function, not the arguments. Our agent could still choose the amount or the recipient inside `exactInputSingle`. Bounds on arguments, such as a recipient fixed to the account and a maximum amount per call or per day, would turn a halt into real spend limits.
+- **Calldata-aware limits.** The guard checks the target and the function, not the arguments. With the bare router whitelisted, our agent could choose the amount and the recipient inside `exactInputSingle`. We worked around it: the only whitelisted target is now a small contract of ours, CappedSwap ([`0x5f1c…14a9`](https://sepolia.basescan.org/address/0x5f1cc06ec8125b768698bb390161b73ea11114a9)). It fixes the pool, pays the account back, and caps each swap and each hour. Bounds on arguments, such as a recipient fixed to the account and a maximum amount per call or per day, would turn a halt into real spend limits.
 - **Grants that expire unless renewed.** Our external watcher has to stay online. If it stops, the agent keeps trading through a Midnight (our audit H-1). A time-boxed grant would make an off-chain safety signal fail closed by itself.
 - **"Review before settle" for agents.** A built-in hold-for-approval path for high-risk calls would map directly onto our AI Tribunal.
 

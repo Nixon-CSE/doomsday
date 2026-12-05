@@ -47,6 +47,6 @@
 | Why three model families? | Correlated models fail together. Three families make one model's blind spot not decisive | README "How the Tribunal judges" |
 | Is the price real? | The pool was made with SaucerSwap's own factory at the mainnet price, with our test dollar. The judges check mainnet | DEPLOYMENTS |
 | Who runs the Base watcher, and what if it stops? | A process with only the Bloxchain owner key, kept off the server. If it can't read the Clock for 60 s it suspends the agent (fails closed). If it's stopped entirely, the Base agent isn't halted: that's documented | phase 6–7 audit H-1 |
-| Can the agent drain its Bloxchain account? | The whitelist bounds which contract and function it can call, not the amount or recipient. We say so | DECISIONS 022 |
+| Can the agent drain its Bloxchain account? | No. It can only call CappedSwap, which is locked to one pool, always pays the account back, and caps each swap at 25 and each hour at 100. A stolen agent key can lose at most the hourly cap, to slippage. The bare router is no longer whitelisted, and its approvals are 0 | DECISIONS 027 |
 | What did AI write? | Most of the code, with our designs and decisions; every row is in `AI_USAGE.md` | `AI_USAGE.md` |
 | What's next for production? | A TWAP instead of spot prices; per-agent Bloxchain accounts with spend limits; the watcher as a monitored service; mainnet | audits' open items |

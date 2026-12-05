@@ -1,0 +1,54 @@
+{
+  "startedAt": "2026-12-05T16:30:43.364Z",
+  "hederaClock": "0x8266a77592F5981b5988757cA42b51eFf0001177",
+  "account": "0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5",
+  "agent": "0x740851c13457c1699b63354358E9768f61bA4A8c",
+  "cappedSwap": "0x5f1cc06ec8125b768698bb390161b73ea11114a9",
+  "steps": [
+    {
+      "at": "2026-12-05T16:30:44.683Z",
+      "step": "0. Clock at Dawn, grant synced",
+      "state": "Dawn",
+      "granted": true,
+      "action": null
+    },
+    {
+      "at": "2026-12-05T16:30:49.261Z",
+      "step": "1. agent swap through CappedSwap at Dawn",
+      "expect": "settled",
+      "move": "swap",
+      "target": "0x5f1cc06ec8125b768698bb390161b73ea11114a9",
+      "tx": "0x079cff3831bacd63df6aeadfa20cff5d4949c26944e26188b6b86a700bee819b",
+      "url": "https://sepolia.basescan.org/tx/0x079cff3831bacd63df6aeadfa20cff5d4949c26944e26188b6b86a700bee819b",
+      "gasUsed": "595871",
+      "settled": true,
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "10",
+        "windowStart": "2026-12-05T16:30:48.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T16:30:53.545Z",
+      "step": "2. agent call to a non-whitelisted target",
+      "expect": "TargetNotWhitelisted",
+      "move": "stray",
+      "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+      "tx": "0xf50842003927e77054083ee467e2963b2fd67f563aff7baa983b137d3d7729bc",
+      "url": "https://sepolia.basescan.org/tx/0xf50842003927e77054083ee467e2963b2fd67f563aff7baa983b137d3d7729bc",
+      "gasUsed": "103324",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "TargetNotWhitelisted",
+      "args": {
+        "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "functionSelector": "0x4c88cffa"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10"
+    }
+  ]
+}
