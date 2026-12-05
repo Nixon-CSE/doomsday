@@ -1,0 +1,93 @@
+{
+  "startedAt": "2026-12-05T05:05:12.018Z",
+  "hederaClock": "0x8266a77592F5981b5988757cA42b51eFf0001177",
+  "account": "0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5",
+  "agent": "0x740851c13457c1699b63354358E9768f61bA4A8c",
+  "steps": [
+    {
+      "at": "2026-12-05T05:05:12.968Z",
+      "step": "0. Clock at Dawn, grant synced",
+      "state": "Dawn",
+      "granted": true,
+      "action": null
+    },
+    {
+      "at": "2026-12-05T05:05:16.026Z",
+      "step": "1. agent swap at Dawn",
+      "expect": "settled",
+      "tx": "0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d",
+      "url": "https://sepolia.basescan.org/tx/0xdd0bcebdfece2e75ec578b8f80a371ab0ae7bd4dd1933add5e57ed42d419f27d",
+      "gasUsed": "655113",
+      "settled": true,
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T05:05:19.092Z",
+      "step": "2. agent call to a non-whitelisted target",
+      "expect": "TargetNotWhitelisted",
+      "tx": "0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b",
+      "url": "https://sepolia.basescan.org/tx/0xca81c907750d8c3e4b4ded91f63d59f662fc3bc4158a2c63ebcb748ae95f6b1b",
+      "gasUsed": "105503",
+      "settled": false,
+      "error": "TargetNotWhitelisted",
+      "args": {
+        "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "functionSelector": "0x04e45aaf"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T05:05:53.387Z",
+      "step": "3a. Clock at Midnight: watcher suspends the grant",
+      "state": "Midnight",
+      "granted": false,
+      "action": "suspend",
+      "tx": "https://sepolia.basescan.org/tx/0xb5dc224638ff123cff19589391decec057a3410e9841c7a8715ed6ead50b3088"
+    },
+    {
+      "at": "2026-12-05T05:05:56.509Z",
+      "step": "3b. agent swap at Midnight",
+      "expect": "SignerNotAuthorized",
+      "tx": "0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b",
+      "url": "https://sepolia.basescan.org/tx/0xfd06d2402c31bfaea81e3a40903470bb7193ae07703a8b82c83e3c09e6ddcb4b",
+      "gasUsed": "89189",
+      "settled": false,
+      "error": "SignerNotAuthorized",
+      "args": {
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T05:18:55.067Z",
+      "step": "4a. Clock back at Dawn: watcher restores the grant",
+      "state": "Dawn",
+      "granted": true,
+      "action": "restore",
+      "tx": "https://sepolia.basescan.org/tx/0xf4675cb47515c715317c31c1be6797e39e0d64e8bdf37d0407f8dcec012609eb"
+    },
+    {
+      "at": "2026-12-05T05:18:58.012Z",
+      "step": "4b. agent swap at Dawn again",
+      "expect": "settled",
+      "tx": "0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb",
+      "url": "https://sepolia.basescan.org/tx/0x5f5bb6a0bb0a8937330b0703041099ad69249693fd8d896c4d3d6c4595b21dbb",
+      "gasUsed": "630299",
+      "settled": true,
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T05:18:58.012Z",
+      "step": "result",
+      "ok": true
+    }
+  ]
+}
