@@ -1,6 +1,7 @@
 /**
  * Copies the public addresses Nexus needs out of contracts/deployments into src/deployment.json,
- * so the app builds on its own (Vercel builds this folder only). No keys are involved.
+ * so the app needs nothing else at runtime. On Vercel, the Root Directory is `nexus` with files outside it
+ * included, so this script can read them at build time. No keys are involved.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 

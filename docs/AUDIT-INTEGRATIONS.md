@@ -46,7 +46,7 @@ Redeployed at 06:20 UTC with `deploy/vm-env.sh` and `setup.sh`. The server now r
 | **Keeper** | The Clock's transactions | It pokes every 12 minutes from its own account and resumed after the restart: 06:26:51, then [08:51](https://hashscan.io/testnet/transaction/0x5e4623c3f7c3843876cf5cc1bad9c10f22ff412d10caf56434f551f695775eba), [09:03](https://hashscan.io/testnet/transaction/0x02e9240b537dac3a59a169bd3ae99569a57b07a8b3f8ba0bdaa7da8c3d2cf126), [09:15](https://hashscan.io/testnet/transaction/0x02196ff40d40fd87afd48336eb63d34e62af095bba67a99ea4277c7cd5a00edb) UTC |
 | **Bloxchain on Base Sepolia** | A keyless read of the account's state, made "as" the broadcaster, since Bloxchain reads are role-gated | Chain 84532. The account is deployed. The agent role holds the swap grant, which is correct at Dawn. The account holds both drill tokens, and the Uniswap pool has liquidity. The last suspend and restore were at 05:26 and 05:39 UTC (`docs/DEPLOYMENTS.md`) |
 | **GitHub Actions** | The last three pushes | All green, the merge of pull request #1 included |
-| **Nexus** | — | Not hosted (phase 4–5 audit M-5, still open) |
+| **Nexus** | — | Not hosted at the time of this audit. **Hosted later the same day** at https://doomsday-nexus.vercel.app (`docs/DEPLOYMENTS.md`) |
 
 **The agents' x402 payments for item 1** were all 0.001 HBAR to Herald, each settled by Blocky402:
 - [Gamma](https://hashscan.io/testnet/transaction/0.0.7162784%401796457196.064250081)
@@ -87,4 +87,4 @@ Redeployed at 06:20 UTC with `deploy/vm-env.sh` and `setup.sh`. The server now r
 | 1 | Nixon | A separate Gemini key for the server's judge A (I-1), then redeploy the env (`deploy/vm-env.sh` + `setup.sh`) |
 | 2 | Nixon + Mithilesh | **Hedera half done** (I-2): the Mirage drill at 09:31 UTC tripped, all three judges voted Mirage, and the re-quote fix carried the herd (`docs/DEPLOYMENTS.md`). **Base half still open:** the watcher wasn't running. Run it during the next Midnight |
 | 3 | Mithilesh | One watcher process only (I-3); top up the broadcaster before drill days (N-1) |
-| 4 | Team | Host Nexus (M-5, carried) |
+| 4 | Team | Host Nexus (M-5, carried). **Done:** https://doomsday-nexus.vercel.app |

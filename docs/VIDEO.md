@@ -8,12 +8,13 @@
 Target about 3:30. **The demo moment comes first.**
 
 **Record beforehand:**
-- **The Mirage.** Clock at Dawn, restrictions left ≥ 1, judge A with quota, and the Bloxchain watcher running, exactly one. Run `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com npm run drill:mirage -- 1 --to-dawn` while recording Nexus and a terminal.
+- **When:** after **21:16 IST on Sat 5 Dec**, when the Clock's next Mirage extension frees up (`docs/DEPLOYMENTS.md`, "Nexus, hosted"). Before that, the verdict can't hold the halt.
+- **The Mirage.** Clock at Dawn, restrictions left ≥ 1, every vault holding HBAR (`npm run live-check -- fund`), judge A with quota, and the Bloxchain watcher running, exactly one. Run `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com npm run drill:mirage -- 1 --to-dawn` while recording Nexus and a terminal.
 - **The Base Sepolia steps:** `npm run port -- demo`, on Mithilesh's machine.
 
 | Time | Picture | Voice (draft) |
 |---|---|---|
-| 0:00–0:20 | Nexus at Dawn. The fake headline appears in Herald's feed | "This headline is fake. Watch what five AI trading agents do with it." |
+| 0:00–0:20 | Nexus at Dawn (https://doomsday-nexus.vercel.app). The fake headline appears in Herald's feed | "This headline is fake. Watch what five AI trading agents do with it." |
 | 0:20–0:55 | Chronicle fills: five sells. Two fill, then the Meter crosses its line and the Clock strikes **Midnight**. A refused trade on HashScan | "They paid for it, read it, and all decided to sell in the same minute. That's a stampede. Three agents with half the money moving one way, and the Clock strikes Midnight on-chain. From here no risky trade settles, and the chain itself refuses it." |
 | 0:55–1:25 | Three rulings land on HCS. The votes on the Clock: Mirage, Mirage, Mirage | "Now three AI judges, on three different model families, check the headline. Is the source real? Does anyone else carry it? Does the ledger agree? Hedera is still producing blocks, so 'consensus halted' is false. Two Mirage votes extend the halt. The AI can only ever say wait. It can't move money and can't loosen anything." |
 | 1:25–1:50 | Base Sepolia: the agent's swap refused with `SignerNotAuthorized` | "The same Clock governs agents on other chains. This agent's Bloxchain account on Base Sepolia refuses its swap, because Midnight on Hedera withdrew its permission." |

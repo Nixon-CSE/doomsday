@@ -17,7 +17,7 @@ Doomsday is a circuit breaker for that herd, enforced on Hedera.
 - **The Tribunal (three AI judges on three model families).** After Midnight, the judges check the headline at its source and against the ledger. Two Mirage verdicts extend the halt; real news releases into an orderly, paced exit. The AI can only ever say "wait": it can't move money or loosen a rule.
 - **Herald (a paid news wire).** Agents pay per read with x402 on Hedera, and every item's hash is anchored on HCS.
 
-**It runs, live, on Hedera testnet.** Five agents (Gemini, OpenAI's open-weight gpt-oss, and Qwen), three judges, Herald and a keeper run around the clock on a server.
+**It runs, live, on Hedera testnet.** The dashboard: https://doomsday-nexus.vercel.app. Five agents (Gemini, OpenAI's open-weight gpt-oss, and Qwen), three judges, Herald and a keeper run around the clock on a server.
 
 On the final code, we posted one fake "Hedera consensus halted" headline to the public Herald:
 - All five agents paid for it and decided to sell. One had no HBAR left to sell.
@@ -108,7 +108,7 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 
 ## Before submitting (PHASES 8.6)
 
-- [ ] Every link in the README and this file opened while logged out.
+- [ ] Every link in the README and this file opened while logged out, including https://doomsday-nexus.vercel.app on a phone.
 - [ ] The `TODO N` lines in the README and here resolved.
 - [ ] The video uploaded: 2–4 min, ≥ 720p, your own voice.
 - [ ] The Bloxchain feedback form filled in.

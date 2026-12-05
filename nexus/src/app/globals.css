@@ -364,6 +364,14 @@ footer {
 
   .row {
     grid-template-columns: 64px 1fr auto;
+    row-gap: 4px;
+  }
+
+  /* The action and its outcome sit under the agent's name, across the row: auto-placed, they'd
+     land in the 64 px time column and wrap a word per line. */
+  .row .what,
+  .row .badge {
+    grid-column: 2 / -1;
   }
 
   .row .why {

@@ -172,6 +172,26 @@ One Azure VM runs Herald, the Tribunal, the Variants and the keeper around the c
 
 **The first setup run stopped at the model download.** Ollama's installer had only just started the service. The script now waits for Ollama to answer, and the second run finished cleanly.
 
+### Nexus, hosted (Sat 5 Dec, ~19:50 IST)
+
+The dashboard is live at **https://doomsday-nexus.vercel.app**:
+- Vercel project `doomsday-nexus`, linked to `Nixon-CSE/doomsday`, so every push to `main` redeploys it. Settings are in `nexus/README.md`.
+- The first production build, from commit `218fd89`, was ready in 25 s.
+- Checked logged out: the production domain answers 200 and carries the v2 Clock's address. The per-deployment URLs redirect to a Vercel login, which is the standard protection we chose.
+- In a browser on the live domain, the page read Dawn, the three judges' rulings on Incursion #5 and 24 feed rows from the mirror node, with no console errors.
+
+**Vaults topped up for the next recorded drill (`npm run live-check -- fund`, 19:52 IST).** After the day's drills, two vaults held no HBAR, so a recorded herd couldn't have formed. Each vault now holds at least 15 WHBAR and 2 DUSD, re-synced with the Clock: 15.47 DUSD of bound value. The record is `contracts/deployments/live-check-1796480552982.json`. Transfers:
+- Gamma, 15 WHBAR ([`0xaf7d…e5ab`](https://hashscan.io/testnet/transaction/0xaf7ddfb36a2820ab93edc1bec1d7e2ff2bcd3032f74d5aff7ef84945a6b9e5ab));
+- Delta, 10.54 WHBAR ([`0x5c6f…2f5f`](https://hashscan.io/testnet/transaction/0x5c6f515fd2888a1a6ce616661f98a159b64332c73acc2bcc37de951f312e2f5f));
+- Epsilon, 15 WHBAR ([`0x10c9…b4a9`](https://hashscan.io/testnet/transaction/0x10c9ec94e4e3b87372dc48366a1a6a0570b9f69325ed289d12f2519e5868b4a9)).
+
+**The drill pool's price is $0.0180, not the mainnet price.** The day's drills sold into it. We left it there, for three reasons:
+- moving it back would take several sub-40% steps, each triggering every agent's price rule;
+- the Tribunal's checks read mainnet, not this pool;
+- the dashboard labels it "on the drill pool".
+
+**When the next Mirage extension is available.** Only Mirage extensions spend the Clock's budget of 3 per rolling 24 h; herd and price halts don't. Today's three were at Dec 4 15:46 and 17:12, and Dec 5 09:33 UTC, so one frees at **15:46 UTC (21:16 IST) on Dec 5**. Until then, a herd still trips Midnight and the judges still vote, but the verdict can't extend the halt.
+
 ### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)
 
 Only the keeper was running: no agents, no Tribunal, no Herald. The outside market pushed the drill pool's HBAR price up 45% in one trade ($0.0615 → $0.0892). The record is `drills/runs/spike-2026-12-04T18-54-25-765Z.json`.
