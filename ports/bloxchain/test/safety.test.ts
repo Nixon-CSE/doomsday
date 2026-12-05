@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { privateKeyToAccount } from "viem/accounts";
-import { agentKeyPlan, takeLock } from "../src/safety.ts";
+import { agentKeyName, agentKeyPlan, takeLock } from "../src/safety.ts";
 
 // A throwaway key made up for this test; it holds nothing anywhere.
 const KEY = `0x${"11".repeat(32)}`;
@@ -77,5 +77,21 @@ describe("takeLock", () => {
     const file = fresh();
     takeLock(file);
     assert.throws(() => takeLock(file, process.pid + 1), new RegExp(`pid ${process.pid}`));
+  });
+});
+
+describe("agentKeyName", () => {
+  it("keeps the first account's original name", () => {
+    assert.equal(agentKeyName(0), "BLOX_AGENT_PRIVATE_KEY");
+  });
+
+  it("numbers later accounts from 2, as the docs and logs do", () => {
+    assert.equal(agentKeyName(1), "BLOX_AGENT_2_PRIVATE_KEY");
+    assert.equal(agentKeyName(4), "BLOX_AGENT_5_PRIVATE_KEY");
+  });
+
+  it("refuses an index that can't be a factory index", () => {
+    assert.throws(() => agentKeyName(-1), /bad fleet index/);
+    assert.throws(() => agentKeyName(1.5), /bad fleet index/);
   });
 });

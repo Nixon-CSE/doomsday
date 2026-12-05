@@ -2,6 +2,20 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 028 · One watcher, a fleet of Bloxchain accounts (5 Dec)
+
+**Why.** Nixon's review suggested a second agent account on the same Clock, which ParticleCS's brief calls "coordinated account fleets". One Clock halting several independently owned accounts is the point of Doomsday, so the port should show more than one.
+
+**What it is.**
+- **Each account is its own official BasicAccount**, minted by the official BasicFactory at the next deterministic index, with its own agent key (`BLOX_AGENT_n_PRIVATE_KEY` in `.env.accounts`) and its own `DOOMSDAY_AGENT` role. A stolen agent key reaches only its own account.
+- **They share the owner, the broadcaster, CappedSwap and the Clock.** CappedSwap's caps are per caller, so each account has its own window.
+- **`port.ts fleet-add` mints, then records.** The account goes into `base-sepolia.json` only once it exists, so the watcher never governs an empty address. A re-run reuses the key and won't mint twice. `setup` then configures every account the same way.
+- **The watcher reads the Clock once per poll and syncs every account in turn.** Not in parallel: they share the broadcaster's nonces. One account's failure doesn't skip the others, and it is reported after all have had their turn.
+- **`setup` and `fleet-add` now take the same lock as `watch` and `demo`.** All four change grants and send from the broadcaster.
+- **The demo runs the allowed swap, the Midnight refusal and the Dawn swap for every account.** The four kinds of refusal are shown once, on account 1.
+
+**Not done yet.** Minting needs the factory's full send limit, about 16.8M gas, available to the owner. That is about 0.00012 ETH, and the owner holds 0.0000985. The code refuses with that message and sends nothing (checked live, 16:49 UTC). Once the owner is topped up from a faucet: stop the watcher, then `npm run port -- fleet-add`, then `demo`, then restart the watcher.
+
 ### 027 · The Bloxchain agent swaps only through CappedSwap (5 Dec)
 
 **Why.** Nixon's review (R-3) said the account stops the agent but doesn't limit it. 022 says so too: Bloxchain's guard checks the target and the function, not the arguments, so an agent key with its grant could swap the whole float in one call, or name another recipient.

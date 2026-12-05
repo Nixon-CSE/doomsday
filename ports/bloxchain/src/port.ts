@@ -1,13 +1,14 @@
 /**
  * PHASES 6.1: one Clock on Hedera, an agent on Base Sepolia whose own Bloxchain account stops it.
  *
- *   npx tsx ports/bloxchain/src/port.ts setup    # tokens, pool, CappedSwap, schemas, whitelist, agent role
- *   npx tsx ports/bloxchain/src/port.ts swap     # the agent swaps through CappedSwap (agent signs)
- *   npx tsx ports/bloxchain/src/port.ts stray    # the agent calls a contract that isn't whitelisted
- *   npx tsx ports/bloxchain/src/port.ts overcap  # the agent asks CappedSwap for more than one swap's cap
- *   npx tsx ports/bloxchain/src/port.ts router   # the agent calls the Uniswap router directly
- *   npx tsx ports/bloxchain/src/port.ts watch    # Hedera Clock → suspend at Midnight, restore at Dawn
- *   npx tsx ports/bloxchain/src/port.ts demo     # every "done when" step, saved to ports/bloxchain/runs/
+ *   npx tsx ports/bloxchain/src/port.ts setup      # tokens, pool, CappedSwap; per account: whitelist, agent role
+ *   npx tsx ports/bloxchain/src/port.ts fleet-add  # mint one more account with its own agent, then setup
+ *   npx tsx ports/bloxchain/src/port.ts swap [n]   # account n's agent swaps through CappedSwap (default 1)
+ *   npx tsx ports/bloxchain/src/port.ts stray [n]  # ... calls a contract that isn't whitelisted
+ *   npx tsx ports/bloxchain/src/port.ts overcap [n]  # ... asks CappedSwap for more than one swap's cap
+ *   npx tsx ports/bloxchain/src/port.ts router [n] # ... calls the Uniswap router directly
+ *   npx tsx ports/bloxchain/src/port.ts watch      # Hedera Clock → suspend every account at Midnight, restore at Dawn
+ *   npx tsx ports/bloxchain/src/port.ts demo       # every "done when" step, saved to ports/bloxchain/runs/
  *
  * Setup reads chain state before every step, so re-running sends only what is missing. Public
  * addresses go to ports/bloxchain/base-sepolia.json; keys stay in .env.accounts.
@@ -15,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  BasicFactory,
   GUARD_CONTROLLER_FUNCTION_SELECTORS as GC_SEL,
   GuardConfigActionType,
   type GuardConfigAction,
@@ -30,8 +32,10 @@ import {
   encodeRemoveFunctionFromRole,
   encodeRemoveTargetFromWhitelist,
   flowReadiness,
+  basicFactorySendGasLimit,
   formatFlowReadiness,
   getBitValue,
+  getOfficialBasicMint,
   resolveHandlerForSelectors,
 } from "@bloxchain/sdk";
 import {
@@ -48,6 +52,7 @@ import {
   parseAbiParameters,
   parseEther,
 } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
 import { REPO_ROOT, createLogger } from "@doomsday/shared";
 import {
   APPROVE,
@@ -58,26 +63,29 @@ import {
   POOL_FEE,
   ROLES,
   SWAP,
+  type FleetEntry,
+  type Member,
   UNISWAP,
-  account,
-  agent,
+  agentKeyName,
   basescan,
   broadcaster,
   cappedSwapAbi,
   chain,
   client,
   definitions,
+  ensureAgentKey,
   env,
   erc20,
   execute,
   explainError,
-  guard,
+  fleet,
   guardBatch,
   holdsGrant,
+  network,
   opType,
   owner,
   ownerWallet,
-  rbac,
+  primary,
   roleBatch,
   signMeta,
 } from "./blox.ts";
@@ -102,16 +110,18 @@ interface Deployment {
   pool?: Address;
   cappedSwap?: Address;
   caps?: { perSwap: string; perWindow: string; windowSeconds: number };
+  /** Accounts beyond the first, on the same Clock, CappedSwap, owner and broadcaster. */
+  fleet?: FleetEntry[];
   txs: Record<string, string>;
 }
 
 function readDeployment(): Deployment {
   const base: Deployment = {
     network: "base-sepolia",
-    account,
+    account: primary.account,
     owner: owner.address,
     broadcaster: broadcaster.address,
-    agent: agent.address,
+    agent: primary.agent.address,
     agentRole: AGENT_ROLE_NAME,
     uniswap: UNISWAP,
     txs: {},
@@ -119,6 +129,8 @@ function readDeployment(): Deployment {
   return existsSync(DEPLOYMENT_FILE) ? { ...base, ...(JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")) as Partial<Deployment>) } : base;
 }
 const saveDeployment = (d: Deployment) => writeFileSync(DEPLOYMENT_FILE, `${JSON.stringify(d, null, 2)}\n`);
+/** A tx label in the record: the first account keeps its original labels, later ones are prefixed. */
+const tag = (m: Member, label: string) => (m.index === 0 ? label : `${m.name}: ${label}`);
 
 // ---- Hedera: the Clock, read keyless through the JSON-RPC relay ----
 
@@ -254,12 +266,15 @@ async function deployCappedSwap(d: Deployment, tokens: { risk: Address; usd: Add
   return d.cappedSwap;
 }
 
-async function fundAccount(d: Deployment, tokens: { risk: Address; usd: Address }): Promise<void> {
+async function fundAccount(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }): Promise<void> {
   for (const [symbol, token] of [["dRISK", tokens.risk], ["dUSD", tokens.usd]] as const) {
-    const held = await client.readContract({ address: token, abi: erc20, functionName: "balanceOf", args: [account] });
+    const held = await client.readContract({ address: token, abi: erc20, functionName: "balanceOf", args: [m.account] });
     if (held >= ACCOUNT_FLOAT / 2n) continue;
-    await sendOwner(`fund account with ${symbol}`, d, { to: token, abi: erc20, functionName: "transfer", args: [account, ACCOUNT_FLOAT - held] });
+    await sendOwner(tag(m, `fund account with ${symbol}`), d, { to: token, abi: erc20, functionName: "transfer", args: [m.account, ACCOUNT_FLOAT - held] });
   }
+}
+
+async function fundBroadcaster(d: Deployment): Promise<void> {
   const gas = await client.getBalance({ address: broadcaster.address });
   if (gas < BROADCASTER_FLOAT / 2n) {
     // Testnet ETH comes from faucets, so the owner may not hold the top-up. The broadcaster can still
@@ -281,26 +296,26 @@ async function fundAccount(d: Deployment, tokens: { risk: Address; usd: Address 
 
 // ---- Setup: what the account allows, and who may sign it ----
 
-async function schemaExists(selector: Hex): Promise<boolean> {
-  return guard.getFunctionSchema(selector).then(
+async function schemaExists(m: Member, selector: Hex): Promise<boolean> {
+  return m.guard.getFunctionSchema(selector).then(
     () => true,
     () => false, // the read reverts for an unregistered selector
   );
 }
 
-const listedFor = (selector: Hex) => guard.getFunctionWhitelistTargets(selector).catch(() => [] as Address[]);
+const listedFor = (m: Member, selector: Hex) => m.guard.getFunctionWhitelistTargets(selector).catch(() => [] as Address[]);
 const listedIn = (targets: readonly Address[], target: Address) => targets.some((t) => t.toLowerCase() === target.toLowerCase());
 
 /**
  * The account may call CappedSwap's swap and the two tokens' approve, nothing else. Accounts set up
  * before review R-3 also had the router's exactInputSingle whitelisted; that target comes off.
  */
-async function configureGuard(d: Deployment, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
+async function configureGuard(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
   const actions: GuardConfigAction[] = [];
   const done: string[] = [];
   const both = [TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_REQUEST_AND_APPROVE];
   for (const [sig, fn] of [[CAPPED_SIGNATURE, CAPPED], [APPROVE_SIGNATURE, APPROVE]] as const) {
-    if (await schemaExists(fn.selector)) continue;
+    if (await schemaExists(m, fn.selector)) continue;
     actions.push({ actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(client, definitions.guard, sig, fn.operation, both) });
     done.push(`register ${fn.operation}`);
   }
@@ -310,28 +325,28 @@ async function configureGuard(d: Deployment, tokens: { risk: Address; usd: Addre
     [APPROVE.selector, tokens.usd, "dUSD"],
   ];
   for (const [selector, target, name] of wanted) {
-    if (listedIn(await listedFor(selector), target)) continue;
+    if (listedIn(await listedFor(m, selector), target)) continue;
     actions.push({ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(client, definitions.guard, selector, target) });
     done.push(`whitelist ${name}`);
   }
-  if (listedIn(await listedFor(SWAP.selector), UNISWAP.router)) {
+  if (listedIn(await listedFor(m, SWAP.selector), UNISWAP.router)) {
     actions.push({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(client, definitions.guard, SWAP.selector, UNISWAP.router) });
     done.push("unlist the router");
   }
-  if (actions.length === 0) return log.info("guard already configured");
-  const tx = await guardBatch(actions);
-  d.txs[`guard batch: ${done.join(", ")}`] = basescan(tx);
+  if (actions.length === 0) return log.info("guard already configured", { account: m.name });
+  const tx = await guardBatch(m, actions);
+  d.txs[tag(m, `guard batch: ${done.join(", ")}`)] = basescan(tx);
   saveDeployment(d);
-  log.info("guard configured", { actions: done, tx: basescan(tx) });
+  log.info("guard configured", { account: m.name, actions: done, tx: basescan(tx) });
 }
 
 /** A grant whose handler list comes from the schema: self for our selectors, the built-in list otherwise. */
-const grantOf = async (role: Hex, selector: Hex, action: TxAction): Promise<RoleConfigAction> => ({
+const grantOf = async (m: Member, role: Hex, selector: Hex, action: TxAction): Promise<RoleConfigAction> => ({
   actionType: RoleConfigActionType.ADD_FUNCTION_TO_ROLE,
   data: encodeAddFunctionToRole(client, definitions.rbac, role, {
     functionSelector: selector,
     grantedActionsBitmap: getBitValue(createBitmapFromActions([action])),
-    handlerForSelectors: await resolveHandlerForSelectors(guard, selector),
+    handlerForSelectors: await resolveHandlerForSelectors(m.guard, selector),
   }),
 });
 
@@ -345,11 +360,11 @@ const ungrant = (role: Hex, selector: Hex): RoleConfigAction => ({
  * the one the watcher withdraws at Midnight, so setup adds it only while the Clock is at Dawn: run
  * at Midnight, setup leaves the agent halted and the watcher restores it at the next Dawn.
  */
-async function configureRoles(d: Deployment, dawn: boolean): Promise<void> {
+async function configureRoles(d: Deployment, m: Member, dawn: boolean): Promise<void> {
   const actions: RoleConfigAction[] = [];
   const done: string[] = [];
   // A missing role reads as an empty permission list but makes hasRole revert ResourceNotFound(role).
-  const agentInRole = await rbac.hasRole(ROLES.agent, agent.address).then(
+  const agentInRole = await m.rbac.hasRole(ROLES.agent, m.agent.address).then(
     (yes) => yes,
     (err: unknown) => {
       if (explainError(err).errorName === "ResourceNotFound") return undefined;
@@ -363,7 +378,7 @@ async function configureRoles(d: Deployment, dawn: boolean): Promise<void> {
     done.push("create agent role");
   }
   if (!agentInRole) {
-    actions.push({ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(client, definitions.rbac, ROLES.agent, agent.address) });
+    actions.push({ actionType: RoleConfigActionType.ADD_WALLET, data: encodeAddWallet(client, definitions.rbac, ROLES.agent, m.agent.address) });
     done.push("add agent wallet");
   }
   // A meta-tx signer needs the action on both the execution selector and the handler it goes through
@@ -378,10 +393,10 @@ async function configureRoles(d: Deployment, dawn: boolean): Promise<void> {
     ["broadcaster submits approve", ROLES.broadcaster, APPROVE.selector, TxAction.EXECUTE_META_REQUEST_AND_APPROVE],
   ];
   // A role created in this same batch can't be read yet: it has no grants by definition.
-  const holds = (role: Hex, selector: Hex) => (role === ROLES.agent && !roleExists ? Promise.resolve(false) : holdsGrant(role, selector));
+  const holds = (role: Hex, selector: Hex) => (role === ROLES.agent && !roleExists ? Promise.resolve(false) : holdsGrant(m, role, selector));
   for (const [name, role, selector, action] of grants) {
     if (await holds(role, selector)) continue;
-    actions.push(await grantOf(role, selector, action));
+    actions.push(await grantOf(m, role, selector, action));
     done.push(name);
   }
   // Before review R-3 the agent signed, and the broadcaster submitted, the router's swap directly.
@@ -390,27 +405,27 @@ async function configureRoles(d: Deployment, dawn: boolean): Promise<void> {
     actions.push(ungrant(role, SWAP.selector));
     done.push(`remove ${name}'s router swap`);
   }
-  if (actions.length === 0) return log.info("roles already configured");
-  const tx = await roleBatch(actions);
-  d.txs[`role batch: ${done.join(", ")}`] = basescan(tx);
+  if (actions.length === 0) return log.info("roles already configured", { account: m.name });
+  const tx = await roleBatch(m, actions);
+  d.txs[tag(m, `role batch: ${done.join(", ")}`)] = basescan(tx);
   saveDeployment(d);
-  log.info("roles configured", { actions: done, tx: basescan(tx) });
+  log.info("roles configured", { account: m.name, actions: done, tx: basescan(tx) });
 }
 
 /** One owner-signed approve from the account: owner-signed, so the agent can't widen it. */
-async function accountApproves(d: Deployment, label: string, token: Address, spender: Address, amount: bigint): Promise<void> {
-  const signed = await signMeta(owner, env.BASE_SEPOLIA_PRIVATE_KEY, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, {
+async function accountApproves(d: Deployment, m: Member, label: string, token: Address, spender: Address, amount: bigint): Promise<void> {
+  const signed = await signMeta(m, owner, env.BASE_SEPOLIA_PRIVATE_KEY, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, {
     target: token,
     operationType: opType(APPROVE.operation),
     executionSelector: APPROVE.selector,
     executionParams: encodeAbiParameters(parseAbiParameters("address, uint256"), [spender, amount]),
     gasLimit: 120_000n,
   });
-  const out = await execute(signed);
-  if (!out.settled) throw new Error(`${label} refused: ${out.error} ${out.url}`);
-  d.txs[label] = out.url;
+  const out = await execute(m, signed);
+  if (!out.settled) throw new Error(`${m.name}: ${label} refused: ${out.error} ${out.url}`);
+  d.txs[tag(m, label)] = out.url;
   saveDeployment(d);
-  log.info(label, { tx: out.url });
+  log.info(label, { account: m.name, tx: out.url });
 }
 
 /**
@@ -418,16 +433,16 @@ async function accountApproves(d: Deployment, label: string, token: Address, spe
  * ever pulls from its caller, so only the account's own governed call can spend it. Any allowance
  * left on the router from before review R-3 goes to zero.
  */
-async function approveCappedSwap(d: Deployment, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
+async function approveCappedSwap(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
   for (const [symbol, token] of [["dRISK", tokens.risk], ["dUSD", tokens.usd]] as const) {
-    const allowance = (spender: Address) => client.readContract({ address: token, abi: erc20, functionName: "allowance", args: [account, spender] });
-    if ((await allowance(cappedSwap)) <= ACCOUNT_FLOAT) await accountApproves(d, `account approves CappedSwap for ${symbol}`, token, cappedSwap, maxUint256);
-    if ((await allowance(UNISWAP.router)) > 0n) await accountApproves(d, `account revokes the router's ${symbol} allowance`, token, UNISWAP.router, 0n);
+    const allowance = (spender: Address) => client.readContract({ address: token, abi: erc20, functionName: "allowance", args: [m.account, spender] });
+    if ((await allowance(cappedSwap)) <= ACCOUNT_FLOAT) await accountApproves(d, m, `account approves CappedSwap for ${symbol}`, token, cappedSwap, maxUint256);
+    if ((await allowance(UNISWAP.router)) > 0n) await accountApproves(d, m, `account revokes the router's ${symbol} allowance`, token, UNISWAP.router, 0n);
   }
 }
 
-async function assertSwapFlowOpen(cappedSwap: Address): Promise<void> {
-  const readiness = await flowReadiness(guard, {
+async function assertSwapFlowOpen(m: Member, cappedSwap: Address): Promise<void> {
+  const readiness = await flowReadiness(m.guard, {
     selector: CAPPED.selector,
     targets: [cappedSwap],
     roles: [
@@ -436,7 +451,48 @@ async function assertSwapFlowOpen(cappedSwap: Address): Promise<void> {
     ],
   });
   if (!readiness.open) throw new Error(formatFlowReadiness(readiness));
-  log.info("capped swap flow open", { cappedSwap });
+  log.info("capped swap flow open", { account: m.name, cappedSwap });
+}
+
+// ---- The fleet: more accounts on the same Clock ----
+
+const MINT = getOfficialBasicMint(network);
+const TIMELOCK_SEC = 86_400n; // BasicAccount's floor, as for the first account (spike.ts)
+const factory = () => new BasicFactory(client, ownerWallet, MINT.factory, chain, basicFactorySendGasLimit(network));
+
+/**
+ * Mints one more account through the official BasicFactory, with its own agent key (generated
+ * first, kept in .env.accounts), then records it. Recorded only once minted, so the watcher never
+ * governs an address with no account behind it. Safe to re-run: the key is reused, and an account
+ * already minted at the next index is recorded without a second mint.
+ */
+async function addFleetAccount(d: Deployment): Promise<void> {
+  const index = 1 + (d.fleet?.length ?? 0);
+  const name = `account ${index + 1}`;
+  const agentKey = ensureAgentKey(agentKeyName(index), undefined);
+  const account = BasicFactory.computeCloneAddress(MINT.factory, MINT.implementation, { deployer: owner.address, initialOwner: owner.address, index: BigInt(index) });
+  const f = factory();
+  if (!(await f.isClone(account))) {
+    if (!env.BLOX_RECOVERY_ADDRESS) throw new Error("BLOX_RECOVERY_ADDRESS is not set: spike.ts made one for the first account; reuse it");
+    // The factory needs its full send limit available (nested EIP-150), so the owner must hold it all.
+    const limit = basicFactorySendGasLimit(network);
+    const need = (limit * (await client.getGasPrice()) * 12n) / 10n;
+    const has = await client.getBalance({ address: owner.address });
+    if (has < need) {
+      throw new Error(`minting ${name} needs about ${formatEther(need)} ETH at the owner ${owner.address}, which holds ${formatEther(has)}: top it up from a Base Sepolia faucet`);
+    }
+    const sent = await f.cloneBloxDeterministic(
+      { initialOwner: owner.address, broadcaster: broadcaster.address, recovery: env.BLOX_RECOVERY_ADDRESS, timeLockPeriodSec: TIMELOCK_SEC, index: BigInt(index) },
+      { from: owner.address, gas: limit, simulationMode: "warn-only" },
+    );
+    const minted = f.cloneAddressFromReceipt(await sent.wait());
+    if (minted?.toLowerCase() !== account.toLowerCase()) throw new Error(`${name}: minted ${minted}, predicted ${account}: ${basescan(sent.hash)}`);
+    d.txs[`${name}: mint account (official BasicFactory)`] = basescan(sent.hash);
+    log.info("account minted", { account: name, address: account, tx: basescan(sent.hash) });
+  }
+  d.fleet = [...(d.fleet ?? []), { index, account, agent: privateKeyToAccount(agentKey).address }];
+  saveDeployment(d);
+  log.info("fleet account recorded", { account: name, address: account });
 }
 
 async function setup(): Promise<void> {
@@ -445,22 +501,19 @@ async function setup(): Promise<void> {
   const tokens = await deployTokens(d);
   await ensurePool(d, tokens);
   const cappedSwap = await deployCappedSwap(d, tokens);
-  await fundAccount(d, tokens);
-  await configureGuard(d, tokens, cappedSwap);
+  await fundBroadcaster(d);
   const dawn = (await readClock()) === "Dawn";
-  await configureRoles(d, dawn);
-  await approveCappedSwap(d, tokens, cappedSwap);
-  if (dawn) await assertSwapFlowOpen(cappedSwap);
-  else log.info("Clock is not at Dawn: the agent stays halted until the watcher sees Dawn");
+  for (const m of fleet()) {
+    await fundAccount(d, m, tokens);
+    await configureGuard(d, m, tokens, cappedSwap);
+    await configureRoles(d, m, dawn);
+    await approveCappedSwap(d, m, tokens, cappedSwap);
+    if (dawn) await assertSwapFlowOpen(m, cappedSwap);
+  }
+  if (!dawn) log.info("Clock is not at Dawn: the agents stay halted until the watcher sees Dawn");
 }
 
 // ---- The agent's moves ----
-
-function tokensOrThrow(): { risk: Address; usd: Address } {
-  const { tokens } = readDeployment();
-  if (!tokens) throw new Error("run setup first");
-  return tokens;
-}
 
 function deploymentOrThrow(): { tokens: { risk: Address; usd: Address }; pool: Address; cappedSwap: Address } {
   const { tokens, pool, cappedSwap } = readDeployment();
@@ -476,7 +529,8 @@ type Move = "swap" | "stray" | "overcap" | "router";
  * refusals the demo shows: the same call to a contract that isn't whitelisted ("stray"), more than
  * one swap's cap ("overcap"), and the router's own swap, which the agent no longer holds ("router").
  */
-async function agentMove(move: Move = "swap") {
+async function agentMove(m: Member, move: Move = "swap") {
+  const { account } = m;
   const { tokens, pool, cappedSwap } = deploymentOrThrow();
   const [risk, usd] = await Promise.all(
     [tokens.risk, tokens.usd].map((t) => client.readContract({ address: t, abi: erc20, functionName: "balanceOf", args: [account] })),
@@ -506,46 +560,70 @@ async function agentMove(move: Move = "swap") {
           executionSelector: CAPPED.selector,
           executionParams: encodeAbiParameters(parseAbiParameters("address, uint256, uint256"), [tokenIn, amountIn, minOut]),
         };
-  const signed = await signMeta(agent, env.BLOX_AGENT_PRIVATE_KEY, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, { ...call, gasLimit: 400_000n });
-  return { move, target: call.target, ...(await execute(signed)), tokenIn, tokenOut, amountIn: formatUnits(amountIn, 18) };
+  const signed = await signMeta(m, m.agent, m.agentKey, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, { ...call, gasLimit: 400_000n });
+  return { account: m.name, move, target: call.target, ...(await execute(m, signed)), tokenIn, tokenOut, amountIn: formatUnits(amountIn, 18) };
 }
 
-/** What the agent has swapped in its current CappedSwap window. */
-async function capUse(): Promise<{ used: string; windowStart: string | null }> {
-  const [start, used] = await client.readContract({ address: deploymentOrThrow().cappedSwap, abi: cappedSwapAbi, functionName: "spent", args: [account] });
+/** What `m`'s account has swapped in its current CappedSwap window. */
+async function capUse(m: Member): Promise<{ used: string; windowStart: string | null }> {
+  const [start, used] = await client.readContract({ address: deploymentOrThrow().cappedSwap, abi: cappedSwapAbi, functionName: "spent", args: [m.account] });
   return { used: formatUnits(used, 18), windowStart: start === 0n ? null : new Date(Number(start) * 1000).toISOString() };
 }
 
-/** Owner-signed role batch that removes or re-adds the agent's swap grant. */
-async function setGrant(on: boolean): Promise<string> {
+/** Owner-signed role batch that removes or re-adds `m`'s agent's swap grant. */
+async function setGrant(m: Member, on: boolean): Promise<string> {
   const action: RoleConfigAction = on
-    ? await grantOf(ROLES.agent, CAPPED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
+    ? await grantOf(m, ROLES.agent, CAPPED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
     : ungrant(ROLES.agent, CAPPED.selector);
-  return basescan(await roleBatch([action]));
+  return basescan(await roleBatch(m, [action]));
 }
 
-/** One watcher step: read the Clock (unless it's known to be unreadable), compare with the grant, act if the rule says so. */
-async function watchOnce(
-  blind = false,
-): Promise<{ state: ClockState | "Unreadable"; granted: boolean; action: string | null; tx?: string }> {
-  const [state, granted] = await Promise.all([
-    blind
-      ? ("Unreadable" as const)
-      : readClock().catch((err: unknown) => {
-          throw new ClockUnreadable(err);
-        }),
-    holdsGrant(ROLES.agent, CAPPED.selector),
-  ]);
+interface GrantStep {
+  account: string;
+  granted: boolean;
+  action: string | null;
+  tx?: string;
+}
+
+/** Brings one account's agent grant in line with the Clock, if the rule says it's out of line. */
+async function syncGrant(m: Member, state: ClockState | "Unreadable"): Promise<GrantStep> {
+  const granted = await holdsGrant(m, ROLES.agent, CAPPED.selector);
   const action = grantAction(state, granted);
-  if (!action) return { state, granted, action };
+  if (!action) return { account: m.name, granted, action };
   const done = action === "restore" ? "restored" : "suspended";
-  const tx = await setGrant(action === "restore").catch((err: unknown) => {
+  const tx = await setGrant(m, action === "restore").catch((err: unknown) => {
     if (!alreadyDone(action, explainError(err).errorName)) throw err;
-    log.info(`Clock at ${state}: agent swap grant was already ${done}`);
+    log.info(`Clock at ${state}: ${m.name}'s agent swap grant was already ${done}`);
     return undefined;
   });
-  if (tx) log.info(`Clock at ${state}: agent swap grant ${done}`, { tx });
-  return { state, granted: action === "restore", action, ...(tx && { tx }) };
+  if (tx) log.info(`Clock at ${state}: ${m.name}'s agent swap grant ${done}`, { tx });
+  return { account: m.name, granted: action === "restore", action, ...(tx && { tx }) };
+}
+
+/**
+ * One watcher step: read the Clock once (unless it's known to be unreadable), then sync every
+ * account of the fleet to it. One after another: they share the broadcaster, so its nonces must not
+ * race. One account's failure doesn't skip the rest; it's thrown after all have had their turn.
+ */
+async function watchOnce(blind = false): Promise<{ state: ClockState | "Unreadable"; accounts: GrantStep[] }> {
+  const state = blind
+    ? ("Unreadable" as const)
+    : await readClock().catch((err: unknown) => {
+        throw new ClockUnreadable(err);
+      });
+  const accounts: GrantStep[] = [];
+  let failure: unknown;
+  for (const m of fleet()) {
+    await syncGrant(m, state).then(
+      (step) => accounts.push(step),
+      (err: unknown) => {
+        log.warn(`${m.name}: grant sync failed`, { error: explainError(err) });
+        failure ??= err;
+      },
+    );
+  }
+  if (failure) throw failure;
+  return { state, accounts };
 }
 
 /** A failed Hedera Clock read, kept apart from Base Sepolia failures: only this one makes the watcher blind. */
@@ -559,7 +637,7 @@ const POLL_MS = 15_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function watch(): Promise<never> {
-  log.info("watching the Hedera Clock", { clock: HEDERA_CLOCK, account, agent: agent.address, everyS: POLL_MS / 1000 });
+  log.info("watching the Hedera Clock", { clock: HEDERA_CLOCK, accounts: fleet().map((m) => `${m.name} ${m.account}`), everyS: POLL_MS / 1000 });
   let failedReads = 0;
   for (;;) {
     // One bad read (relay hiccup, RPC rate limit) must not kill the watcher; the next poll retries.
@@ -589,13 +667,13 @@ async function demo(): Promise<void> {
   mkdirSync(RUNS_DIR, { recursive: true });
   const file = resolve(RUNS_DIR, `demo-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
   const { cappedSwap } = deploymentOrThrow();
-  const record: { startedAt: string; hederaClock: string; account: Address; agent: Address; cappedSwap: Address; steps: unknown[] } = {
+  const members = fleet();
+  const record = {
     startedAt: new Date().toISOString(),
     hederaClock: HEDERA_CLOCK,
-    account,
-    agent: agent.address,
     cappedSwap,
-    steps: [],
+    accounts: members.map((m) => ({ name: m.name, account: m.account, agent: m.agent.address })),
+    steps: [] as unknown[],
   };
   const save = (step: Record<string, unknown>) => {
     record.steps.push({ at: new Date().toISOString(), ...step });
@@ -609,55 +687,67 @@ async function demo(): Promise<void> {
     }
   };
   const refused = (out: { settled: boolean; error?: string }, error: string) => !out.settled && out.error === error;
+  /** Every account's agent tries the same swap; each result is saved as its own step. */
+  const everyAgentSwaps = async (step: string, expect: string) => {
+    const outs = [];
+    for (const m of members) {
+      const out = await agentMove(m, "swap");
+      save({ step: `${step} (${m.name})`, expect, ...out, capUse: await capUse(m) });
+      outs.push(out);
+    }
+    return outs;
+  };
+  const first = primary;
 
   await until("Dawn");
-  save({ step: "0. Clock at Dawn, grant synced", ...(await watchOnce()) });
-  const first = await agentMove("swap");
-  save({ step: "1. agent swap through CappedSwap at Dawn", expect: "settled", ...first, capUse: await capUse() });
-  const stray = await agentMove("stray");
+  save({ step: "0. Clock at Dawn, grants synced", ...(await watchOnce()) });
+  const dawn = await everyAgentSwaps("1. agent swap through CappedSwap at Dawn", "settled");
+  const stray = await agentMove(first, "stray");
   save({ step: "2. agent call to a non-whitelisted target", expect: "TargetNotWhitelisted", ...stray });
-  const over = await agentMove("overcap");
-  save({ step: "3. agent swap over the per-swap cap", expect: "OverSwapCap (CappedSwap)", ...over, capUse: await capUse() });
-  const direct = await agentMove("router");
+  const over = await agentMove(first, "overcap");
+  save({ step: "3. agent swap over the per-swap cap", expect: "OverSwapCap (CappedSwap)", ...over, capUse: await capUse(first) });
+  const direct = await agentMove(first, "router");
   save({ step: "4. agent swap straight on the Uniswap router", expect: "refused by the account", ...direct });
 
   await until("Midnight");
-  save({ step: "5a. Clock at Midnight: watcher suspends the grant", ...(await watchOnce()) });
-  const halted = await agentMove("swap");
-  save({ step: "5b. agent swap at Midnight", expect: "SignerNotAuthorized", ...halted });
+  save({ step: "5a. Clock at Midnight: watcher suspends every agent", ...(await watchOnce()) });
+  const halted = await everyAgentSwaps("5b. agent swap at Midnight", "SignerNotAuthorized");
 
   await until("Dawn");
-  save({ step: "6a. Clock back at Dawn: watcher restores the grant", ...(await watchOnce()) });
-  const again = await agentMove("swap");
-  save({ step: "6b. agent swap at Dawn again", expect: "settled", ...again, capUse: await capUse() });
+  save({ step: "6a. Clock back at Dawn: watcher restores every agent", ...(await watchOnce()) });
+  const again = await everyAgentSwaps("6b. agent swap at Dawn again", "settled");
 
   const ok =
-    first.settled &&
+    dawn.every((o) => o.settled) &&
     refused(stray, "TargetNotWhitelisted") &&
     refused(over, "OverSwapCap") &&
     over.refusedBy === "target" &&
     !direct.settled &&
     direct.refusedBy === "account" &&
-    refused(halted, "SignerNotAuthorized") &&
-    again.settled;
+    halted.every((o) => refused(o, "SignerNotAuthorized")) &&
+    again.every((o) => o.settled);
   save({ step: "result", ok });
   if (!ok) process.exitCode = 1;
 }
 
 async function main(): Promise<void> {
   const step = process.argv[2];
-  if (step === "setup") return setup();
-  if (step === "swap" || step === "stray" || step === "overcap" || step === "router") {
-    return void log.info(`agent ${step}`, { ...(await agentMove(step)), capUse: await capUse() });
-  }
-  // Both change the agent's grant: one of them per machine at a time.
-  if (step === "watch" || step === "demo") {
+  // These change the agents' grants and send from the shared broadcaster: one of them per machine at a time.
+  if (step === "setup" || step === "fleet-add" || step === "watch" || step === "demo") {
     const release = takeLock(LOCK_FILE);
     process.on("exit", release);
     for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(130));
+    if (step === "setup") return setup();
+    if (step === "fleet-add") return addFleetAccount(readDeployment()).then(setup);
     return step === "watch" ? watch() : demo();
   }
-  throw new Error("usage: port.ts setup | swap | stray | overcap | router | watch | demo");
+  if (step === "swap" || step === "stray" || step === "overcap" || step === "router") {
+    const n = Number(process.argv[3] ?? 1);
+    const m = fleet().find((f) => f.index === n - 1);
+    if (!m) throw new Error(`no account ${process.argv[3]}: the fleet has ${fleet().length}`);
+    return void log.info(`agent ${step}`, { ...(await agentMove(m, step)), capUse: await capUse(m) });
+  }
+  throw new Error("usage: port.ts setup | fleet-add | swap|stray|overcap|router [n] | watch | demo");
 }
 
 main().catch((err: unknown) => {

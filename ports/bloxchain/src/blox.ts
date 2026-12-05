@@ -50,36 +50,49 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { REPO_ROOT, loadEnv } from "@doomsday/shared";
 import { z } from "zod";
-import { agentKeyPlan } from "./safety.ts";
+import { agentKeyName, agentKeyPlan } from "./safety.ts";
+
+export { agentKeyName };
 
 const ACCOUNTS_FILE = resolve(REPO_ROOT, ".env.accounts");
 const DEPLOYMENT_FILE = resolve(REPO_ROOT, "ports/bloxchain/base-sepolia.json");
 export const basescan = (hash: Hex) => `https://sepolia.basescan.org/tx/${hash}`;
 
-/**
- * Generates the agent's Base Sepolia key before the first setup, next to the other role keys
- * (git-ignored, mode 600). After setup has recorded the agent, the key here must be that agent's:
- * a new or different one holds no role, and its refused swaps would look like a Midnight halt.
- */
-function ensureAgentKey(): void {
-  const current = existsSync(ACCOUNTS_FILE) ? readFileSync(ACCOUNTS_FILE, "utf8") : "";
-  const found = /^BLOX_AGENT_PRIVATE_KEY=(\S+)/m.exec(current)?.[1] ?? process.env.BLOX_AGENT_PRIVATE_KEY;
-  const recorded = existsSync(DEPLOYMENT_FILE) ? (JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")) as { agent?: string }).agent : undefined;
-  const plan = agentKeyPlan(recorded, found);
-  if (plan.kind === "use") return;
-  if (plan.kind === "missing") {
-    throw new Error(`BLOX_AGENT_PRIVATE_KEY is not set, but setup recorded agent ${plan.recorded}. Copy that agent's key into .env.accounts; a new key would hold no role.`);
-  }
-  if (plan.kind === "mismatch") {
-    throw new Error(`BLOX_AGENT_PRIVATE_KEY is ${plan.derived}'s key, but setup recorded agent ${plan.recorded}. Use the recorded agent's key; this one holds no role.`);
-  }
-  const key = generatePrivateKey();
-  appendFileSync(ACCOUNTS_FILE, `${current.endsWith("\n") || current === "" ? "" : "\n"}BLOX_AGENT_PRIVATE_KEY=${key}\n`);
-  chmodSync(ACCOUNTS_FILE, 0o600);
-  process.env.BLOX_AGENT_PRIVATE_KEY = key; // loadEnv below reads process.env too
+/** One more account of the fleet, as setup records it in base-sepolia.json (the first is the top-level one). */
+export interface FleetEntry {
+  /** BasicFactory's deterministic index; the first account, from the 1.3 spike, is index 0. */
+  index: number;
+  account: Address;
+  agent: Address;
 }
 
-ensureAgentKey();
+const recordedDeployment = (): { agent?: Address; fleet?: FleetEntry[] } =>
+  existsSync(DEPLOYMENT_FILE) ? (JSON.parse(readFileSync(DEPLOYMENT_FILE, "utf8")) as { agent?: Address; fleet?: FleetEntry[] }) : {};
+
+/**
+ * An agent's Base Sepolia key, generated before its account's first setup, next to the other role
+ * keys (git-ignored, mode 600). After setup has recorded the agent, the key here must be that
+ * agent's: a new or different one holds no role, and its refused swaps would look like a Midnight halt.
+ */
+export function ensureAgentKey(name: string, recorded: string | undefined): Hex {
+  const current = existsSync(ACCOUNTS_FILE) ? readFileSync(ACCOUNTS_FILE, "utf8") : "";
+  const found = new RegExp(`^${name}=(\\S+)`, "m").exec(current)?.[1] ?? process.env[name];
+  const plan = agentKeyPlan(recorded, found);
+  if (plan.kind === "use") return found as Hex;
+  if (plan.kind === "missing") {
+    throw new Error(`${name} is not set, but setup recorded agent ${plan.recorded}. Copy that agent's key into .env.accounts; a new key would hold no role.`);
+  }
+  if (plan.kind === "mismatch") {
+    throw new Error(`${name} is ${plan.derived}'s key, but setup recorded agent ${plan.recorded}. Use the recorded agent's key; this one holds no role.`);
+  }
+  const key = generatePrivateKey();
+  appendFileSync(ACCOUNTS_FILE, `${current.endsWith("\n") || current === "" ? "" : "\n"}${name}=${key}\n`);
+  chmodSync(ACCOUNTS_FILE, 0o600);
+  process.env[name] = key; // loadEnv below reads process.env too
+  return key;
+}
+
+ensureAgentKey(agentKeyName(0), recordedDeployment().agent);
 const hexKey = z.string().regex(/^0x[0-9a-fA-F]{64}$/).transform((s) => s as Hex);
 const address = z.string().regex(/^0x[0-9a-fA-F]{40}$/).transform((s) => s as Address);
 export const env = loadEnv(
@@ -89,6 +102,7 @@ export const env = loadEnv(
     BLOX_BROADCASTER_PRIVATE_KEY: hexKey, // submits signed meta-transactions, pays gas
     BLOX_AGENT_PRIVATE_KEY: hexKey, // the trading agent: may sign one thing, a capped swap
     BLOX_ACCOUNT_ADDRESS: address,
+    BLOX_RECOVERY_ADDRESS: address.optional(), // only to mint another fleet account
     HEDERA_JSON_RPC: z.url(),
   }),
 );
@@ -99,20 +113,50 @@ const transport = http(env.BASE_SEPOLIA_RPC);
 export const client = createPublicClient({ chain, transport }) as PublicClient;
 export const owner = privateKeyToAccount(env.BASE_SEPOLIA_PRIVATE_KEY);
 export const broadcaster = privateKeyToAccount(env.BLOX_BROADCASTER_PRIVATE_KEY);
-export const agent = privateKeyToAccount(env.BLOX_AGENT_PRIVATE_KEY);
 export const ownerWallet = createWalletClient({ account: owner, chain, transport }) as WalletClient;
 const broadcasterWallet = createWalletClient({ account: broadcaster, chain, transport }) as WalletClient;
-export const account = env.BLOX_ACCOUNT_ADDRESS;
 
-const network = resolveOfficialNetwork(officialAddresses as OfficialAddressesFile, chain.id);
+export const network = resolveOfficialNetwork(officialAddresses as OfficialAddressesFile, chain.id);
 export const definitions = {
   guard: getOfficialAddress(network, "GuardControllerDefinitions"),
   rbac: getOfficialAddress(network, "RuntimeRBACDefinitions"),
 };
 
-/** Readers act as the broadcaster: Bloxchain's reads are permissioned to role holders. */
-export const guard = new GuardController(client, broadcasterWallet, account, chain);
-export const rbac = new RuntimeRBAC(client, broadcasterWallet, account, chain);
+/**
+ * One governed account of the fleet: its own BasicAccount and agent, the same owner, broadcaster and
+ * Clock. Readers act as the broadcaster: Bloxchain's reads are permissioned to role holders.
+ */
+export interface Member {
+  name: string;
+  index: number;
+  account: Address;
+  agent: PrivateKeyAccount;
+  agentKey: Hex;
+  guard: GuardController;
+  rbac: RuntimeRBAC;
+}
+
+export function member(index: number, account: Address, agentKey: Hex): Member {
+  return {
+    name: index === 0 ? "account 1" : `account ${index + 1}`,
+    index,
+    account,
+    agent: privateKeyToAccount(agentKey),
+    agentKey,
+    guard: new GuardController(client, broadcasterWallet, account, chain),
+    rbac: new RuntimeRBAC(client, broadcasterWallet, account, chain),
+  };
+}
+
+/** The first account, from the 1.3 spike, and every account setup has added since. */
+export function fleet(): Member[] {
+  const recorded = recordedDeployment().fleet ?? [];
+  return [
+    member(0, env.BLOX_ACCOUNT_ADDRESS, env.BLOX_AGENT_PRIVATE_KEY),
+    ...recorded.map((f) => member(f.index, f.account, ensureAgentKey(agentKeyName(f.index), f.agent))),
+  ];
+}
+export const primary = fleet()[0] as Member;
 
 // Uniswap v3 on Base Sepolia. Checked on-chain: the router and the position manager both report
 // factory 0x4752…aD24 and WETH9 0x4200…0006 (the OP-stack predeploy).
@@ -166,8 +210,9 @@ interface Call {
   gasLimit: bigint;
 }
 
-/** `signer` signs a request-and-approve meta-transaction for `handlerSelector`. */
-export async function signMeta(signer: PrivateKeyAccount, key: Hex, handlerSelector: Hex, call: Call): Promise<MetaTransaction> {
+/** `signer` signs a request-and-approve meta-transaction on `m`'s account for `handlerSelector`. */
+export async function signMeta(m: Member, signer: PrivateKeyAccount, key: Hex, handlerSelector: Hex, call: Call): Promise<MetaTransaction> {
+  const { account } = m;
   const params = await new GuardController(client, undefined, account, chain).createMetaTxParams(
     account,
     handlerSelector,
@@ -192,16 +237,16 @@ function batchGas(envelope: bigint, actions: number): { inner: bigint; outer: bi
 }
 
 /** The owner signs a guard config batch (schemas, whitelists); the broadcaster submits it. */
-export async function guardBatch(actions: GuardConfigAction[]): Promise<Hex> {
+export async function guardBatch(m: Member, actions: GuardConfigAction[]): Promise<Hex> {
   const gas = batchGas(GAS_ENVELOPE.guardConfigBatch, actions.length);
-  const signed = await signMeta(owner, env.BASE_SEPOLIA_PRIVATE_KEY, GC_SEL.GUARD_CONFIG_BATCH_META_SELECTOR, {
-    target: account,
+  const signed = await signMeta(m, owner, env.BASE_SEPOLIA_PRIVATE_KEY, GC_SEL.GUARD_CONFIG_BATCH_META_SELECTOR, {
+    target: m.account,
     operationType: GC_OP.CONTROLLER_CONFIG_BATCH,
     executionSelector: GC_SEL.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR,
     executionParams: guardConfigBatchExecutionParams(client, definitions.guard, actions),
     gasLimit: gas.inner,
   });
-  const sent = await guard.guardConfigBatchRequestAndApprove(signed, {
+  const sent = await m.guard.guardConfigBatchRequestAndApprove(signed, {
     from: broadcaster.address,
     gas: gas.outer,
     simulationMode: "warn-only",
@@ -211,16 +256,16 @@ export async function guardBatch(actions: GuardConfigAction[]): Promise<Hex> {
 }
 
 /** The owner signs a role config batch (roles, wallets, grants); the broadcaster submits it. */
-export async function roleBatch(actions: RoleConfigAction[]): Promise<Hex> {
+export async function roleBatch(m: Member, actions: RoleConfigAction[]): Promise<Hex> {
   const gas = batchGas(GAS_ENVELOPE.roleConfigBatch, actions.length);
-  const signed = await signMeta(owner, env.BASE_SEPOLIA_PRIVATE_KEY, RBAC_SEL.ROLE_CONFIG_BATCH_META_SELECTOR, {
-    target: account,
+  const signed = await signMeta(m, owner, env.BASE_SEPOLIA_PRIVATE_KEY, RBAC_SEL.ROLE_CONFIG_BATCH_META_SELECTOR, {
+    target: m.account,
     operationType: RBAC_OP.ROLE_CONFIG_BATCH,
     executionSelector: RBAC_SEL.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR,
     executionParams: roleConfigBatchExecutionParams(client, definitions.rbac, actions),
     gasLimit: gas.inner,
   });
-  const sent = await rbac.roleConfigBatchRequestAndApprove(signed, {
+  const sent = await m.rbac.roleConfigBatchRequestAndApprove(signed, {
     from: broadcaster.address,
     gas: gas.outer,
     simulationMode: "warn-only",
@@ -254,8 +299,9 @@ const FIXED_GAS = 900_000n;
  * Sends a signed execution and reports what the chain did, success or refusal. A refusal is mined on
  * purpose, then replayed one block earlier to read the custom error the account reverted with.
  */
-export async function execute(signed: MetaTransaction): Promise<Outcome> {
-  const sent = await guard.requestAndApproveExecution(signed, { from: broadcaster.address, gas: FIXED_GAS, simulationMode: "skip" });
+export async function execute(m: Member, signed: MetaTransaction): Promise<Outcome> {
+  const { account } = m;
+  const sent = await m.guard.requestAndApproveExecution(signed, { from: broadcaster.address, gas: FIXED_GAS, simulationMode: "skip" });
   const receipt = await client.waitForTransactionReceipt({ hash: sent.hash });
   const base = { tx: sent.hash, url: basescan(sent.hash), gasUsed: receipt.gasUsed.toString() };
   if (receipt.status === "success") {
@@ -272,9 +318,9 @@ export async function execute(signed: MetaTransaction): Promise<Outcome> {
   return { ...base, settled: false, refusedBy: "account", error: why?.errorName ?? "unknown", args: plain(why?.args) };
 }
 
-/** Whether `role` currently holds a grant on `selector` on the account. */
-export async function holdsGrant(role: Hex, selector: Hex): Promise<boolean> {
-  const grants = (await rbac.getActiveRolePermissions(role)) as { functionSelector: Hex }[];
+/** Whether `role` currently holds a grant on `selector` on `m`'s account. */
+export async function holdsGrant(m: Member, role: Hex, selector: Hex): Promise<boolean> {
+  const grants = (await m.rbac.getActiveRolePermissions(role)) as { functionSelector: Hex }[];
   return grants.some((g) => g.functionSelector.toLowerCase() === selector.toLowerCase());
 }
 

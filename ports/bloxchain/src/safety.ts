@@ -57,11 +57,20 @@ export function takeLock(file: string, pid = process.pid, alive: (pid: number) =
       const holder = Number(readFileSync(file, "utf8").trim());
       if (Number.isInteger(holder) && holder > 0 && holder !== pid && alive(holder)) {
         throw new Error(
-          `another watcher or demo (pid ${holder}) is changing the agent's grant; stop it first. If no such process is running, delete ${file}.`,
+          `another port watch, demo or setup (pid ${holder}) is changing the agents' grants; stop it first. If no such process is running, delete ${file}.`,
         );
       }
       unlinkSync(file); // stale: its process is gone
     }
   }
   throw new Error(`could not take ${file}`);
+}
+
+/**
+ * The env name of a fleet account's agent key. Account 1 (index 0) keeps the name it had before
+ * there was a fleet; account n is BLOX_AGENT_n_PRIVATE_KEY.
+ */
+export function agentKeyName(index: number): string {
+  if (!Number.isSafeInteger(index) || index < 0) throw new Error(`bad fleet index ${index}`);
+  return index === 0 ? "BLOX_AGENT_PRIVATE_KEY" : `BLOX_AGENT_${index + 1}_PRIVATE_KEY`;
 }
