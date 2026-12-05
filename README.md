@@ -235,9 +235,9 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - **The 2x2's baseline rows are not measured.** They follow from the Clock's rules. Only the Doomsday row is measured.
 - **Real news is rarely confirmed REAL** (2 of 24). With no verdict, the Clock keeps its own default: Midnight for 180 s, then paced exits. That's the safe side, and nothing real was frozen.
 - **Free model tiers run out.** Judge A's Gemini quota ran out during the campaign, and the server shared that key. A judge without its model abstains: two judges must then agree, and nothing loosens.
-- **The Base Sepolia watcher is a laptop process.**
-  - The Bloxchain account can't read Hedera, so a watcher carries the Clock across. It holds the account owner's key, which never goes on the server.
-  - If it's stopped or offline, the agent there keeps trading through a Hedera Midnight. That happened in the 09:31 run: the laptop running it had lost its connection.
+- **Base Sepolia gets the Clock through two relays.** The Bloxchain accounts can't read Hedera.
+  - **The attester, on the server:** every swap needs its 30 s "Clock is at Dawn" proof. At Midnight, or if the attester is down, swaps stop by themselves: 14 s after the strike on the run with the server's attester (`docs/DEPLOYMENTS.md`).
+  - **The watcher, a laptop process:** it holds the account owner's key, which never goes on the server, and withdraws the agents' grants at Midnight. Before the attester, the halt depended on it alone: in the 09:31 run the laptop was offline and the agent kept trading.
   - Bloxchain's whitelist bounds only the contract and function. The amount and recipient are bounded by ClockGatedSwap, the agent's only swap: one pool, output back to the account, 25 per swap and 100 an hour (DECISIONS 027, 029). It also needs a fresh signed proof that the Hedera Clock is at Dawn, so if the watcher and the attester both go silent, swaps stop by themselves within 30 s. A stolen agent key can still trade up to the cap at a bad price.
 - **Herald keeps items in memory.** A restart loses them, but their hashes stay on HCS, and judges refuse a mismatched item.
 - **Not done:** the Tachi port was cut.

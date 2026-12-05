@@ -1,5 +1,26 @@
 # Deployments
 
+## Base Sepolia: the halt with the server's attester (Sat 5 Dec, 18:43–18:57 UTC)
+
+The same demo as the next section, with one change: the agents took their Dawn proofs from the attester on the Azure VM (`https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/dawn`, deployed by Nixon), and the laptop's attester was stopped. Every proof in the run is signed by `0x3842…8e7B`. Saved run: `ports/bloxchain/runs/demo-2026-12-05T18-43-20-228Z.json`, `result: ok`; spike: `drills/runs/spike-2026-12-05T18-43-55-420Z.json`.
+
+| Step (UTC) | Hedera Clock | What happened on Base Sepolia | Tx |
+|---|---|---|---|
+| 1 · 18:43:26–29 | Dawn | Both agents swap 10 with the server's proof: **settled** | [`0xf9acbf7d…f88d`](https://sepolia.basescan.org/tx/0xf9acbf7d5ccfa297fd505906e3f317e89a8af4af935179ba7f2f2d9c1f2cf88d), [`0xc9a5dd63…d0f0`](https://sepolia.basescan.org/tx/0xc9a5dd634f922df89e048941a57ce84e70931b4b3ce160211184146c07f0d0f0) |
+| 2 · 18:43:32 | Dawn | Non-whitelisted target: **`TargetNotWhitelisted`** (account) | [`0xf7762567…3d1c`](https://sepolia.basescan.org/tx/0xf7762567d311b05c9a474ab458dc084037cd22ab67d901253f213fe13a163d1c) |
+| 3 · 18:43:36 | Dawn | A swap of 50: **`OverSwapCap`** (ClockGatedSwap) | [`0xc0397ef5…ef9e`](https://sepolia.basescan.org/tx/0xc0397ef5169804cc4a63194ae65b8b0c9c622e88cac5725e515f030c5ea2ef9e) |
+| 4 · 18:43:39 | Dawn | Straight on the router: **`NoPermission`** (account) | [`0x4b00842c…3762`](https://sepolia.basescan.org/tx/0x4b00842c77fb779d3b46cdacd9d9fc267762052aa7223d3b03fa6d4ba50f3762) |
+| 5 · 18:43:42 | Dawn | A proof the agent signed itself: **`NotDawnAttester`** (ClockGatedSwap) | [`0x4091502e…41a1`](https://sepolia.basescan.org/tx/0x4091502e270796a127231c9d9612f68062c6a83ab338398ef5edcf6401c541a1) |
+| — · 18:44:11 | **Midnight**, struck by the keeper after a 45% spike | | [HashScan `0xebe14f82…000d3`](https://hashscan.io/testnet/transaction/0xebe14f824d1c91ebf4f1984dc4c1bd66f90281574e87a83c4096e2fa79b000d3) |
+| 6a · 18:44:21 | Midnight | The server's attester answers 409 `Midnight`. The agents' last proof runs to 18:44:25, **14 s after the strike** | |
+| 6b · 18:44:33–36 | Midnight | No watcher has acted. Both swap with their last proof: **`DawnExpired`** (ClockGatedSwap) | [`0x72be22df…a3e2`](https://sepolia.basescan.org/tx/0x72be22df2faebf8a5f2672e8adf8da8de273b243e6da6206d5dac9511a69a3e2), [`0xd1a380f3…c342`](https://sepolia.basescan.org/tx/0xd1a380f3c1e417268b089c089f9667094149f30588743b9367af46ae1a8ac342) |
+| 7a · 18:44:42 | Midnight | The watcher's step withdraws both grants as well | [`0x3015386c…3759`](https://sepolia.basescan.org/tx/0x3015386c5f63738ca7135a752cbe3b236f5bb1f7a76cb3a2965cf6432f5a3759), [`0xb8ea89f2…8cc0`](https://sepolia.basescan.org/tx/0xb8ea89f2e8fa82a19a9e166ece8b6e8519ac4ff6994e7d9bf0099ef0fbee8cc0) |
+| 7b · 18:44:46–50 | Midnight | Both swaps: **`SignerNotAuthorized`** (account) | [`0xfba01dc5…5519`](https://sepolia.basescan.org/tx/0xfba01dc5edb27f19ef66bc3d17f79e0bf13ef9ded70466f6ddb7e2923de35519), [`0xe0ed813c…0f04`](https://sepolia.basescan.org/tx/0xe0ed813c6ce44feb350772c6dda734ceac7eaa2c22c4ca23be37b30bd49a0f04) |
+| 8a · 18:57:35 | Dawn again | The watcher restores both | [`0x6988948c…8aae`](https://sepolia.basescan.org/tx/0x6988948c0db168080a0e3c6f73b2d6f1440556c2152a96a37854271fdee78aae), [`0x87d57894…e9e5`](https://sepolia.basescan.org/tx/0x87d5789465a33389b892adb0cdff861efbab7d77e427904aaba6558e8d7fe9e5) |
+| 8b · 18:57:38–41 | Dawn | Both swap with a fresh server proof: **settled** | [`0xe43f8abd…faa9`](https://sepolia.basescan.org/tx/0xe43f8abd2946dbf6a96d9e37dd02a3d9cc88b58ede0c4e7814cf2d46c19bfaa9), [`0x75a1b9cb…3a7a`](https://sepolia.basescan.org/tx/0x75a1b9cb949f4474555719edd8972820e12f348eefa4d2b870e81c1731db3a7a) |
+
+**What it shows.** Base Sepolia no longer needs the laptop to trade or to halt: the server vouches for Dawn, and when the Clock struck Midnight the agents' proofs ran out 14 s later with nobody acting. The watcher, which still runs on the laptop, is now the second lock.
+
 ## Base Sepolia: the halt no longer needs the watcher (ClockGatedSwap, Sat 5 Dec, 17:56–18:11 UTC)
 
 Design: DECISIONS 029. Contract: `contracts/src/port/ClockGatedSwap.sol` (13 unit tests, 2 fork tests). Attester: `ports/bloxchain/src/attester.ts`, which ran on the laptop for this run; the server deploy is in `deploy/README.md`. Saved run: `ports/bloxchain/runs/demo-2026-12-05T17-57-30-511Z.json`, `result: ok`.
