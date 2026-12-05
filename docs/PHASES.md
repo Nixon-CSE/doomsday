@@ -50,13 +50,13 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 | 5.2 Collapse drill | **recorded once; the exit pace proven** | a real 35.0% crash with no news: Petrov Switch → Midnight in 8 s; dip-buys held, sealed, then let through at a quarter size at Dusk. Found and fixed an agent retry bug (the vault's daily cap contained it). The exit pace is proven by the scripted live check: inside the pace settles in Eclipse, past it is refused `OverExitPace` |
 | 5.3 The 2024 BlackRock replay | **recorded once** | the true HBAR Foundation post and the real Binance price path (1 h per minute) on our pool, Tribunal off: 2 of 5 agents bought on the post, none chased the pump, no herd, no halt (`docs/DEPLOYMENTS.md`) |
 | 5.5 Always-on hosting | **live** | Azure VM runs Herald (public HTTPS, x402 checked from outside), Tribunal, Variants and keeper as services (`docs/DEPLOYMENTS.md`). Qwen: | `qwen2.5:3b` on Ollama matches 7B on the judge test set at half the time; Groq-hosted Qwen too unreliable (DECISIONS 020). `QWEN_MODEL` switches both judge C and Epsilon |
-| Audit, phases 4–5 | **done** | `docs/AUDIT-PHASE4-5.md`: 3 high, 6 medium, 7 low. Fixed: keys on the server (H-1), the top-up drain (H-2), Tribunal evidence integrity (M-1), stale docs (M-4). Open: human items (H-3), the phase 7 method and quota (M-2, M-3), hosting Nexus (M-5) |
+| Audit, phases 4–5 | **done** | `docs/AUDIT-PHASE4-5.md`: 3 high, 6 medium, 7 low. Fixed: keys on the server (H-1), the top-up drain (H-2), Tribunal evidence integrity (M-1), stale docs (M-4). Open: human items (H-3), the phase 7 method and quota (M-2, M-3). M-5 is done: Nexus is live at https://doomsday-nexus.vercel.app |
 | 5.4 Our own pool and the v2 redeploy | **done** | WHBAR/DUSD on SaucerSwap V2 `0.0.11730405` at the mainnet price; v2 Clock `0.0.11730449` + 5 Bunkers, verified, funded, synced; live check passed (`docs/DEPLOYMENTS.md`, DECISIONS 017) |
 | 6.1 The Bloxchain port (Mithilesh) | **done, all four steps on BaseScan** | One Hedera Clock, an agent on Base Sepolia. Its official BasicAccount refuses the swap at Midnight with `SignerNotAuthorized`, and refuses non-whitelisted targets with `TargetNotWhitelisted` (DECISIONS 022, `docs/DEPLOYMENTS.md`). The watcher fails closed. Still to do: the screen recording for the video |
-| 7.1–7.2 Proof and the 2x2 (Mithilesh) | **measured** | Method per DECISIONS 023: the off-chain campaign (24 fakes, 24 live real headlines) gives Doomsday 24/24 fakes stopped and 24/24 reals left open, against 0/24 and 0/24 for the baselines. With the source check set aside, the ledger alone catches 8/24. Agents sold on 98/118 fake decisions. On-chain runs: spike, Collapse, Mirage (no trip: audit H-2). Table and caveats in the README; findings in `docs/AUDIT-PHASE6-7.md` |
-| 7.3 Soak (Mithilesh) | **passed, 30 min** | Live Herald polled from outside every 30 s, 05:40–06:10 UTC: 60/60 healthy, slowest 0.53 s. The Bloxchain watcher ran alongside with 0 failed reads and handled a Midnight and a Dawn |
+| 7.1–7.2 Proof and the 2x2 (Mithilesh) | **measured** | Method per DECISIONS 023: the off-chain campaign (24 fakes, 24 live real headlines) gives Doomsday 24/24 fakes stopped and 24/24 reals left open, against 0/24 and 0/24 for the baselines. With the source check set aside, the ledger alone catches 8/24. Agents sold on 98/118 fake decisions. On-chain runs: spike, Collapse, Mirage (no trip: audit H-2). After the H-2 fix went live, the Mirage of 5 Dec 09:31 UTC tripped, with all three judges voting Mirage (`docs/DEPLOYMENTS.md`); the Base watcher's laptop was offline for it (09:31–10:03 UTC). Table and caveats in the README; findings in `docs/AUDIT-PHASE6-7.md` |
+| 7.3 Soak (Mithilesh) | **reported passed, no saved record** | Live Herald polled from outside every 30 s, 05:40–06:10 UTC: 60/60 healthy, slowest 0.53 s, as reported; no record of the polls was saved. The watcher's Midnight and Dawn were at 05:26 and 05:39 UTC, just before this window ([suspend](https://sepolia.basescan.org/tx/0x892e296220ff4844814208eeabefc5fbcdb6578d71c316667dc03b29d5cdba54), [restore](https://sepolia.basescan.org/tx/0xefc8284a5aaa8b99395e388aefb4a2b1b52c30da1ee0a154de446c4acd2e9205)) |
 | Audit, phases 6–7 | **done** | `docs/AUDIT-PHASE6-7.md`: 2 high, 5 medium, 6 low. Fixed: watcher fails closed, re-quote (needs deploy), swap floor, batch gas, handler grant. Open: watcher liveness (H-1, accepted), deploy + Mirage re-run (H-2), judge A quota (M-2) |
-| Server redeploy (audit action 1) | **M-1 is live** | Chronicle decisions since 04:50 UTC carry `basis` item hashes. **Still to deploy (Nixon, SSH):** the agents' re-quote fix (see 7.1) |
+| Server redeploy (audit action 1) | **done** | M-1 is live: Chronicle decisions since 04:50 UTC carry `basis` item hashes. The re-quote fix went live at 06:20 UTC (`6e733a2`) and was proven by the 09:31 UTC Mirage run (`docs/AUDIT-INTEGRATIONS.md`, `docs/DEPLOYMENTS.md`) |
 
 ---
 
@@ -153,11 +153,11 @@ Updated Fri 4 Dec, 19:50 IST (about H21). The phase 1 audit is in `docs/AUDIT-PH
 
 | # | Work | Who | Done when |
 |---|---|---|---|
-| 8.1 | README: what's real and what isn't, addresses, tx IDs, topic IDs, test count, 2x2 | C drafts, N edits | Every claim has a link |
-| 8.2 | AI_USAGE.md complete: which files and assets AI wrote or helped with, and the prompts | C drafts, N checks | Matches the git history |
-| 8.3 | Video script: 2–4 min, the demo moment first | C drafts, N rewrites in their own words | Script final |
+| 8.1 | README: what's real and what isn't, addresses, tx IDs, topic IDs, test count, 2x2 | C drafts, N edits | Every claim has a link. **Drafted 5 Dec**; one `TODO N` left (R-2 review) |
+| 8.2 | AI_USAGE.md complete: which files and assets AI wrote or helped with, and the prompts | C drafts, N checks | Matches the git history. **Drafted 5 Dec**: every tracked file group has a row; models, tools and "who did what" added. N to check |
+| 8.3 | Video script: 2–4 min, the demo moment first | C drafts, N rewrites in their own words | Script final. **Drafted 5 Dec:** `docs/VIDEO.md` |
 | 8.4 | Record the video: own voice, ≥ 720p, no TTS, no speed-up, ≤ 4 bullets per slide | **N** | Uploaded |
-| 8.5 | Showcase text, partner write-ups (Hedera, ParticleCS, Tachi) | C drafts, N edits | Filled in on ETHGlobal |
+| 8.5 | Showcase text, partner write-ups (Hedera, ParticleCS, Tachi) | C drafts, N edits | Filled in on ETHGlobal. **Drafted 5 Dec:** `docs/SUBMISSION.md` (Hedera, ParticleCS; Tachi cut) |
 | 8.6 | Check every link logged out; submit by about 20:30 IST Sun | N | Submitted before the 22:30 hard deadline |
 
 ---

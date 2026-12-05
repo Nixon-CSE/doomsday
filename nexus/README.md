@@ -17,4 +17,13 @@ npm run build    # static site in out/
 
 `npm run sync` (run automatically before `dev` and `build`) copies the public addresses Nexus needs from `../contracts/deployments/` into `src/deployment.json`, and the three recorded drill runs from `../drills/runs/` into `src/replays.json`, as recorded.
 
-**Hosting on Vercel:** import the repo, set the Root Directory to `nexus`, and keep "Include files outside the root directory" on (the build reads `../contracts/deployments/` and `../drills/runs/`). No environment variables are needed.
+**Hosted on Vercel at https://doomsday-nexus.vercel.app.** The project is linked to the GitHub repo, so every push to `main` redeploys it.
+
+| Setting | Value | Why |
+|---|---|---|
+| Root Directory | `nexus` | |
+| Include files outside the root directory | on | The build reads `../contracts/deployments/` and `../drills/runs/` |
+| Framework | Next.js | |
+| Node | 22.x | Matches `.nvmrc` and `engines` |
+| Deployment protection | Standard | The production domain is public; previews need a Vercel login |
+| Environment variables | none | |

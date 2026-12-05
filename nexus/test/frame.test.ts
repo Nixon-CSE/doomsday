@@ -131,6 +131,9 @@ describe("the council", () => {
   it("reads a REAL as paced exits after the default halt, and no decision as the default", () => {
     assert.equal(verdictOf({ real: 2, mirage: 0 }, RULES, true).title, "REAL — RED PACED EXIT 10% / 5 MIN");
     assert.equal(verdictOf({ real: 1, mirage: 1 }, RULES, true).tone, "open");
+    // The detail counts the votes actually cast: the third vote can land after the verdict (Incursion 5: 3 of 3).
+    assert.match(verdictOf({ real: 0, mirage: 3 }, RULES, true).detail, /^3 of 3 judges found the headline false/);
+    assert.match(verdictOf({ real: 2, mirage: 1 }, RULES, true).detail, /^2 of 3 judges confirmed it/);
     assert.equal(verdictOf(undefined, RULES, false).tone, "idle");
   });
 });

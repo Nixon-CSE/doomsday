@@ -102,7 +102,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
                 {story.tally.fills}
               </span>
             </p>
-            <p className="mt-2 font-mono text-xs text-mute">trades filled after the strike</p>
+            <p className="mt-2 font-mono text-xs text-mute">trades filled at Midnight</p>
           </div>
           <div className="smoke px-6 py-5" data-rise="0.12">
             <p className="stamp glow-crimson text-[clamp(64px,6vw,104px)] text-crimson">
@@ -110,7 +110,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
                 {story.tally.refused}
               </span>
             </p>
-            <p className="mt-2 font-mono text-xs text-mute">trades refused by the Clock</p>
+            <p className="mt-2 font-mono text-xs text-mute">trades refused at Midnight</p>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2" data-rise="0.2">
@@ -179,7 +179,7 @@ export function Story({ story, hearing }: { story: StoryFacts; hearing?: Hearing
           </div>
         </div>
         <p className={`${say} mt-6`} data-split="words">
-          A fixed pause stopped none of the fakes. Always halting froze every real story. Doomsday did both.
+          By the Clock&apos;s own rules, a fixed pause can&apos;t stop a fake, and halting every time freezes every real story. Measured on 48 headlines, Doomsday did both.
         </p>
         <div className="mt-5 flex flex-wrap gap-2" data-rise="0.2">
           <Link href={`${REPO}/drills/runs/campaign-2026-12-05T05-22-54-503Z.json`}>the campaign run</Link>

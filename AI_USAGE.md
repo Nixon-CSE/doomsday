@@ -29,6 +29,11 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Persona texts | `variants/src/personas.ts` | Claude Code at our request (4 Dec), to the brief we set: five ordinary desks, a herd only when an alarming headline gives them the same answer, one contrarian. Dry-run against all three model families on three headlines before use | AI-written, human-specified |
 | Tribunal and the Mirage drill | `tribunal/`, `drills/`, `shared/src/{mirror,feeds,x402}.ts`, `docs/DECISIONS.md` 016 | Claude Code from our TRD and decision D4 (code decides, the model only extracts claims); we ran the full drill on testnet and checked the votes on HashScan. The Mirage headline variants in `drills/src/headlines.ts` are ours to write | AI-written, human-run |
 | Teammate setup | `docs/SETUP.md`, `scripts/doctor.sh` | Claude Code, from this project's actual tools, MCP servers and plugins; we handed the next phases to a teammate | AI-written, human-reviewed |
+| Nexus Pool review and merge | `docs/AUDIT-NEXUS-POOL-REVIEW.md`, the merge of `mithilesh/nexus-pool` with `main`, fixes P-1 to P-4 in `nexus/` | Claude Code at Nixon's request: an independent review in a real browser, then the merge, with its conflicts resolved and the four fixes | AI-written, human-approved |
+| Hosting Nexus | Vercel project `doomsday-nexus` (https://doomsday-nexus.vercel.app), `nexus/` phone layout fix, link-preview images and `metadataBase`, Node 22 pin | Claude Code at our request, through Vercel's connector on our account; checked live on desktop and phone | AI-written, human-approved |
+| Phase 8 drafts | `README.md` status and "What's real", `docs/SUBMISSION.md`, `docs/VIDEO.md` | Claude Code drafted from the verified records; N rewrites them in their own words before submitting | AI-drafted, human-edited |
+| Phase 6–7 independent review | `docs/AUDIT-PHASE6-7-REVIEW.md`, wording fixes in `README.md` and `docs/PHASES.md` | Claude Code at Nixon's request: re-checked the teammate's phase 6–7 work from the chain and the raw records | AI-written, human-requested |
+| Integration audit | `docs/AUDIT-INTEGRATIONS.md` | Claude Code at our request, after it redeployed the server: each outside system checked live (relay, mirror node, Sourcify, SaucerSwap, HCS, x402, the models, the feeds, the keeper, Base Sepolia, the server) | AI-written, human-requested |
 | Logo and cover image | `brand/` | Claude Code at our request (5 Dec), in the mood we chose: green and gold, stained glass, a gothic hall. The cover's hall and the photoreal logo were generated in Canva from Claude's prompts. The logo was restyled from geometry Claude drew (`brand/src/monogram.py`), so the hand is exactly at 12. The title type is set in code (`brand/src/cover.html`). No film marks, characters or lettering. Fonts: Michroma, Cinzel, Antonio (open licence) | AI-made, human-directed |
 | Phase 4–5 audit and its fixes | `docs/AUDIT-PHASE4-5.md`, `deploy/vm-env.sh`, `ops/src/funding.ts`, the item-hash check in `tribunal/` and `variants/src/agent.ts`, doc corrections | Claude Code ran the audit; we asked for it, reviewed the findings, and refilled the operator from the faucet | AI-written, human-reviewed |
 | Always-on hosting kit; teammate handoff | `deploy/`, `CLAUDE.md`, `docs/TEAMMATE.md` | Claude Code; we chose Azure and the VM size, and hand the Bloxchain port to a teammate | AI-written, human-reviewed |
@@ -41,6 +46,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Phase 1 audit and its fixes | `docs/AUDIT-PHASE1.md`, `.github/workflows/ci.yml`, `LICENSE`, `docs/hackathon/README.md`, fixes across `herald/`, `ops/`, `ports/`, `docs/` | Claude Code ran the audit; we asked for it and reviewed the findings | AI-written, human-reviewed |
 | Herald (paid news feed), first increment | `herald/src/*`, `herald/scripts/paid-read.ts`, `herald/test/*` | Claude Code; we ran the paid read and checked it on HashScan | AI-written, human-run |
 | Bloxchain port, PHASES 6.1 (Mithilesh) | `ports/bloxchain/src/{blox,port,rule}.ts`, `ports/bloxchain/test/`, `ports/bloxchain/base-sepolia.json`, `ports/bloxchain/runs/`, DECISIONS 022 | Mithilesh asked Claude Code to build the port from `docs/TEAMMATE.md`. Claude Code wrote it and ran it on Base Sepolia; Mithilesh checked the transactions on BaseScan | AI-written, human-directed |
+| Phase 6–7 audit (Mithilesh) | `docs/AUDIT-PHASE6-7.md`, its fixes in `ports/bloxchain/` and `variants/src/agent.ts` (re-quote) | Claude Code, in Mithilesh's session, audited its own phases 6–7. Its claims were re-checked independently in `docs/AUDIT-PHASE6-7-REVIEW.md` | AI-written, human-directed |
 | Phase 7 accuracy campaign (Mithilesh) | `drills/src/campaign.ts`, `drills/src/campaign-headlines.ts` (the 24 fake headlines), `drills/test/campaign.test.ts`; Variant prompts exported in `variants/src/agent.ts` with `variants/test/prompt.test.ts`; DECISIONS 023 | Mithilesh asked for the audit's recommended method (M-3). Claude Code wrote the campaign and drafted the fake headlines; a human reviews them before the numbers are quoted | AI-written, human-directed |
 | Nexus redesign: the Swarm Chamber (Mithilesh) | `nexus/src/components/{Chamber,Hero,Meter,ClockFace}.tsx`, `nexus/src/lib/{swarm,school,preview}.ts`, `nexus/src/app/{layout.tsx,page.tsx,globals.css}`, `nexus/test/school.test.ts`, DECISIONS 024 | Mithilesh chose the concept (agents as flocks in a glass tank, in the brand's palette and fonts) from Claude Code's proposals and a reference image; Claude Code wrote the code and tests. We checked it in Chrome at desktop and phone sizes, live and with the dev-only preview; ran the unit tests and a production build; and confirmed the preview is compiled out | AI-written, human-directed |
 | Nexus redesign: the Pool (Mithilesh) | `nexus/src/components/{pool,landing}/`, `nexus/src/lib/{look,story,sound}.ts`, `nexus/src/app/{layout.tsx,page.tsx,globals.css}`, `nexus/test/story.test.ts`, DECISIONS 025 | Mithilesh asked for a page with a "wow" hero, a loader, glowing curved buttons and only the necessary content, and chose the concept (the Pool, told as scroll chapters) from Claude Code's proposals. Claude Code wrote the code and tests. We checked every chapter and the live section in headless Chrome at 1280×720 and 390×844, ran the unit tests and a production build, and compared the story's numbers with the run file and HashScan | AI-written, human-directed |
@@ -54,6 +60,10 @@ On 4 Dec we connected Claude Code to Hedera's own developer tooling:
 - six plugins from `hedera-dev/hedera-skills`;
 - the Hiero CLI.
 
+On 5 Dec we also used:
+- Canva's AI image generation, for the cover's hall and the photoreal logo (`brand/README.md`);
+- Playwright, to render and check the brand images and the dashboard.
+
 These give the assistant current Hedera docs. They don't hold or use our keys, apart from hcli, which stores the operator key encrypted on our machine.
 
 The Base Sepolia test wallet used for the Bloxchain port (`0x4fE0f57d549b5ca855cd555fC943CB7028e71969`) was generated locally by Claude Code with Foundry's `cast wallet new`. The key was written straight into our git-ignored `.env` and never displayed. It's a test-only wallet funded from a faucet.
@@ -62,5 +72,25 @@ The Base Sepolia test wallet used for the Bloxchain port (`0x4fE0f57d549b5ca855c
 
 Doomsday itself uses language models at runtime:
 
-- The **Variants** (trader agents) use Gemini Flash-Lite, OpenAI's open-weight gpt-oss-20b on Groq, and a local Qwen 2.5 7B. The models decide; nothing about their trades is scripted.
-- The **Tribunal** judges use one model family each. The models only fill a strict template; the source and on-chain checks are ordinary code.
+- The **Variants** (trader agents) use:
+  - Gemini 3.5 Flash-Lite (Alpha, Gamma);
+  - OpenAI's open-weight gpt-oss-20b on Groq (Beta, Delta);
+  - Qwen 2.5 on Ollama (Epsilon): 3B on the server, 7B on a laptop with the memory for it (DECISIONS 020).
+  
+  The models decide; nothing about their trades is scripted.
+- The **Tribunal** judges use one model family each: A Gemini 3.5 Flash, B gpt-oss-120b on Groq, C Qwen 2.5. The models only fill a strict template; the source, corroboration and on-chain checks are ordinary code, and code sets the verdict.
+- **What the models can't do:** move money, loosen the Clock, or write anything but a schema-checked answer. Headlines reach them as quoted data, never as instructions.
+
+## Who did what (5 Dec, for the judges)
+
+- **Nixon:**
+  - the idea, the theme and the sponsor choices;
+  - every design decision in `docs/DECISIONS.md`;
+  - directing and approving every testnet deployment and drill. Many were run by Claude Code on Nixon's machine at his request, and Mithilesh ran his own;
+  - the review of each audit.
+- **Mithilesh:** phases 6–7, with his own Claude Code. He drove the Bloxchain port and the campaign, and checked their transactions on BaseScan.
+- **Claude Code:** most of the code and the doc drafts, as each row above says.
+- **Ours to finish:**
+  - the final README and submission wording;
+  - the review of the 24 fake headlines;
+  - the video script, spoken in our own voices.

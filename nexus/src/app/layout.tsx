@@ -10,7 +10,12 @@ const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], sub
 const stencil = Big_Shoulders_Stencil({ weight: ["700", "900"], subsets: ["latin"], variable: "--font-stencil", display: "swap" });
 const mono = JetBrains_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
+// Link previews need absolute image URLs. Vercel sets its production domain at build time; a local
+// build points at the dev server.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: "Doomsday · the circuit breaker for AI stampedes",
   description: "When a herd of AI trading agents rushes the same headline, Doomsday freezes the pool on-chain on Hedera, then three AI judges check the story.",
 };

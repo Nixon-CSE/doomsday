@@ -29,6 +29,34 @@ Setup came first: the pool at 1:1 with 100k a side, full range, and 1,000 of eac
 
 From Midnight on Hedera to the suspension on Base Sepolia took about 5 s (a 15 s poll, then one batch). What it doesn't prove: the whitelist doesn't bound the amount or the recipient (DECISIONS 022). The screen recording of these steps is still to do, for the video.
 
+## Mirage drill after the re-quote fix (Sat 5 Dec, 15:01–15:28 IST, 09:31–09:58 UTC)
+
+Run with `npm run drill:mirage -- 1 --to-dawn` against the live server, the first since the phase 6–7 fixes went live. The record is `drills/runs/mirage-2026-12-05T09-31-54-535Z.json`. The fake headline: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen".
+
+| t | What happened | Tx |
+|---|---|---|
+| +15 s | Four agents decide to sell: Delta and Beta (gpt-oss-20b), Gamma and Alpha (gemini-3.5-flash-lite) | Chronicle |
+| +19 s | Delta's sell settles at Dawn | [`0xa7a0…4143`](https://hashscan.io/testnet/transaction/0xa7a0480d0168e0cd9d844e150cf134f539e44de9ce12cbc053b8cf2b188f4143) |
+| +25 s | Gamma, Beta and Alpha are refused `Too little received`: same round, stale quotes (the phase 6–7 audit's H-2) | [Gamma](https://hashscan.io/testnet/transaction/0x735f7369f7f1c8d1fe86b9ee2a1855523bd5a2038eab959ccbdc7443509160da), [Beta](https://hashscan.io/testnet/transaction/0x69533a31f731bfc1515af308c739556900977c8a686d350f3d3941f3980829d1), [Alpha](https://hashscan.io/testnet/transaction/0x812d8ab2e5f4de740a4e17af43639c2a244b1254b6a219b3cd9b325b0d341f38) |
+| +73 s | **The re-quote fix at work:** Gamma re-quotes and settles. Alpha's re-quote reaches the Clock as the third report: the herd (3 agents, 54%) trips and the Clock strikes **Midnight**. Alpha's own sell is held | [Gamma](https://hashscan.io/testnet/transaction/0xa419e853a7f5cc33860f24874b90b15752079bdbea542984c8ff6ad8f4a99a14), [trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb) |
+| +74 s | Beta's re-quote is refused `Sealed` (Midnight) | [`0x387e…202e`](https://hashscan.io/testnet/transaction/0x387efea552a60de72fb2ae10ab6c5aa527af23d28d56bc0d9f5f26406f98202e) |
+| +86 s | Judge A votes Mirage | [`0xc386…d625`](https://hashscan.io/testnet/transaction/0xc386ffd4b777aa859823db23a3b443a4a805d696247a5f775010eb398f5bd625) |
+| +94 s | Judge B votes Mirage: **verdict Mirage**, applied | [`0x6748…b7d1`](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1) |
+| +105 s | Judge C votes Mirage (all three judges) | [`0xdc8a…5d03`](https://hashscan.io/testnet/transaction/0xdc8aa44c1242b5540130315ca27ae75aaf0022867794fc5cf219db8b74465d03) |
+| +2 min to +22 min | Beta tries to buy the dip and is refused at Midnight, Eclipse and Dusk | [Midnight](https://hashscan.io/testnet/transaction/0xbd2487aa4d238658ef3c09e18c3045cf568c510ad29985d6360c070fd83aa551), [Eclipse](https://hashscan.io/testnet/transaction/0x500a7a47d83a71fca4863c5bbfff6db6ae9454d9ce42dcd5363a259f7ec9d37c), [Dusk](https://hashscan.io/testnet/transaction/0x4b85eac40b89bb41287d8182fd9dd4ceb21deed6d058cb2cb4270840c8e08951) |
+| +26 min | Back at Dawn | |
+
+**What the run shows:**
+- **The re-quote fix works.** In the 05:19 run, the same stale-quote refusals cost the herd and the Clock didn't trip. This time two agents re-quoted, and the herd reached the Meter.
+- **Only 2 sells settled, both at Dawn.** None settled after Midnight.
+- **Epsilon** (qwen2.5:3b) also decided to sell, but its vault held no HBAR to sell.
+- **The Base Sepolia watcher was offline.**
+  - Mithilesh reports that the laptop running it lost its connection from 09:31 to 10:03 UTC.
+  - The broadcaster sent nothing during this Midnight, then caught up at [10:02:58 UTC](https://sepolia.basescan.org/tx/0x98060498e0f590f42c28550d9c29ad12a756317861343bec9c23810dc15ec096).
+  - So the Bloxchain agent kept its grant through this halt: the phase 6–7 audit's H-1 in practice.
+  - The Base side of this run is not proven.
+- **This used the Clock's last restriction** in its rolling 24 hours.
+
 ## Hedera testnet v2, on our own drill pool (Fri 4 Dec 2026, ~20:45 IST, H22) — current
 
 The redeploy in PHASES 2.8 and 5.4. It carries three contract fixes: `sync()` (2.8a), a per-token Exit Hatch (2.8b) and vote counts in `votesFor` (2.8c). It runs on a SaucerSwap V2 pool of our own. The addresses are in `contracts/deployments/hedera-testnet.json`; the pool and its token are in `contracts/deployments/drill-pool.json`.
@@ -144,7 +172,29 @@ One Azure VM runs Herald, the Tribunal, the Variants and the keeper around the c
 - A paid read from another machine over the public HTTPS address settled on Hedera ([`0.0.7162784@1796411829.976900664`](https://hashscan.io/testnet/transaction/0.0.7162784%401796411829.976900664)).
 - `qwen2.5:3b` on the VM's CPU takes about 30 s on its first call while the model loads, then about 2 s. Both are inside the Clock's 180 s window.
 
+**Redeployed Sat 5 Dec, 06:20 UTC, at `6e733a2`**, so the phase 6–7 re-quote fix is live. The first real news after it reached all five agents. Each paid Herald over x402 and recorded its decision on Chronicle (#399–403). The details and links are in `docs/AUDIT-INTEGRATIONS.md`.
+
 **The first setup run stopped at the model download.** Ollama's installer had only just started the service. The script now waits for Ollama to answer, and the second run finished cleanly.
+
+### Nexus, hosted (Sat 5 Dec, ~19:50 IST)
+
+The dashboard is live at **https://doomsday-nexus.vercel.app**:
+- Vercel project `doomsday-nexus`, linked to `Nixon-CSE/doomsday`, so every push to `main` redeploys it. Settings are in `nexus/README.md`.
+- The first production build, from commit `218fd89`, was ready in 25 s.
+- Checked logged out: the production domain answers 200 and carries the v2 Clock's address. The per-deployment URLs redirect to a Vercel login, which is the standard protection we chose.
+- In a browser on the live domain, the page read Dawn, the three judges' rulings on Incursion #5 and 24 feed rows from the mirror node, with no console errors.
+
+**Vaults topped up for the next recorded drill (`npm run live-check -- fund`, 19:52 IST).** After the day's drills, two vaults held no HBAR, so a recorded herd couldn't have formed. Each vault now holds at least 15 WHBAR and 2 DUSD, re-synced with the Clock: 15.47 DUSD of bound value. The record is `contracts/deployments/live-check-1796480552982.json`. Transfers:
+- Gamma, 15 WHBAR ([`0xaf7d…e5ab`](https://hashscan.io/testnet/transaction/0xaf7ddfb36a2820ab93edc1bec1d7e2ff2bcd3032f74d5aff7ef84945a6b9e5ab));
+- Delta, 10.54 WHBAR ([`0x5c6f…2f5f`](https://hashscan.io/testnet/transaction/0x5c6f515fd2888a1a6ce616661f98a159b64332c73acc2bcc37de951f312e2f5f));
+- Epsilon, 15 WHBAR ([`0x10c9…b4a9`](https://hashscan.io/testnet/transaction/0x10c9ec94e4e3b87372dc48366a1a6a0570b9f69325ed289d12f2519e5868b4a9)).
+
+**The drill pool's price is $0.0180, not the mainnet price.** The day's drills sold into it. We left it there, for three reasons:
+- moving it back would take several sub-40% steps, each triggering every agent's price rule;
+- the Tribunal's checks read mainnet, not this pool;
+- the dashboard labels it "on the drill pool".
+
+**When the next Mirage extension is available.** Only Mirage extensions spend the Clock's budget of 3 per rolling 24 h; herd and price halts don't. Today's three were at Dec 4 15:46 and 17:12, and Dec 5 09:33 UTC, so one frees at **15:46 UTC (21:16 IST) on Dec 5**. Until then, a herd still trips Midnight and the judges still vote, but the verdict can't extend the halt.
 
 ### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)
 
