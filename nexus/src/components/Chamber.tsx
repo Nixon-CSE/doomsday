@@ -156,7 +156,7 @@ function mount(el: HTMLDivElement, live: Live): () => void {
         void main() {
           float core = exp(-pow((vUv.x - 0.5) * 38.0, 2.0));
           float sheet = exp(-pow((vUv.x - 0.5) * 6.0, 2.0)) * 0.12;
-          float fade = smoothstep(0.18, 0.4, vUv.y) * smoothstep(0.86, 0.64, vUv.y);
+          float fade = smoothstep(0.18, 0.4, vUv.y) * smoothstep(0.76, 0.56, vUv.y);
           float shimmer = 0.85 + 0.15 * sin(vUv.y * 40.0 + uTime * 2.0);
           gl_FragColor = vec4(vec3(1.0, 0.78, 0.38) * (core * 2.2 + sheet) * shimmer * fade * uOn, 1.0);
         }`,
