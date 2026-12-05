@@ -1,0 +1,16 @@
+[Unit]
+Description=Doomsday Dawn attester: signs short-lived "Clock is at Dawn" proofs for ClockGatedSwap
+After=network-online.target 
+Wants=network-online.target
+
+[Service]
+User=doomsday
+WorkingDirectory=/opt/doomsday
+ExecStart=/usr/bin/npm run -s attester
+Environment=NODE_ENV=production
+Environment=ATTESTER_PORT=4031
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -13,7 +13,7 @@ set -euo pipefail
 REPO=https://github.com/Nixon-CSE/doomsday.git
 APP=/opt/doomsday
 RUNAS=doomsday
-SERVICES=(herald tribunal variants keeper)
+SERVICES=(herald tribunal variants keeper attester)
 
 log() { printf '\n== %s\n' "$*"; }
 
@@ -90,10 +90,11 @@ for s in "${SERVICES[@]}"; do install -m 644 "$APP/deploy/systemd/doomsday-$s.se
 systemctl daemon-reload
 for s in "${SERVICES[@]}"; do systemctl enable "doomsday-$s" >/dev/null; systemctl restart "doomsday-$s"; done
 
-log "HTTPS: https://$DOMAIN -> Herald"
-printf '%s {\n\treverse_proxy localhost:4021\n}\n' "$DOMAIN" > /etc/caddy/Caddyfile
+log "HTTPS: https://$DOMAIN -> Herald, and /dawn -> the Dawn attester"
+printf '%s {\n\thandle /dawn {\n\t\treverse_proxy localhost:4031\n\t}\n\thandle {\n\t\treverse_proxy localhost:4021\n\t}\n}\n' "$DOMAIN" > /etc/caddy/Caddyfile
 systemctl reload caddy || systemctl restart caddy
 
 log "done"
 systemctl --no-pager --lines=0 status "${SERVICES[@]/#/doomsday-}" | grep -E '●|Active:'
 echo "Herald: https://$DOMAIN/health"
+echo "Dawn attester: https://$DOMAIN/dawn"

@@ -37,6 +37,7 @@
     "drill:spike": "tsx drills/src/spike.ts",
     "campaign": "tsx drills/src/campaign.ts",
     "port": "tsx ports/bloxchain/src/port.ts",
+    "attester": "tsx ports/bloxchain/src/attester.ts",
     "doctor": "bash scripts/doctor.sh"
   },
   "devDependencies": {

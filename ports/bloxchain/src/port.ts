@@ -1,12 +1,14 @@
 /**
  * PHASES 6.1: one Clock on Hedera, an agent on Base Sepolia whose own Bloxchain account stops it.
  *
- *   npx tsx ports/bloxchain/src/port.ts setup      # tokens, pool, CappedSwap; per account: whitelist, agent role
+ *   npm run attester                               # Dawn proofs (swaps need it running; DECISIONS 029)
+ *   npx tsx ports/bloxchain/src/port.ts setup      # tokens, pool, ClockGatedSwap; per account: whitelist, agent role
  *   npx tsx ports/bloxchain/src/port.ts fleet-add  # mint one more account with its own agent, then setup
- *   npx tsx ports/bloxchain/src/port.ts swap [n]   # account n's agent swaps through CappedSwap (default 1)
+ *   npx tsx ports/bloxchain/src/port.ts swap [n]   # account n's agent swaps through ClockGatedSwap (default 1)
  *   npx tsx ports/bloxchain/src/port.ts stray [n]  # ... calls a contract that isn't whitelisted
  *   npx tsx ports/bloxchain/src/port.ts overcap [n]  # ... asks CappedSwap for more than one swap's cap
  *   npx tsx ports/bloxchain/src/port.ts router [n] # ... calls the Uniswap router directly
+ *   npx tsx ports/bloxchain/src/port.ts forged [n] # ... swaps with a Dawn proof it signed itself
  *   npx tsx ports/bloxchain/src/port.ts watch      # Hedera Clock → suspend every account at Midnight, restore at Dawn
  *   npx tsx ports/bloxchain/src/port.ts demo       # every "done when" step, saved to ports/bloxchain/runs/
  *
@@ -59,7 +61,8 @@ import {
   APPROVE_SIGNATURE,
   AGENT_ROLE_NAME,
   CAPPED,
-  CAPPED_SIGNATURE,
+  GATED,
+  GATED_SIGNATURE,
   POOL_FEE,
   ROLES,
   SWAP,
@@ -69,11 +72,11 @@ import {
   agentKeyName,
   basescan,
   broadcaster,
-  cappedSwapAbi,
+  gatedSwapAbi,
   chain,
   client,
   definitions,
-  ensureAgentKey,
+  ensureRoleKey,
   env,
   erc20,
   execute,
@@ -89,6 +92,7 @@ import {
   roleBatch,
   signMeta,
 } from "./blox.ts";
+import { type DawnProof, dawnProofSchema, signDawn } from "./dawn.ts";
 import { type ClockState, UNREADABLE_AFTER, alreadyDone, clockState, grantAction, nextFailedReads } from "./rule.ts";
 import { takeLock } from "./safety.ts";
 
@@ -108,9 +112,13 @@ interface Deployment {
   uniswap: typeof UNISWAP;
   tokens?: { risk: Address; usd: Address };
   pool?: Address;
+  /** Retired by ClockGatedSwap; setup removes it from any account that still allows it. */
   cappedSwap?: Address;
   caps?: { perSwap: string; perWindow: string; windowSeconds: number };
-  /** Accounts beyond the first, on the same Clock, CappedSwap, owner and broadcaster. */
+  gatedSwap?: Address;
+  /** The only key whose Dawn proofs ClockGatedSwap accepts. */
+  attester?: Address;
+  /** Accounts beyond the first, on the same Clock, ClockGatedSwap, owner and broadcaster. */
   fleet?: FleetEntry[];
   txs: Record<string, string>;
 }
@@ -149,8 +157,8 @@ const POOL_SIDE = parseEther("100000"); // liquidity per side; 1:1 opening price
 const ACCOUNT_FLOAT = parseEther("1000"); // what the agent's account trades with
 const TRADE = parseEther("10"); // one agent swap, ~0.01% of the pool, so slippage stays tiny
 const BROADCASTER_FLOAT = parseEther("0.0003"); // ~50M gas at Base Sepolia's 0.006 gwei
-// CappedSwap's limits: 2.5x a normal trade per swap, 10 trades' worth per hour. A stolen agent key
-// can then move at most 100 of the account's 1,000-a-side float per hour, and only into the pool.
+// The swap's limits (CappedSwap's, kept by ClockGatedSwap): 2.5x a normal trade per swap, 10 trades'
+// worth per hour. A stolen agent key can move at most 100 of the 1,000-a-side float per hour, only into the pool.
 const CAPS = { perSwap: parseEther("25"), perWindow: parseEther("100"), windowSeconds: 3600 };
 const OVER_CAP = parseEther("50"); // the demo's over-cap request
 
@@ -245,25 +253,35 @@ function artifactOf(name: string): { abi: Abi; bytecode: { object: Hex } } {
   return { abi: artifact.abi, bytecode: artifact.bytecode };
 }
 
-/** CappedSwap for this pool (contracts/src/port): no owner, holds nothing, so the owner EOA just deploys it. */
-async function deployCappedSwap(d: Deployment, tokens: { risk: Address; usd: Address }): Promise<Address> {
-  if (d.cappedSwap) return d.cappedSwap;
-  const { abi, bytecode } = artifactOf("CappedSwap");
+/**
+ * ClockGatedSwap for this pool (contracts/src/port): no owner, holds nothing, so the owner EOA just
+ * deploys it. It trusts one attester, whose key is generated here and kept in .env.accounts.
+ */
+async function deployGatedSwap(d: Deployment, tokens: { risk: Address; usd: Address }): Promise<Address> {
+  if (d.gatedSwap) return d.gatedSwap;
+  const attester = privateKeyToAccount(ensureRoleKey("DAWN_ATTESTER_PRIVATE_KEY", d.attester, "attester")).address;
+  const { abi, bytecode } = artifactOf("ClockGatedSwap");
   const hash = await ownerWallet.deployContract({
     abi,
     bytecode: bytecode.object,
-    args: [UNISWAP.router, tokens.risk, tokens.usd, POOL_FEE, CAPS.perSwap, CAPS.perWindow, BigInt(CAPS.windowSeconds)],
+    args: [UNISWAP.router, tokens.risk, tokens.usd, POOL_FEE, CAPS.perSwap, CAPS.perWindow, BigInt(CAPS.windowSeconds), attester],
     account: owner,
     chain,
   });
   const receipt = await client.waitForTransactionReceipt({ hash });
-  if (receipt.status !== "success" || !receipt.contractAddress) throw new Error(`CappedSwap deploy failed: ${basescan(hash)}`);
-  d.cappedSwap = receipt.contractAddress;
+  if (receipt.status !== "success" || !receipt.contractAddress) throw new Error(`ClockGatedSwap deploy failed: ${basescan(hash)}`);
+  d.gatedSwap = receipt.contractAddress;
+  d.attester = attester;
   d.caps = { perSwap: formatUnits(CAPS.perSwap, 18), perWindow: formatUnits(CAPS.perWindow, 18), windowSeconds: CAPS.windowSeconds };
-  d.txs["deploy CappedSwap"] = basescan(hash);
+  d.txs["deploy ClockGatedSwap"] = basescan(hash);
   saveDeployment(d);
-  log.info("CappedSwap deployed", { address: d.cappedSwap, tx: basescan(hash) });
-  return d.cappedSwap;
+  log.info("ClockGatedSwap deployed", { address: d.gatedSwap, attester, tx: basescan(hash) });
+  return d.gatedSwap;
+}
+
+/** Swap paths the agent once had, each a (function, target) to take off every account. */
+function retiredSwaps(d: Deployment): [Hex, Address, string][] {
+  return [[SWAP.selector, UNISWAP.router, "the router"], ...(d.cappedSwap ? ([[CAPPED.selector, d.cappedSwap, "CappedSwap"]] as [Hex, Address, string][]) : [])];
 }
 
 async function fundAccount(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }): Promise<void> {
@@ -307,20 +325,20 @@ const listedFor = (m: Member, selector: Hex) => m.guard.getFunctionWhitelistTarg
 const listedIn = (targets: readonly Address[], target: Address) => targets.some((t) => t.toLowerCase() === target.toLowerCase());
 
 /**
- * The account may call CappedSwap's swap and the two tokens' approve, nothing else. Accounts set up
- * before review R-3 also had the router's exactInputSingle whitelisted; that target comes off.
+ * The account may call ClockGatedSwap's swap and the two tokens' approve, nothing else. Older swap
+ * paths (the router's own swap, then CappedSwap) come off any account that still allows them.
  */
-async function configureGuard(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
+async function configureGuard(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, gatedSwap: Address): Promise<void> {
   const actions: GuardConfigAction[] = [];
   const done: string[] = [];
   const both = [TxAction.SIGN_META_REQUEST_AND_APPROVE, TxAction.EXECUTE_META_REQUEST_AND_APPROVE];
-  for (const [sig, fn] of [[CAPPED_SIGNATURE, CAPPED], [APPROVE_SIGNATURE, APPROVE]] as const) {
+  for (const [sig, fn] of [[GATED_SIGNATURE, GATED], [APPROVE_SIGNATURE, APPROVE]] as const) {
     if (await schemaExists(m, fn.selector)) continue;
     actions.push({ actionType: GuardConfigActionType.REGISTER_FUNCTION, data: encodeRegisterFunction(client, definitions.guard, sig, fn.operation, both) });
     done.push(`register ${fn.operation}`);
   }
   const wanted: [Hex, Address, string][] = [
-    [CAPPED.selector, cappedSwap, "CappedSwap"],
+    [GATED.selector, gatedSwap, "ClockGatedSwap"],
     [APPROVE.selector, tokens.risk, "dRISK"],
     [APPROVE.selector, tokens.usd, "dUSD"],
   ];
@@ -329,9 +347,10 @@ async function configureGuard(d: Deployment, m: Member, tokens: { risk: Address;
     actions.push({ actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(client, definitions.guard, selector, target) });
     done.push(`whitelist ${name}`);
   }
-  if (listedIn(await listedFor(m, SWAP.selector), UNISWAP.router)) {
-    actions.push({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(client, definitions.guard, SWAP.selector, UNISWAP.router) });
-    done.push("unlist the router");
+  for (const [selector, target, name] of retiredSwaps(d)) {
+    if (!listedIn(await listedFor(m, selector), target)) continue;
+    actions.push({ actionType: GuardConfigActionType.REMOVE_TARGET_FROM_WHITELIST, data: encodeRemoveTargetFromWhitelist(client, definitions.guard, selector, target) });
+    done.push(`unlist ${name}`);
   }
   if (actions.length === 0) return log.info("guard already configured", { account: m.name });
   const tx = await guardBatch(m, actions);
@@ -356,7 +375,7 @@ const ungrant = (role: Hex, selector: Hex): RoleConfigAction => ({
 });
 
 /**
- * The agent may sign a CappedSwap swap, and the broadcaster may submit it. The agent's own grant is
+ * The agent may sign a ClockGatedSwap swap, and the broadcaster may submit it. The agent's own grant is
  * the one the watcher withdraws at Midnight, so setup adds it only while the Clock is at Dawn: run
  * at Midnight, setup leaves the agent halted and the watcher restores it at the next Dawn.
  */
@@ -384,11 +403,11 @@ async function configureRoles(d: Deployment, m: Member, dawn: boolean): Promise<
   // A meta-tx signer needs the action on both the execution selector and the handler it goes through
   // (EngineBlox._verifyMetaTxCommon), else SignerNotAuthorized. The owner holds the handler built in.
   type Grant = [string, Hex, Hex, TxAction];
-  const agentSwap: Grant[] = dawn ? [["agent signs capped swap", ROLES.agent, CAPPED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE]] : [];
+  const agentSwap: Grant[] = dawn ? [["agent signs gated swap", ROLES.agent, GATED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE]] : [];
   const grants: Grant[] = [
     ["agent signs executions", ROLES.agent, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, TxAction.SIGN_META_REQUEST_AND_APPROVE],
     ...agentSwap,
-    ["broadcaster submits capped swap", ROLES.broadcaster, CAPPED.selector, TxAction.EXECUTE_META_REQUEST_AND_APPROVE],
+    ["broadcaster submits gated swap", ROLES.broadcaster, GATED.selector, TxAction.EXECUTE_META_REQUEST_AND_APPROVE],
     ["owner signs approve", ROLES.owner, APPROVE.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE],
     ["broadcaster submits approve", ROLES.broadcaster, APPROVE.selector, TxAction.EXECUTE_META_REQUEST_AND_APPROVE],
   ];
@@ -399,11 +418,13 @@ async function configureRoles(d: Deployment, m: Member, dawn: boolean): Promise<
     actions.push(await grantOf(m, role, selector, action));
     done.push(name);
   }
-  // Before review R-3 the agent signed, and the broadcaster submitted, the router's swap directly.
-  for (const [name, role] of [["agent", ROLES.agent], ["broadcaster", ROLES.broadcaster]] as const) {
-    if (!(await holds(role, SWAP.selector))) continue;
-    actions.push(ungrant(role, SWAP.selector));
-    done.push(`remove ${name}'s router swap`);
+  // Grants on the retired swap paths (the router's own swap, then CappedSwap's) come off.
+  for (const [fn, selector] of [["router swap", SWAP.selector], ["CappedSwap swap", CAPPED.selector]] as const) {
+    for (const [name, role] of [["agent", ROLES.agent], ["broadcaster", ROLES.broadcaster]] as const) {
+      if (!(await holds(role, selector))) continue;
+      actions.push(ungrant(role, selector));
+      done.push(`remove ${name}'s ${fn}`);
+    }
   }
   if (actions.length === 0) return log.info("roles already configured", { account: m.name });
   const tx = await roleBatch(m, actions);
@@ -429,29 +450,31 @@ async function accountApproves(d: Deployment, m: Member, label: string, token: A
 }
 
 /**
- * The account approves CappedSwap once per token. That allowance is safe unbounded: CappedSwap only
- * ever pulls from its caller, so only the account's own governed call can spend it. Any allowance
- * left on the router from before review R-3 goes to zero.
+ * The account approves ClockGatedSwap once per token. That allowance is safe unbounded: it only ever
+ * pulls from its caller, so only the account's own governed call can spend it. Allowances left on a
+ * retired swap path go to zero.
  */
-async function approveCappedSwap(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, cappedSwap: Address): Promise<void> {
+async function approveGatedSwap(d: Deployment, m: Member, tokens: { risk: Address; usd: Address }, gatedSwap: Address): Promise<void> {
   for (const [symbol, token] of [["dRISK", tokens.risk], ["dUSD", tokens.usd]] as const) {
     const allowance = (spender: Address) => client.readContract({ address: token, abi: erc20, functionName: "allowance", args: [m.account, spender] });
-    if ((await allowance(cappedSwap)) <= ACCOUNT_FLOAT) await accountApproves(d, m, `account approves CappedSwap for ${symbol}`, token, cappedSwap, maxUint256);
-    if ((await allowance(UNISWAP.router)) > 0n) await accountApproves(d, m, `account revokes the router's ${symbol} allowance`, token, UNISWAP.router, 0n);
+    if ((await allowance(gatedSwap)) <= ACCOUNT_FLOAT) await accountApproves(d, m, `account approves ClockGatedSwap for ${symbol}`, token, gatedSwap, maxUint256);
+    for (const [, spender, name] of retiredSwaps(d)) {
+      if ((await allowance(spender)) > 0n) await accountApproves(d, m, `account revokes ${name}'s ${symbol} allowance`, token, spender, 0n);
+    }
   }
 }
 
-async function assertSwapFlowOpen(m: Member, cappedSwap: Address): Promise<void> {
+async function assertSwapFlowOpen(m: Member, gatedSwap: Address): Promise<void> {
   const readiness = await flowReadiness(m.guard, {
-    selector: CAPPED.selector,
-    targets: [cappedSwap],
+    selector: GATED.selector,
+    targets: [gatedSwap],
     roles: [
       { role: ROLES.agent, actions: [TxAction.SIGN_META_REQUEST_AND_APPROVE] },
       { role: ROLES.broadcaster, actions: [TxAction.EXECUTE_META_REQUEST_AND_APPROVE] },
     ],
   });
   if (!readiness.open) throw new Error(formatFlowReadiness(readiness));
-  log.info("capped swap flow open", { account: m.name, cappedSwap });
+  log.info("gated swap flow open", { account: m.name, gatedSwap });
 }
 
 // ---- The fleet: more accounts on the same Clock ----
@@ -469,7 +492,7 @@ const factory = () => new BasicFactory(client, ownerWallet, MINT.factory, chain,
 async function addFleetAccount(d: Deployment): Promise<void> {
   const index = 1 + (d.fleet?.length ?? 0);
   const name = `account ${index + 1}`;
-  const agentKey = ensureAgentKey(agentKeyName(index), undefined);
+  const agentKey = ensureRoleKey(agentKeyName(index), undefined);
   const account = BasicFactory.computeCloneAddress(MINT.factory, MINT.implementation, { deployer: owner.address, initialOwner: owner.address, index: BigInt(index) });
   const f = factory();
   if (!(await f.isClone(account))) {
@@ -500,38 +523,56 @@ async function setup(): Promise<void> {
   saveDeployment(d);
   const tokens = await deployTokens(d);
   await ensurePool(d, tokens);
-  const cappedSwap = await deployCappedSwap(d, tokens);
+  const gatedSwap = await deployGatedSwap(d, tokens);
   await fundBroadcaster(d);
   const dawn = (await readClock()) === "Dawn";
   for (const m of fleet()) {
     await fundAccount(d, m, tokens);
-    await configureGuard(d, m, tokens, cappedSwap);
+    await configureGuard(d, m, tokens, gatedSwap);
     await configureRoles(d, m, dawn);
-    await approveCappedSwap(d, m, tokens, cappedSwap);
-    if (dawn) await assertSwapFlowOpen(m, cappedSwap);
+    await approveGatedSwap(d, m, tokens, gatedSwap);
+    if (dawn) await assertSwapFlowOpen(m, gatedSwap);
   }
   if (!dawn) log.info("Clock is not at Dawn: the agents stay halted until the watcher sees Dawn");
 }
 
 // ---- The agent's moves ----
 
-function deploymentOrThrow(): { tokens: { risk: Address; usd: Address }; pool: Address; cappedSwap: Address } {
-  const { tokens, pool, cappedSwap } = readDeployment();
-  if (!tokens || !pool || !cappedSwap) throw new Error("run setup first");
-  return { tokens, pool, cappedSwap };
+function deploymentOrThrow(): { tokens: { risk: Address; usd: Address }; pool: Address; gatedSwap: Address } {
+  const { tokens, pool, gatedSwap } = readDeployment();
+  if (!tokens || !pool || !gatedSwap) throw new Error("run setup first");
+  return { tokens, pool, gatedSwap };
 }
 
-type Move = "swap" | "stray" | "overcap" | "router";
+/** The attester's answer: a live Dawn proof, or why there's none (its Clock state, or that it's unreachable). */
+async function fetchDawn(): Promise<{ proof: DawnProof } | { refused: string }> {
+  const res = await fetch(new URL("/dawn", env.DAWN_ATTESTER_URL), { signal: AbortSignal.timeout(5_000) }).catch((err: unknown) => err);
+  if (!(res instanceof Response)) return { refused: `attester unreachable at ${env.DAWN_ATTESTER_URL}` };
+  const body: unknown = await res.json().catch(() => undefined);
+  if (res.status !== 200) return { refused: `attester says ${(body as { clock?: string } | undefined)?.clock ?? res.status}` };
+  const proof = dawnProofSchema.safeParse(body);
+  return proof.success ? { proof: proof.data } : { refused: "attester sent a malformed proof" };
+}
+
+async function dawnProofOrThrow(): Promise<DawnProof> {
+  const got = await fetchDawn();
+  if ("refused" in got) throw new Error(`no Dawn proof: ${got.refused}`);
+  return got.proof;
+}
+
+type Move = "swap" | "stray" | "overcap" | "router" | "forged";
 
 /**
- * The agent signs one move through its account. "swap" is the allowed one: TRADE through CappedSwap,
- * from the side the account holds more of, so repeated runs don't drain one side. The others are the
- * refusals the demo shows: the same call to a contract that isn't whitelisted ("stray"), more than
- * one swap's cap ("overcap"), and the router's own swap, which the agent no longer holds ("router").
+ * The agent signs one move through its account. "swap" is the allowed one: TRADE through
+ * ClockGatedSwap with the attester's Dawn proof, from the side the account holds more of, so repeated
+ * runs don't drain one side. The others are the refusals the demo shows: the same call to a contract
+ * that isn't whitelisted ("stray"), more than one swap's cap ("overcap"), the router's own swap, which
+ * the agent no longer holds ("router"), and a Dawn proof the agent signed itself ("forged").
+ * `proof` overrides the one fetched from the attester (the demo's stale proof at Midnight).
  */
-async function agentMove(m: Member, move: Move = "swap") {
+async function agentMove(m: Member, move: Move = "swap", proof?: DawnProof) {
   const { account } = m;
-  const { tokens, pool, cappedSwap } = deploymentOrThrow();
+  const { tokens, pool, gatedSwap } = deploymentOrThrow();
   const [risk, usd] = await Promise.all(
     [tokens.risk, tokens.usd].map((t) => client.readContract({ address: t, abi: erc20, functionName: "balanceOf", args: [account] })),
   );
@@ -544,37 +585,56 @@ async function agentMove(m: Member, move: Move = "swap") {
   const Q192 = 2n ** 192n;
   const spotOut = zeroForOne ? (amountIn * sqrtPriceX96 * sqrtPriceX96) / Q192 : (amountIn * Q192) / (sqrtPriceX96 * sqrtPriceX96);
   const minOut = (spotOut * 98n) / 100n;
-  const call =
-    move === "router"
-      ? {
-          target: UNISWAP.router,
-          operationType: opType(SWAP.operation),
-          executionSelector: SWAP.selector,
-          executionParams: encodeAbiParameters(parseAbiParameters("(address, address, uint24, address, uint256, uint256, uint160)"), [
-            [tokenIn, tokenOut, POOL_FEE, account, amountIn, minOut, 0n],
-          ]),
-        }
-      : {
-          target: move === "stray" ? UNISWAP.positions : cappedSwap,
-          operationType: opType(CAPPED.operation),
-          executionSelector: CAPPED.selector,
-          executionParams: encodeAbiParameters(parseAbiParameters("address, uint256, uint256"), [tokenIn, amountIn, minOut]),
-        };
+  let dawn: DawnProof | undefined;
+  if (move !== "router") {
+    dawn = proof ?? (move === "forged" ? await signDawn(m.agent, gatedSwap, Math.floor(Date.now() / 1000)) : await dawnProofOrThrow());
+  }
+  const call = !dawn
+    ? {
+        target: UNISWAP.router,
+        operationType: opType(SWAP.operation),
+        executionSelector: SWAP.selector,
+        executionParams: encodeAbiParameters(parseAbiParameters("(address, address, uint24, address, uint256, uint256, uint160)"), [
+          [tokenIn, tokenOut, POOL_FEE, account, amountIn, minOut, 0n],
+        ]),
+      }
+    : {
+        target: move === "stray" ? UNISWAP.positions : gatedSwap,
+        operationType: opType(GATED.operation),
+        executionSelector: GATED.selector,
+        executionParams: encodeAbiParameters(parseAbiParameters("address, uint256, uint256, uint256, bytes"), [
+          tokenIn,
+          amountIn,
+          minOut,
+          BigInt(dawn.validUntil),
+          dawn.signature,
+        ]),
+      };
   const signed = await signMeta(m, m.agent, m.agentKey, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, { ...call, gasLimit: 400_000n });
-  return { account: m.name, move, target: call.target, ...(await execute(m, signed)), tokenIn, tokenOut, amountIn: formatUnits(amountIn, 18) };
+  const out = await execute(m, signed);
+  return {
+    account: m.name,
+    move,
+    target: call.target,
+    ...out,
+    ...(dawn && { dawnProof: { validUntil: new Date(dawn.validUntil * 1000).toISOString(), signer: dawn.attester } }),
+    tokenIn,
+    tokenOut,
+    amountIn: formatUnits(amountIn, 18),
+  };
 }
 
-/** What `m`'s account has swapped in its current CappedSwap window. */
+/** What `m`'s account has swapped in its current ClockGatedSwap window. */
 async function capUse(m: Member): Promise<{ used: string; windowStart: string | null }> {
-  const [start, used] = await client.readContract({ address: deploymentOrThrow().cappedSwap, abi: cappedSwapAbi, functionName: "spent", args: [m.account] });
+  const [start, used] = await client.readContract({ address: deploymentOrThrow().gatedSwap, abi: gatedSwapAbi, functionName: "spent", args: [m.account] });
   return { used: formatUnits(used, 18), windowStart: start === 0n ? null : new Date(Number(start) * 1000).toISOString() };
 }
 
 /** Owner-signed role batch that removes or re-adds `m`'s agent's swap grant. */
 async function setGrant(m: Member, on: boolean): Promise<string> {
   const action: RoleConfigAction = on
-    ? await grantOf(m, ROLES.agent, CAPPED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
-    : ungrant(ROLES.agent, CAPPED.selector);
+    ? await grantOf(m, ROLES.agent, GATED.selector, TxAction.SIGN_META_REQUEST_AND_APPROVE)
+    : ungrant(ROLES.agent, GATED.selector);
   return basescan(await roleBatch(m, [action]));
 }
 
@@ -587,7 +647,7 @@ interface GrantStep {
 
 /** Brings one account's agent grant in line with the Clock, if the rule says it's out of line. */
 async function syncGrant(m: Member, state: ClockState | "Unreadable"): Promise<GrantStep> {
-  const granted = await holdsGrant(m, ROLES.agent, CAPPED.selector);
+  const granted = await holdsGrant(m, ROLES.agent, GATED.selector);
   const action = grantAction(state, granted);
   if (!action) return { account: m.name, granted, action };
   const done = action === "restore" ? "restored" : "suspended";
@@ -666,18 +726,20 @@ async function watch(): Promise<never> {
 async function demo(): Promise<void> {
   mkdirSync(RUNS_DIR, { recursive: true });
   const file = resolve(RUNS_DIR, `demo-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  const { cappedSwap } = deploymentOrThrow();
+  const { gatedSwap } = deploymentOrThrow();
   const members = fleet();
   const record = {
     startedAt: new Date().toISOString(),
     hederaClock: HEDERA_CLOCK,
-    cappedSwap,
+    gatedSwap,
+    attester: readDeployment().attester,
     accounts: members.map((m) => ({ name: m.name, account: m.account, agent: m.agent.address })),
     steps: [] as unknown[],
   };
   const save = (step: Record<string, unknown>) => {
     record.steps.push({ at: new Date().toISOString(), ...step });
-    writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
+    writeFileSync(file, `${JSON.stringify(record, null, 2)}
+`);
     log.info(String(step.step), step);
   };
   const until = async (want: ClockState) => {
@@ -688,10 +750,10 @@ async function demo(): Promise<void> {
   };
   const refused = (out: { settled: boolean; error?: string }, error: string) => !out.settled && out.error === error;
   /** Every account's agent tries the same swap; each result is saved as its own step. */
-  const everyAgentSwaps = async (step: string, expect: string) => {
+  const everyAgentSwaps = async (step: string, expect: string, proof?: DawnProof) => {
     const outs = [];
     for (const m of members) {
-      const out = await agentMove(m, "swap");
+      const out = await agentMove(m, "swap", proof);
       save({ step: `${step} (${m.name})`, expect, ...out, capUse: await capUse(m) });
       outs.push(out);
     }
@@ -701,21 +763,50 @@ async function demo(): Promise<void> {
 
   await until("Dawn");
   save({ step: "0. Clock at Dawn, grants synced", ...(await watchOnce()) });
-  const dawn = await everyAgentSwaps("1. agent swap through CappedSwap at Dawn", "settled");
+  const dawn = await everyAgentSwaps("1. agent swap through ClockGatedSwap at Dawn, with the attester's proof", "settled");
   const stray = await agentMove(first, "stray");
   save({ step: "2. agent call to a non-whitelisted target", expect: "TargetNotWhitelisted", ...stray });
   const over = await agentMove(first, "overcap");
-  save({ step: "3. agent swap over the per-swap cap", expect: "OverSwapCap (CappedSwap)", ...over, capUse: await capUse(first) });
+  save({ step: "3. agent swap over the per-swap cap", expect: "OverSwapCap (ClockGatedSwap)", ...over, capUse: await capUse(first) });
   const direct = await agentMove(first, "router");
   save({ step: "4. agent swap straight on the Uniswap router", expect: "refused by the account", ...direct });
+  const forged = await agentMove(first, "forged");
+  save({ step: "5. agent swap with a Dawn proof it signed itself", expect: "NotDawnAttester(agent) (ClockGatedSwap)", ...forged });
 
-  await until("Midnight");
-  save({ step: "5a. Clock at Midnight: watcher suspends every agent", ...(await watchOnce()) });
-  const halted = await everyAgentSwaps("5b. agent swap at Midnight", "SignerNotAuthorized");
+  // While waiting for Midnight the agents keep their Dawn proof fresh, as a trading agent would.
+  let lastProof = await dawnProofOrThrow();
+  for (let s = await readClock(); s !== "Midnight"; s = await readClock()) {
+    const got = await fetchDawn();
+    if ("proof" in got) lastProof = got.proof;
+    log.info("waiting for the Clock to reach Midnight", { now: s, agentsHoldProofUntil: new Date(lastProof.validUntil * 1000).toISOString() });
+    await sleep(POLL_MS);
+  }
+  const midnightSeen = Math.floor(Date.now() / 1000);
+  // The attester reads the Clock every 5 s, so give it a moment to see Midnight too.
+  let attester = await fetchDawn();
+  for (let i = 0; i < 3 && "proof" in attester; i++) {
+    await sleep(6_000);
+    attester = await fetchDawn();
+  }
+  save({
+    step: "6a. Clock at Midnight: the attester stops signing Dawn proofs",
+    expect: "attester says Midnight",
+    attester: "proof" in attester ? "still signing" : attester.refused,
+    agentsLastProofUntil: new Date(lastProof.validUntil * 1000).toISOString(),
+  });
+  // No watcher has acted yet: the agents still hold their swap grant. Their last proof runs out by
+  // itself; a few seconds' margin so the block that includes the swap is past it too.
+  const runsOutMs = (lastProof.validUntil + 4) * 1000 - Date.now();
+  if (runsOutMs > 0) await sleep(runsOutMs);
+  const unwatched = await everyAgentSwaps("6b. no watcher yet: agent swap with its last Dawn proof", "DawnExpired (ClockGatedSwap)", lastProof);
+  save({ step: "6c. halted without the watcher", secondsFromMidnightSeenToProofExpiry: lastProof.validUntil - midnightSeen });
+
+  save({ step: "7a. watcher suspends every agent's grant too", ...(await watchOnce()) });
+  const halted = await everyAgentSwaps("7b. agent swap at Midnight", "SignerNotAuthorized", lastProof);
 
   await until("Dawn");
-  save({ step: "6a. Clock back at Dawn: watcher restores every agent", ...(await watchOnce()) });
-  const again = await everyAgentSwaps("6b. agent swap at Dawn again", "settled");
+  save({ step: "8a. Clock back at Dawn: watcher restores every agent", ...(await watchOnce()) });
+  const again = await everyAgentSwaps("8b. agent swap at Dawn again, with a fresh proof", "settled");
 
   const ok =
     dawn.every((o) => o.settled) &&
@@ -724,6 +815,9 @@ async function demo(): Promise<void> {
     over.refusedBy === "target" &&
     !direct.settled &&
     direct.refusedBy === "account" &&
+    refused(forged, "NotDawnAttester") &&
+    !("proof" in attester) &&
+    unwatched.every((o) => refused(o, "DawnExpired") && o.refusedBy === "target") &&
     halted.every((o) => refused(o, "SignerNotAuthorized")) &&
     again.every((o) => o.settled);
   save({ step: "result", ok });
@@ -741,13 +835,13 @@ async function main(): Promise<void> {
     if (step === "fleet-add") return addFleetAccount(readDeployment()).then(setup);
     return step === "watch" ? watch() : demo();
   }
-  if (step === "swap" || step === "stray" || step === "overcap" || step === "router") {
+  if (step === "swap" || step === "stray" || step === "overcap" || step === "router" || step === "forged") {
     const n = Number(process.argv[3] ?? 1);
     const m = fleet().find((f) => f.index === n - 1);
     if (!m) throw new Error(`no account ${process.argv[3]}: the fleet has ${fleet().length}`);
     return void log.info(`agent ${step}`, { ...(await agentMove(m, step)), capUse: await capUse(m) });
   }
-  throw new Error("usage: port.ts setup | fleet-add | swap|stray|overcap|router [n] | watch | demo");
+  throw new Error("usage: port.ts setup | fleet-add | swap|stray|overcap|router|forged [n] | watch | demo");
 }
 
 main().catch((err: unknown) => {
