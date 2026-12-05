@@ -371,8 +371,15 @@ async function agentSwap(target: Address = UNISWAP.router) {
     [tokens.risk, tokens.usd].map((t) => client.readContract({ address: t, abi: erc20, functionName: "balanceOf", args: [account] })),
   );
   const [tokenIn, tokenOut] = (risk ?? 0n) >= (usd ?? 0n) ? [tokens.risk, tokens.usd] : [tokens.usd, tokens.risk];
-  // Near 1:1 and 0.01% of depth: 0.3% fee plus well under 1% impact, so 2% below par is a real floor.
-  const minOut = (TRADE * 98n) / 100n;
+  // Spot from the pool, not an assumed 1:1, since anyone can trade it. TRADE is ~0.01% of depth, so
+  // the 0.3% fee plus impact stays well inside a 2% floor.
+  const pool = readDeployment().pool;
+  if (!pool) throw new Error("run setup first");
+  const [sqrtPriceX96] = await client.readContract({ address: pool, abi: poolAbi, functionName: "slot0" });
+  const zeroForOne = tokenIn.toLowerCase() < tokenOut.toLowerCase();
+  const Q192 = 2n ** 192n;
+  const spotOut = zeroForOne ? (TRADE * sqrtPriceX96 * sqrtPriceX96) / Q192 : (TRADE * Q192) / (sqrtPriceX96 * sqrtPriceX96);
+  const minOut = (spotOut * 98n) / 100n;
   const signed = await signMeta(agent, env.BLOX_AGENT_PRIVATE_KEY, GC_SEL.REQUEST_AND_APPROVE_EXECUTION_SELECTOR, {
     target,
     operationType: opType(SWAP.operation),
