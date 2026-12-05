@@ -57,7 +57,7 @@ export interface ClockView {
   incursions: number;
   rules: { herdMin: number; herdShareBps: number; herdWindow: number };
   herd: { sell: Herd; buy: Herd };
-  bunkers: { agent: string; valueUsd: number }[];
+  bunkers: { agent: string; valueUsd: number; lastBuyAt: number; lastSellAt: number }[];
 }
 
 // Fixed at deploy, so read once; a failed read isn't cached.
@@ -104,7 +104,10 @@ export async function readClock(nowS = Date.now() / 1000): Promise<ClockView> {
     incursions: Number(incursions),
     rules: fixed,
     herd: { sell: herd("sell"), buy: herd("buy") },
-    bunkers: agents.map(([agent], i) => ({ agent, valueUsd: Number((books[i] as readonly bigint[])[4]) / 1e6 })),
+    bunkers: agents.map(([agent], i) => {
+      const book = books[i] as readonly [boolean, number, bigint, bigint, bigint];
+      return { agent, valueUsd: Number(book[4]) / 1e6, lastBuyAt: Number(book[2]), lastSellAt: Number(book[3]) };
+    }),
   };
 }
 

@@ -56,10 +56,12 @@ function TradeRow({ t }: { t: Trade }) {
 /** What the agents decided and what the Clock did with it, newest first, from the Chronicle topic. */
 export function LiveFeed({ records }: { records: (Decision | Trade)[] }) {
   return (
-    <section className="panel live" aria-labelledby="live-title">
-      <h2 id="live-title">
-        Live <span className="plain">every agent decision and trade, as written to HCS</span>
-      </h2>
+    <section className="chapter live" id="chronicle" aria-labelledby="live-title">
+      <header className="chapter-head">
+        <p className="chapter-no">III</p>
+        <h2 id="live-title">The Chronicle</h2>
+        <p className="chapter-plain">Every agent decision and trade, newest first, as the agents wrote it to the Chronicle topic on HCS.</p>
+      </header>
       {records.length === 0 ? (
         <p className="note">Nothing yet on this Clock.</p>
       ) : (

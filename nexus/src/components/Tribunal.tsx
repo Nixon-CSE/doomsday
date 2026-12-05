@@ -19,10 +19,12 @@ export function Tribunal({ rulings, votes }: { rulings: Ruling[]; votes: { real:
   const forLatest = rulings.filter((r) => Number(r.incursion) === latest);
 
   return (
-    <section className="panel tribunal" aria-labelledby="tribunal-title">
-      <h2 id="tribunal-title">
-        Tribunal <span className="plain">three judges on three model families; the checks are code</span>
-      </h2>
+    <section className="chapter tribunal" id="tribunal" aria-labelledby="tribunal-title">
+      <header className="chapter-head">
+        <p className="chapter-no">II</p>
+        <h2 id="tribunal-title">The Tribunal</h2>
+        <p className="chapter-plain">Three judges on three model families read the headline behind a stampede. The checks are code; a Mirage holds the halt, and Real never ends one.</p>
+      </header>
       {latest === 0 ? (
         <p className="note">No Incursion has been heard on this Clock yet.</p>
       ) : (
