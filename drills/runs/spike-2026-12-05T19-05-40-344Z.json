@@ -1,0 +1,50 @@
+{
+  "drill": "spike",
+  "startedAt": 1796497540.344,
+  "outcome": {
+    "baseUsd": 0.01757,
+    "spikeUsd": 0.025477,
+    "marked": true,
+    "struckMidnight": true,
+    "secondsToMark": 5,
+    "secondsToMidnight": 13.9,
+    "confirmedBy": "0x0000000000000000000000000000000000b2d0b4",
+    "keeperIsHerald": true,
+    "restoredUsd": 0.01757,
+    "stateAtEnd": "Midnight"
+  },
+  "spikeTx": "0x24dc63b0f3e3cca3cf3a567a55190c580e975d969518bee25bdee3e3cfe39814",
+  "restoreTxs": [
+    "0x5e4a01964032f20199c0ea7adfdc783d04906efef1da4e28170fabb1a226982e",
+    "0x5f35e3d0e3036dc53d6025fe86448b08f326f422177a4486bd71911b7aa22150"
+  ],
+  "events": [
+    {
+      "atS": 1796497548.169053,
+      "name": "PetrovPending",
+      "args": {
+        "fromTick": "-86472",
+        "toTick": "-82756"
+      },
+      "tx": "0x148bab235a203fa41421136dfbce3b441a75c9bd94761ef63a057041272bea4f"
+    },
+    {
+      "atS": 1796497557.0596752,
+      "name": "PetrovSwitch",
+      "args": {
+        "fromTick": "-86472",
+        "toTick": "-82756"
+      },
+      "tx": "0x63c0c6af330f885a9706650c6e9b7528884dab0f81d81c65a51e256eeb06b39a"
+    },
+    {
+      "atS": 1796497557.0596752,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796497736"
+      },
+      "tx": "0x63c0c6af330f885a9706650c6e9b7528884dab0f81d81c65a51e256eeb06b39a"
+    }
+  ]
+}

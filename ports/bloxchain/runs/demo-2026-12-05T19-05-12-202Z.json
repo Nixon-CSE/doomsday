@@ -1,0 +1,425 @@
+{
+  "startedAt": "2026-12-05T19:05:12.205Z",
+  "hederaClock": "0x8266a77592F5981b5988757cA42b51eFf0001177",
+  "gatedSwap": "0xffe8b18302c041afe730e9426539afd93b7941af",
+  "attester": "0x38423BbdcdD982bf11188046cA013f587dA58e7B",
+  "accounts": [
+    {
+      "name": "account 1",
+      "account": "0x8799bF6aB2543C29667Aa0eca24B136a20A35cd5",
+      "agent": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+    },
+    {
+      "name": "account 2",
+      "account": "0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b",
+      "agent": "0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984"
+    }
+  ],
+  "steps": [
+    {
+      "at": "2026-12-05T19:05:13.712Z",
+      "step": "0. Clock at Dawn, grants synced",
+      "state": "Dawn",
+      "accounts": [
+        {
+          "account": "account 1",
+          "granted": true,
+          "action": null
+        },
+        {
+          "account": "account 2",
+          "granted": true,
+          "action": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T19:05:16.771Z",
+      "step": "1. agent swap through ClockGatedSwap at Dawn, with the attester's proof (account 1)",
+      "expect": "settled",
+      "account": "account 1",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0xda03739b0eb5272013b21787c19e71af6bc64d9bd463d9c0f4a2059a6da5b07c",
+      "url": "https://sepolia.basescan.org/tx/0xda03739b0eb5272013b21787c19e71af6bc64d9bd463d9c0f4a2059a6da5b07c",
+      "gasUsed": "733197",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:05:40.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:38.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:05:19.698Z",
+      "step": "1. agent swap through ClockGatedSwap at Dawn, with the attester's proof (account 2)",
+      "expect": "settled",
+      "account": "account 2",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x498bb164b59142a130cb17de942fd855bbdb7f81fa33eeb081d79cde0a8c2488",
+      "url": "https://sepolia.basescan.org/tx/0x498bb164b59142a130cb17de942fd855bbdb7f81fa33eeb081d79cde0a8c2488",
+      "gasUsed": "725350",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:05:45.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:05:22.710Z",
+      "step": "2. agent call to a non-whitelisted target",
+      "expect": "TargetNotWhitelisted",
+      "account": "account 1",
+      "move": "stray",
+      "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+      "tx": "0xedf96e14f32de4461ec0c75a346927b6440f43c7120132a28a4b15813c27a28a",
+      "url": "https://sepolia.basescan.org/tx/0xedf96e14f32de4461ec0c75a346927b6440f43c7120132a28a4b15813c27a28a",
+      "gasUsed": "106984",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "TargetNotWhitelisted",
+      "args": {
+        "target": "0x27F971cb582BF9E50F397e4d29a5C7A34f11faA2",
+        "functionSelector": "0xbc3a22fa"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:05:45.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T19:05:25.453Z",
+      "step": "3. agent swap over the per-swap cap",
+      "expect": "OverSwapCap (ClockGatedSwap)",
+      "account": "account 1",
+      "move": "overcap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x1caeb3cd3715b4d4f5087d405b381e510c13afdcbba16588223d36a3efded94c",
+      "url": "https://sepolia.basescan.org/tx/0x1caeb3cd3715b4d4f5087d405b381e510c13afdcbba16588223d36a3efded94c",
+      "gasUsed": "619626",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "OverSwapCap",
+      "args": {
+        "amountIn": "50000000000000000000",
+        "cap": "25000000000000000000"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:05:51.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "50",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:38.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:05:28.465Z",
+      "step": "4. agent swap straight on the Uniswap router",
+      "expect": "refused by the account",
+      "account": "account 1",
+      "move": "router",
+      "target": "0x94cC0AaC535CCDB3C01d6787D6413C739ae12bc4",
+      "tx": "0x4324cdf32ab73aa1d16c6a2b011a9388a32812dc8631168b95376fdfab2ab858",
+      "url": "https://sepolia.basescan.org/tx/0x4324cdf32ab73aa1d16c6a2b011a9388a32812dc8631168b95376fdfab2ab858",
+      "gasUsed": "64060",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "NoPermission",
+      "args": {
+        "caller": "0x45B19eab1f9e720656cB50dCCB111088AD7a2264"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T19:05:30.930Z",
+      "step": "5. agent swap with a Dawn proof it signed itself",
+      "expect": "NotDawnAttester(agent) (ClockGatedSwap)",
+      "account": "account 1",
+      "move": "forged",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x3dcd64e12bac25795a1fa8868b4af7b0002b823bdbf1e293911bc91820b53c3e",
+      "url": "https://sepolia.basescan.org/tx/0x3dcd64e12bac25795a1fa8868b4af7b0002b823bdbf1e293911bc91820b53c3e",
+      "gasUsed": "619162",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "NotDawnAttester",
+      "args": {
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:05:59.000Z",
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10"
+    },
+    {
+      "at": "2026-12-05T19:06:09.360Z",
+      "step": "6a. Clock at Midnight: the attester stops signing Dawn proofs",
+      "expect": "attester says Midnight",
+      "attester": "attester says Midnight",
+      "agentsLastProofUntil": "2026-12-05T19:06:12.000Z"
+    },
+    {
+      "at": "2026-12-05T19:06:19.129Z",
+      "step": "6b. no watcher yet: agent swap with its last Dawn proof (account 1)",
+      "expect": "DawnExpired (ClockGatedSwap)",
+      "account": "account 1",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d",
+      "url": "https://sepolia.basescan.org/tx/0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d",
+      "gasUsed": "614698",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "DawnExpired",
+      "args": {
+        "validUntil": "1796497572"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:06:12.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:38.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:06:22.387Z",
+      "step": "6b. no watcher yet: agent swap with its last Dawn proof (account 2)",
+      "expect": "DawnExpired (ClockGatedSwap)",
+      "account": "account 2",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x18c26745c801345a4fe7be95bc1686969e81bc6bd6361216fdcd4372b65da609",
+      "url": "https://sepolia.basescan.org/tx/0x18c26745c801345a4fe7be95bc1686969e81bc6bd6361216fdcd4372b65da609",
+      "gasUsed": "614686",
+      "settled": false,
+      "refusedBy": "target",
+      "error": "DawnExpired",
+      "args": {
+        "validUntil": "1796497572"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:06:12.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:06:22.389Z",
+      "step": "6c. halted without the watcher",
+      "secondsFromMidnightSeenToProofExpiry": 10
+    },
+    {
+      "at": "2026-12-05T19:06:28.178Z",
+      "step": "7a. watcher suspends every agent's grant too",
+      "state": "Midnight",
+      "accounts": [
+        {
+          "account": "account 1",
+          "granted": false,
+          "action": "suspend",
+          "tx": "https://sepolia.basescan.org/tx/0xaca62122848bb3bd3d142b1b225ac0e80e2e93eba0ac77214f66bb56dabffea8"
+        },
+        {
+          "account": "account 2",
+          "granted": false,
+          "action": "suspend",
+          "tx": "https://sepolia.basescan.org/tx/0xbdc1a12f838c066b1827650b1a58ec70ab04cdae42ab56c7c536ec56f33173a4"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T19:06:31.765Z",
+      "step": "7b. agent swap at Midnight (account 1)",
+      "expect": "SignerNotAuthorized",
+      "account": "account 1",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x59f93e39525fe54de3bb584207376f4d925826550f9103c76771c66429ee080b",
+      "url": "https://sepolia.basescan.org/tx/0x59f93e39525fe54de3bb584207376f4d925826550f9103c76771c66429ee080b",
+      "gasUsed": "90595",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "SignerNotAuthorized",
+      "args": {
+        "signer": "0x740851c13457c1699b63354358E9768f61bA4A8c"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:06:12.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:38.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:06:35.447Z",
+      "step": "7b. agent swap at Midnight (account 2)",
+      "expect": "SignerNotAuthorized",
+      "account": "account 2",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0xf22c451dff8ff752d1af0fb96907cdc51b2e4eb71eefd0a52743fdf0c30d4067",
+      "url": "https://sepolia.basescan.org/tx/0xf22c451dff8ff752d1af0fb96907cdc51b2e4eb71eefd0a52743fdf0c30d4067",
+      "gasUsed": "90595",
+      "settled": false,
+      "refusedBy": "account",
+      "error": "SignerNotAuthorized",
+      "args": {
+        "signer": "0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984"
+      },
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:06:12.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10",
+      "capUse": {
+        "used": "20",
+        "windowStart": "2026-12-05T18:57:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:19:07.126Z",
+      "step": "8a. Clock back at Dawn: watcher restores every agent",
+      "state": "Dawn",
+      "accounts": [
+        {
+          "account": "account 1",
+          "granted": true,
+          "action": "restore",
+          "tx": "https://sepolia.basescan.org/tx/0x0d79cacc1db8ff3a5f2c97c8655cdf09b62bd94359ef832c03f8577b451aeeaf"
+        },
+        {
+          "account": "account 2",
+          "granted": true,
+          "action": "restore",
+          "tx": "https://sepolia.basescan.org/tx/0x5d30c01022ec5bf8cd3e8870726aa47c5460fe9f1e3a31e8c2025acb1e3d0a0d"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T19:19:10.359Z",
+      "step": "8b. agent swap at Dawn again, with a fresh proof (account 1)",
+      "expect": "settled",
+      "account": "account 1",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0x2cb45cf9387d61972ec96e8dd47d65433329a043c17a68751e90d015071116fe",
+      "url": "https://sepolia.basescan.org/tx/0x2cb45cf9387d61972ec96e8dd47d65433329a043c17a68751e90d015071116fe",
+      "gasUsed": "725283",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:19:35.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "tokenOut": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "amountIn": "10",
+      "capUse": {
+        "used": "30",
+        "windowStart": "2026-12-05T18:57:38.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:19:13.336Z",
+      "step": "8b. agent swap at Dawn again, with a fresh proof (account 2)",
+      "expect": "settled",
+      "account": "account 2",
+      "move": "swap",
+      "target": "0xffe8b18302c041afe730e9426539afd93b7941af",
+      "tx": "0xbaca15958fa6b0ec5ed1b3b4bc9c1b9b12c3648b319bf8aa785144c794c76ec7",
+      "url": "https://sepolia.basescan.org/tx/0xbaca15958fa6b0ec5ed1b3b4bc9c1b9b12c3648b319bf8aa785144c794c76ec7",
+      "gasUsed": "726128",
+      "settled": true,
+      "dawnProof": {
+        "validUntil": "2026-12-05T19:19:40.000Z",
+        "signer": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
+      },
+      "tokenIn": "0x08770b905cbd536fe10de73e8f355ebb799def4d",
+      "tokenOut": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
+      "amountIn": "10",
+      "capUse": {
+        "used": "30",
+        "windowStart": "2026-12-05T18:57:41.000Z"
+      }
+    },
+    {
+      "at": "2026-12-05T19:19:13.337Z",
+      "step": "9. every suspend and restore is on Hedera too",
+      "topic": "https://hashscan.io/testnet/topic/0.0.11750320",
+      "messages": [
+        {
+          "sequence": 1,
+          "account": "account 1",
+          "action": "suspend",
+          "baseTx": "0xaca62122848bb3bd3d142b1b225ac0e80e2e93eba0ac77214f66bb56dabffea8"
+        },
+        {
+          "sequence": 2,
+          "account": "account 2",
+          "action": "suspend",
+          "baseTx": "0xbdc1a12f838c066b1827650b1a58ec70ab04cdae42ab56c7c536ec56f33173a4"
+        },
+        {
+          "sequence": 3,
+          "account": "account 1",
+          "action": "restore",
+          "baseTx": "0x0d79cacc1db8ff3a5f2c97c8655cdf09b62bd94359ef832c03f8577b451aeeaf"
+        },
+        {
+          "sequence": 4,
+          "account": "account 2",
+          "action": "restore",
+          "baseTx": "0x5d30c01022ec5bf8cd3e8870726aa47c5460fe9f1e3a31e8c2025acb1e3d0a0d"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-05T19:19:13.339Z",
+      "step": "result",
+      "ok": true
+    }
+  ]
+}
