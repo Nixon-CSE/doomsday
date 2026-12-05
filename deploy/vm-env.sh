@@ -4,6 +4,10 @@
 # the server by default. The operator key, the drill publisher's key and the Bloxchain keys never
 # leave your machine.
 #
+# A line `SERVER_<NAME>=...` in your .env replaces <NAME> on the server, for allowlisted names only.
+# That keeps the server's model keys apart from the ones your tests use: free tiers are per key, and
+# testing once spent the live judge A's daily Gemini quota (integration audit I-1).
+#
 #   bash deploy/vm-env.sh > /tmp/doomsday-vm.env      # then scp it to the VM (deploy/README.md)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,4 +21,7 @@ ALLOW='^(HERALD_(ACCOUNT_ID|PRIVATE_KEY_HEX|EVM_ADDRESS|PORT|PRICE_TINYBARS|MAX_
 
 umask 077
 echo "# Doomsday server env, built by deploy/vm-env.sh on $(date -u +%Y-%m-%dT%H:%MZ). Services only."
-cat .env .env.accounts | grep -E "$ALLOW" | sort -u
+# Overrides first, then every allowlisted line whose name an override hasn't already taken.
+awk -F= 'NR == FNR { taken[$1] = 1; print; next } !($1 in taken)' \
+  <(cat .env .env.accounts | sed -n 's/^SERVER_//p' | grep -E "$ALLOW" | sort -u) \
+  <(cat .env .env.accounts | grep -E "$ALLOW" | sort -u)

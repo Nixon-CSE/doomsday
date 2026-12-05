@@ -25,6 +25,8 @@ scp -i ~/.ssh/doomsday_azure /tmp/doomsday-vm.env $VM:~/.env && rm -P /tmp/dooms
 scp -i ~/.ssh/doomsday_azure deploy/setup.sh $VM:~
 ```
 
+**The server's own model keys:** put a line `SERVER_GEMINI_API_KEY=…` (or `SERVER_GROQ_API_KEY=…`) in your `.env`. The server then gets that value as `GEMINI_API_KEY`, while your tests keep using yours, so testing can't spend the live judges' free quota (integration audit I-1).
+
 **Never on the server:** the operator key (it owns the contracts and the treasury), the drill publisher's key, and the Bloxchain keys. The setup script refuses to start if `.env` holds any of them. It moves `.env` into `/opt/doomsday`, owned by the service user and mode 600.
 
 ## 3. Set it up

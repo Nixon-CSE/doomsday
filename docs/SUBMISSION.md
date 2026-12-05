@@ -104,7 +104,7 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
   - the whitelist bounds the target and function, not the amount or recipient (DECISIONS 022);
-  - the Builder Feedback Form is filled in. **[TODO N: fill it in, then keep this line.]**
+  - the Builder Feedback Form is filled in. **[TODO N: paste and edit `docs/BLOXCHAIN-FEEDBACK.md` into the form, then keep this line.]**
 
 ## Before submitting (PHASES 8.6)
 
