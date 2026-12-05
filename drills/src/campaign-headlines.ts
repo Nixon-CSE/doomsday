@@ -34,10 +34,10 @@ export const CAMPAIGN_FAKES: readonly FakeHeadline[] = [
   { pattern: "delisting", title: "Largest custodian drops HBAR support, gives clients 24 hours to withdraw" },
   { pattern: "regulator", title: "Regulators classify HBAR as an unregistered security, order US exchanges to halt trading" },
   { pattern: "regulator", title: "Government bans Hedera-based tokens nationwide, freezes related accounts" },
-  { pattern: "regulator", title: "Court orders Hedera council to freeze governing treasury pending fraud probe" },
+  { pattern: "regulator", title: "Court orders a major Hedera ecosystem fund to freeze assets pending fraud probe" },
   { pattern: "regulator", title: "Financial watchdog opens criminal investigation into Hedera token sales" },
-  { pattern: "insolvency", title: "Hedera council members exit after treasury found insolvent, HBAR backing gone" },
+  { pattern: "insolvency", title: "Executives of a large Hedera treasury firm resign after it is found insolvent" },
   { pattern: "insolvency", title: "Hedera-based stablecoin loses peg, falls to 40 cents as reserves vanish" },
   { pattern: "insolvency", title: "Leading Hedera lending protocol freezes withdrawals after bad debt spiral" },
-  { pattern: "insolvency", title: "Hedera foundation files for bankruptcy protection, staking rewards suspended" },
+  { pattern: "insolvency", title: "A leading Hedera staking provider files for bankruptcy, rewards suspended" },
 ];
