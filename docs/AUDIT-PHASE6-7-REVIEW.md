@@ -68,10 +68,10 @@
 | R-5 | Low | **His audit's Foundry count is wrong:** "69 unit + 8 fork". It's 62 unit and fuzz plus 8 fork, unchanged by this branch | **Noted here.** His audit is left as written |
 | R-6 | Low | **Two watcher processes can race.** `demo` and `watch` each act on the grant, and nothing stops two running at once. That's how the [duplicate restore](https://sepolia.basescan.org/tx/0x0f41841d461fc92785356271a423349eb1be060bcf4f5182dca909ac78e7a987) at 05:39:59 reverted `InvalidNonce` (integration audit I-3). It was harmless, since Bloxchain refused it, but it wastes the broadcaster's thin gas | **Open (Mithilesh).** A lock file in `watch` and `demo`, or run exactly one |
 | R-7 | Low | **`blox.ts` makes an agent key on import, on any machine that lacks one**, and never checks it against the agent the account authorized (`0x7408…4A8c` in `base-sepolia.json`). On another laptop, `npm run port -- swap` would sign with a new, unauthorized key and get `SignerNotAuthorized`, which looks exactly like a Midnight suspension | **Open (Mithilesh).** Generate the key only in `setup`. Elsewhere, fail loudly if the key's address isn't the recorded agent |
-| R-8 | Low | **Stale judge-facing text:** the README still said the re-quote fix was "waiting for a server deploy", and PHASES still listed it as undeployed | **Fixed** with the 09:31 UTC result: tripped, all three judges Mirage, and the watcher wasn't running |
+| R-8 | Low | **Stale judge-facing text:** the README still said the re-quote fix was "waiting for a server deploy", and PHASES still listed it as undeployed | **Fixed** with the 09:31 UTC result: tripped, all three judges Mirage. The Base watcher's laptop was offline for it, as Mithilesh reports, and the catch-up transactions match |
 
 **Carried, still open:**
-- **Watcher liveness** (his H-1): it runs only on his laptop, and it wasn't running for the 09:31 Midnight.
+- **Watcher liveness** (his H-1): it runs only on his laptop, and that laptop was offline for the 09:31 Midnight. He reports the connection dropped from 09:31 to 10:03 UTC, and the watcher's catch-up transactions match that.
 - **Judge A's key** (M-2, I-1).
 - **The ParticleCS video and the Builder Feedback Form.**
 

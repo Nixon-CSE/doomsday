@@ -50,7 +50,11 @@ Run with `npm run drill:mirage -- 1 --to-dawn` against the live server, the firs
 - **The re-quote fix works.** In the 05:19 run, the same stale-quote refusals cost the herd and the Clock didn't trip. This time two agents re-quoted, and the herd reached the Meter.
 - **Only 2 sells settled, both at Dawn.** None settled after Midnight.
 - **Epsilon** (qwen2.5:3b) also decided to sell, but its vault held no HBAR to sell.
-- **The Base Sepolia watcher wasn't running.** The broadcaster sent nothing during this Midnight (its last transactions were at 08:51 UTC), so the Bloxchain agent kept its grant through this halt. This is the phase 6–7 audit's H-1 in practice. The Base side of this run is not proven.
+- **The Base Sepolia watcher was offline.**
+  - Mithilesh reports that the laptop running it lost its connection from 09:31 to 10:03 UTC.
+  - The broadcaster sent nothing during this Midnight, then caught up at [10:02:58 UTC](https://sepolia.basescan.org/tx/0x98060498e0f590f42c28550d9c29ad12a756317861343bec9c23810dc15ec096).
+  - So the Bloxchain agent kept its grant through this halt: the phase 6–7 audit's H-1 in practice.
+  - The Base side of this run is not proven.
 - **This used the Clock's last restriction** in its rolling 24 hours.
 
 ## Hedera testnet v2, on our own drill pool (Fri 4 Dec 2026, ~20:45 IST, H22) — current

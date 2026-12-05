@@ -114,7 +114,7 @@ On-chain, per mechanism:
 - a Collapse drill, a real 35% crash, struck it too;
 - the Bloxchain account on Base Sepolia refused the agent during both Midnights.
 
-The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher wasn't running for that run ([docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)).
+The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher's laptop was offline during that Midnight, so the Base side of that run isn't proven.md](docs/DEPLOYMENTS.md)).
 
 ## Audit trail
 
@@ -229,7 +229,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - **Free model tiers run out.** Judge A's Gemini quota ran out during the campaign, and the server shared that key. A judge without its model abstains: two judges must then agree, and nothing loosens.
 - **The Base Sepolia watcher is a laptop process.**
   - The Bloxchain account can't read Hedera, so a watcher carries the Clock across. It holds the account owner's key, which never goes on the server.
-  - If it isn't running, the agent there keeps trading through a Hedera Midnight. That's what happened in the 09:31 run.
+  - If it's stopped or offline, the agent there keeps trading through a Hedera Midnight. That happened in the 09:31 run: the laptop running it had lost its connection.
   - The whitelist bounds which contract and function the agent may call, not the amount or the recipient (DECISIONS 022).
 - **Herald keeps items in memory.** A restart loses them, but their hashes stay on HCS, and judges refuse a mismatched item.
 - **Not done:** the Tachi port was cut.
