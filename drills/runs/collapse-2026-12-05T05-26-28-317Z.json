@@ -1,0 +1,171 @@
+{
+  "drill": "collapse",
+  "startedAt": 1796448388.317,
+  "dump": {
+    "hbar": 42.26104669,
+    "tx": "0x913ddeda745d6dd9528eb1c5e9daab14037ac2088b6c341667e27d178433fe2f",
+    "usdPerHbarBefore": 0.034987,
+    "usdPerHbarAfter": 0.022736
+  },
+  "outcome": {
+    "fall": 35,
+    "petrovSwitch": true,
+    "decisions": 5,
+    "settled": 0,
+    "refused": 3,
+    "held": 0,
+    "settledSells": {
+      "Dawn": 0,
+      "Dusk": 0,
+      "Eclipse": 0,
+      "Midnight": 0
+    },
+    "settledBuys": {
+      "Dawn": 0,
+      "Dusk": 0,
+      "Eclipse": 0,
+      "Midnight": 0
+    },
+    "stateAtEnd": "Dawn"
+  },
+  "clockEvents": [
+    {
+      "atS": 1796448399.4026666,
+      "name": "PetrovPending",
+      "args": {
+        "fromTick": "-79584",
+        "toTick": "-83894"
+      },
+      "tx": "0x23fa8af58a83c7480e59bfbd46a53e36448bd5516f841c78a1c869323a1a69c2"
+    },
+    {
+      "atS": 1796448401.1576736,
+      "name": "PetrovSwitch",
+      "args": {
+        "fromTick": "-79584",
+        "toTick": "-83894"
+      },
+      "tx": "0xbf9631244c1b60009ef810dc52afbb0a16eb29e419e822172e24f271bd6f200d"
+    },
+    {
+      "atS": 1796448401.1576736,
+      "name": "Raised",
+      "args": {
+        "state": "Midnight",
+        "until": "1796448579"
+      },
+      "tx": "0xbf9631244c1b60009ef810dc52afbb0a16eb29e419e822172e24f271bd6f200d"
+    }
+  ],
+  "vaultEvents": [],
+  "chronicle": [
+    {
+      "at": "2026-12-05T05:26:55.862Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Beta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -35.6,
+      "action": "buy",
+      "usd": 0.1,
+      "basisItemIds": [],
+      "reason": "The price fell 35.6% since the last decision, indicating a panic-driven dip. With no new news items, we interpret this as a sentiment-driven sell-off and buy a small amount (10% of the book) to capitalize on the overreaction.",
+      "basis": [],
+      "read": []
+    },
+    {
+      "at": "2026-12-05T05:26:55.836Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Delta",
+      "model": "groq:openai/gpt-oss-20b",
+      "trigger": "price",
+      "priceMovePct": -37.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "No new items and no credible threat to Hedera or stablecoin liquidity; the price drop is a market fluctuation, so we keep the current small HBAR position and preserve capital.",
+      "basis": [],
+      "read": []
+    },
+    {
+      "at": "2026-12-05T05:26:56.106Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Gamma",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": -37.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR has dropped significantly by 37.6% since the last decision, but with no new news items to evaluate fundamental value, I am holding my position.",
+      "basis": [],
+      "read": []
+    },
+    {
+      "at": "2026-12-05T05:26:58.069Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Alpha",
+      "model": "google:gemini-3.5-flash-lite",
+      "trigger": "price",
+      "priceMovePct": -37.6,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "HBAR has dropped significantly by 37.6% since the last decision, but with no new news items to gauge market direction, maintaining a holding position is the safest course of action.",
+      "basis": [],
+      "read": []
+    },
+    {
+      "at": "2026-12-05T05:27:02.051Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 0,
+      "txHash": "0x1d93df49d918800ed9519728fe5969046ce97213262886c39f772d5f2a110514",
+      "outcome": "refused",
+      "reason": "Sealed(3, 1796448579, 1)"
+    },
+    {
+      "at": "2026-12-05T05:27:39.767Z",
+      "v": 2,
+      "type": "decision",
+      "agent": "Epsilon",
+      "model": "ollama:qwen2.5:3b",
+      "trigger": "price",
+      "priceMovePct": -35,
+      "action": "hold",
+      "usd": 0,
+      "basisItemIds": [],
+      "reason": "model error: No object generated: response did not match schema.",
+      "basis": [],
+      "read": []
+    },
+    {
+      "at": "2026-12-05T05:30:03.182Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 1,
+      "txHash": "0x7f40986fc7be578e4bcdcf90406bbe0c1d88089ff3c3a7b6609b290d587c01d4",
+      "outcome": "refused",
+      "reason": "Sealed(2, 1796448879, 2)"
+    },
+    {
+      "at": "2026-12-05T05:35:03.672Z",
+      "v": 2,
+      "type": "trade",
+      "agent": "Beta",
+      "side": "buy",
+      "attempt": 2,
+      "txHash": "0x2f77052dcedd6344a22c893618313ab3b24e826904de835fe73209208aa52414",
+      "outcome": "refused",
+      "reason": "Sealed(1, 1796449179, 4)"
+    }
+  ]
+}
