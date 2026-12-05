@@ -84,7 +84,7 @@ Redeployed at 06:20 UTC with `deploy/vm-env.sh` and `setup.sh`. The server now r
 
 | # | Owner | Action |
 |---|---|---|
-| 1 | Nixon | A separate Gemini key for the server's judge A (I-1), then redeploy the env (`deploy/vm-env.sh` + `setup.sh`). **The env builder now takes `SERVER_GEMINI_API_KEY`** for exactly this (`deploy/README.md`); only the key itself is left |
+| 1 | Nixon | A separate Gemini key for the server's judge A (I-1), then redeploy the env (`deploy/vm-env.sh` + `setup.sh`). **Done, 5 Dec ~22:15 IST:** the server runs on its own key (`SERVER_GEMINI_API_KEY`, `deploy/README.md`), and judge A answers on it (200). Laptop tests keep a separate key |
 | 2 | Nixon + Mithilesh | **Hedera half done** (I-2): the Mirage drill at 09:31 UTC tripped, all three judges voted Mirage, and the re-quote fix carried the herd (`docs/DEPLOYMENTS.md`). **Base half still open:** the watcher's laptop was offline from 09:31 to 10:03 UTC (Mithilesh's report; its catch-up transactions are at 10:02–10:03). Keep it online during the next Midnight |
 | 3 | Mithilesh | One watcher process only (I-3); top up the broadcaster before drill days (N-1) |
 | 4 | Team | Host Nexus (M-5, carried). **Done:** https://doomsday-nexus.vercel.app |

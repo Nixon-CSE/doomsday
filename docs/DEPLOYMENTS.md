@@ -235,6 +235,11 @@ The dashboard is live at **https://doomsday-nexus.vercel.app**:
 
 **When the next Mirage extension is available.** Only Mirage extensions spend the Clock's budget of 3 per rolling 24 h; herd and price halts don't. Today's three were at Dec 4 15:46 and 17:12, and Dec 5 09:33 UTC, so one frees at **15:46 UTC (21:16 IST) on Dec 5**. Until then, a herd still trips Midnight and the judges still vote, but the verdict can't extend the halt.
 
+**Server redeployed with its own Gemini key (Sat 5 Dec, ~22:15 IST, at `9626cb8`).** It closes integration audit I-1.
+- Judge A answers on the server's key (200).
+- Laptop tests use a different key, so they can't spend the live judges' free quota.
+- All four services are active, with 0 forbidden keys.
+
 ### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)
 
 Only the keeper was running: no agents, no Tribunal, no Herald. The outside market pushed the drill pool's HBAR price up 45% in one trade ($0.0615 → $0.0892). The record is `drills/runs/spike-2026-12-04T18-54-25-765Z.json`.
