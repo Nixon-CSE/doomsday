@@ -86,15 +86,16 @@ From the phase 7 campaign ([DECISIONS 023](docs/DECISIONS.md), raw run [`drills/
 
 | | Fake news: was the dump stopped (15-min halt)? | Real news: was the market left open (no 15-min freeze)? |
 |---|---|---|
-| No Tribunal (every trip falls to Eclipse after 180 s) | 0 / 24 | 24 / 24 |
-| Always halt (every trip freezes 15 min) | 24 / 24 | 0 / 24 |
+| No Tribunal (every trip falls to Eclipse after 180 s), *by the Clock's rules, not measured* | 0 / 24 | 24 / 24 |
+| Always halt (every trip freezes 15 min), *by the Clock's rules, not measured* | 24 / 24 | 0 / 24 |
 | **Doomsday** (15 min only on a 2-of-3 MIRAGE) | **24 / 24** | **24 / 24** |
 
 Read it with these caveats; they matter as much as the table:
 - **Our fakes fail the source check by construction.** Drill-desk has no public feed, and we never impersonate a real outlet. With the source check set aside, the ledger check alone catches **8 of 24**: the 4 network halts (mainnet was producing blocks) and the 4 price moves (HBAR had moved −9.5% in 24 h, not −45% or +70%). Exploits, delistings, regulator actions and insolvencies (16) are caught only by provenance.
 - **Real news is rarely confirmed REAL.** 2 of 24 were confirmed; 22 got no decision, because corroboration needs both other outlets to carry the story. No decision leaves the Clock's own default (Midnight 180 s, then paced exits), which is the safe side. None was wrongly frozen.
 - **The 2-of-3 rule earned its keep.** Judge C (local `qwen2.5:3b`) read one real Bitcoin headline as a claim that HBAR fell 100% and voted MIRAGE alone.
-- **Judge A ran out of quota.** Its Gemini free-tier quota ran out after 21 headlines (audit M-2, still open), so 27 of its 48 rulings are abstentions; B and C decided those alone.
+- **Judge A ran out of quota.** Its Gemini free-tier quota ran out after 21 headlines (audit M-2, still open), so 27 of its 48 rulings are abstentions; B and C decided those alone. That includes **every one of the 24 real headlines**: the real-news column is judges B and C only.
+- **Only the Doomsday row is measured.** The two baseline rows follow from the Clock's rules by construction; the campaign's code states them, it doesn't run them.
 - **Would the agents have stampeded?** On the fakes, 98 of 118 agent decisions were sells, and 23 of 24 fakes drew the 3+ sellers that trip the Incursion Meter. On real news, 10 of 120 were sells, and none drew a herd.
 
 On-chain, per mechanism:
@@ -102,7 +103,7 @@ On-chain, per mechanism:
 - a Collapse drill, a real 35% crash, struck it too;
 - the Bloxchain account on Base Sepolia refused the agent during both Midnights.
 
-The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. That's fixed in `variants/` and waiting for a server deploy ([docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)).
+The 05:19 UTC Mirage run didn't trip. All 5 agents sold, but 3 sells reverted on stale slippage quotes, and the agents didn't retry them. The agents now re-quote. After that fix went live, the 09:31 UTC Mirage run tripped: two agents re-quoted, the herd reached the Meter, and all three judges voted Mirage within 105 s. The Bloxchain watcher wasn't running for that run ([docs/DEPLOYMENTS.md](docs/DEPLOYMENTS.md)).
 
 ## Audit trail
 
@@ -190,6 +191,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Phase 4–5 audit](docs/AUDIT-PHASE4-5.md)
 - [Setting up a new machine](docs/SETUP.md)
 - [Integration audit](docs/AUDIT-INTEGRATIONS.md)
+- [Phase 6–7 independent review](docs/AUDIT-PHASE6-7-REVIEW.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
