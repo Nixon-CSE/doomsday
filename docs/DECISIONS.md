@@ -2,6 +2,22 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 029 · Base Sepolia swaps need a fresh Dawn proof: ClockGatedSwap and the Dawn attester (5 Dec)
+
+**Why.** The Bloxchain account can't read Hedera, so the halt on Base Sepolia depended on a watcher being online to withdraw the agent's grant. When the watcher's laptop dropped offline, the agent kept its grant through a Midnight (audit H-1, 5 Dec 09:31 UTC). We wanted the halt to need nobody to act.
+
+**What.**
+- **The contract.** ClockGatedSwap ([`0xffe8…41af`](https://sepolia.basescan.org/address/0xffe8b18302c041afe730e9426539afd93b7941af)) is CappedSwap's swap (DECISIONS 027: one pool, output back to the caller, 25 per swap, 100 an hour per caller, no owner) plus one condition: every swap carries an EIP-712 "Dawn until t" proof, signed by one attester key fixed at deploy. A proof is accepted only before it expires, and never for more than 60 s ahead.
+- **The attester** (`ports/bloxchain/src/attester.ts`) reads the Hedera Clock every 5 s. Only while the Clock is at Dawn, it signs a 30 s proof. At Midnight, on a failed read, or if it is down, no new proof exists. So every swap stops within one proof's lifetime, with nobody acting.
+- **Both layers stay.** The watcher still withdraws the agent's grant at Midnight. That is faster than a proof running out, and it holds even if the attester key were stolen.
+- **The migration.** Both accounts were moved to ClockGatedSwap on 5 Dec, and CappedSwap's approvals were set to 0. CappedSwap stays deployed, unused.
+
+**The attester's key may run on the server, unlike the Bloxchain keys.** It can only say "Dawn": it owns nothing, holds no role on any account, and can't move funds or change a grant.
+- **If it were stolen:** an attacker could sign "Dawn" during a Midnight. But the watcher's grant withdrawal would still refuse the agent while the watcher is online. Swaps would also stay inside CappedSwap's caps.
+- **What we accept:** with the watcher offline *and* the attester key stolen, Base agents could trade through a Midnight, inside the caps.
+
+**What we accept on timing.** A proof signed just before Midnight stays usable until it expires, up to 30 s (60 s at most on-chain). The watcher's withdrawal covers most of that window.
+
 ### 028 · One watcher, a fleet of Bloxchain accounts (5 Dec)
 
 **Why.** Nixon's review suggested a second agent account on the same Clock, which ParticleCS's brief calls "coordinated account fleets". One Clock halting several independently owned accounts is the point of Doomsday, so the port should show more than one.
