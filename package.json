@@ -46,5 +46,10 @@
   "overrides": {
     "ws": "8.23.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "allowScripts": {
+    "protobufjs@7.6.6": true,
+    "protobufjs@8.6.6": true,
+    "esbuild@0.28.2": true
+  }
 }
