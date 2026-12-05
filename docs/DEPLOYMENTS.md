@@ -18,6 +18,7 @@ The plan: one run of the whole chain on the live system, with the fake headline 
 - But a fresh decision clears any pending retry (`variants/src/agent.ts`, `#decide`), and the first sell's own price impact is what triggers that fresh decision.
 - So on a thin pool, the first fill in a herd cancels everyone else's re-quote. In the 09:31 run the move stayed under 10%, so the re-quotes ran and the Clock tripped.
 - **The fix belongs in the agents on the server:** a price-triggered decision shouldn't cancel a pending re-quote of a news decision, or the trigger should ignore moves the herd's own trades made. It needs a redeploy of the Variants, and a re-run.
+- **Fixed in code, not yet deployed:** DECISIONS 031 (`nextStep` in `variants/src/agent.ts`). The Variants on the server still run the old code until they are redeployed; then the Mirage needs a re-run.
 
 ## The soak: the live server from outside, every poll saved (Sat 5 Dec, 19:02–19:32 UTC)
 

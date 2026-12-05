@@ -2,6 +2,14 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 031 · A price move doesn't cancel the herd's re-quote (6 Dec)
+
+**Why.** The Mirage run of 5 Dec 22:49 UTC didn't trip (DEPLOYMENTS). Four agents decided to sell. Gamma's sell settled first, and the other three were refused for slippage, so each scheduled a re-quote 5 s later (the audit H-2 fix). But Gamma's sell had moved the thin drill pool more than the 10% price trigger. Every agent re-decided on "price fell, no news", and a fresh decision cleared the pending re-quote. They held or bought the dip, and the Meter never saw the herd.
+
+**What.** `nextStep` in `variants/src/agent.ts` decides what each tick does. While a re-quote is waiting, a pool move doesn't trigger a fresh decision: the slippage revert already says the herd's own fills moved the pool, and that move isn't news. New news still replaces the waiting trade. A trade waiting on the Clock (not a re-quote) still gives way to a big move, as before.
+
+**What it doesn't do.** It adds no retries and no new trades. An agent still makes at most 3 tries per decision, and only the trade it already decided on. Once a re-quote settles or gives up, the next big move gets a fresh decision as before.
+
 ### 030 · Every Base Sepolia halt is logged on Hedera (6 Dec)
 
 **Why.** The Clock, the agents' decisions and the judges' verdicts are all on Hedera, but the halt on Base Sepolia was only on BaseScan. A reader had to match two explorers by timestamp to see that one Midnight stopped both chains.

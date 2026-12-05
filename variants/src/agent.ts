@@ -49,11 +49,29 @@ export function afterTrade(i: {
   if (i.attempt + 1 >= RETRY_LIMIT) return undefined;
   if (isStaleQuote(i.outcome)) {
     // Not the Clock: the pool moved under the quote. Re-quote soon from the new price, spread out.
-    return { decision: i.decision, attempts: i.attempt + 1, retryAtS: i.nowS + REQUOTE_S + i.jitterS, decidedAtS: i.decidedAtS };
+    return { decision: i.decision, attempts: i.attempt + 1, retryAtS: i.nowS + REQUOTE_S + i.jitterS, decidedAtS: i.decidedAtS, requote: true };
   }
   if (!isWaitable(i.outcome)) return undefined;
   const retryAtS = (i.relaxesAt > 0 ? i.relaxesAt + 3 : i.nowS + 30) + i.jitterS;
-  return { decision: i.decision, attempts: i.attempt + 1, retryAtS, decidedAtS: i.decidedAtS };
+  return { decision: i.decision, attempts: i.attempt + 1, retryAtS, decidedAtS: i.decidedAtS, requote: false };
+}
+
+/**
+ * What one tick does: decide afresh, try a waiting trade again, drop an expired one, or nothing.
+ *
+ * News always gets a fresh decision. A pool move of PRICE_TRIGGER does too, except while a re-quote
+ * is waiting: a re-quote follows a slippage revert, which means the herd's own fills moved the pool,
+ * and that move isn't news. Letting it trigger a decision cancelled the herd's re-quotes in the
+ * Mirage run of 5 Dec 22:49 UTC: the first sell moved the thin pool 11.5%, every agent re-decided on
+ * "price fell, no news", held or bought the dip, and the Meter never saw the herd.
+ */
+export function nextStep(i: { news: boolean; move: number; pending: Pending | undefined; nowS: number }): "decide" | "retry" | "drop" | "idle" {
+  if (i.news) return "decide";
+  const p = i.pending;
+  if (p && i.nowS - p.decidedAtS > RETRY_EXPIRY_S) return "drop";
+  if (p?.requote) return i.nowS >= p.retryAtS ? "retry" : "idle";
+  if (Math.abs(i.move) >= PRICE_TRIGGER) return "decide";
+  return p && i.nowS >= p.retryAtS ? "retry" : "idle";
 }
 
 /** Fractional change from `from` to `to`: -0.35 is a 35% fall. */
@@ -107,6 +125,8 @@ export interface Pending {
   attempts: number;
   retryAtS: number;
   decidedAtS: number;
+  /** A slippage re-quote, due in seconds, rather than a wait on the Clock. */
+  requote: boolean;
 }
 
 export class Variant {
@@ -144,22 +164,26 @@ export class Variant {
   }
 
   /**
-   * One look at the world. A new Herald item, or a move of PRICE_TRIGGER in the agent's own pool,
-   * gets a fresh decision. Otherwise, a trade the Clock refused for now is tried again once the
-   * Clock has relaxed.
+   * One look at the world (`nextStep`). A new Herald item, or a move of PRICE_TRIGGER in the
+   * agent's own pool, gets a fresh decision. Otherwise, a waiting trade is tried again: a re-quote
+   * after a few seconds, a trade the Clock refused for now once the Clock has relaxed.
    */
   async tick(): Promise<TickResult> {
     const [latest, price] = await Promise.all([this.#latestSeq(), this.#price()]);
+    const news = latest > this.#cursor;
     const move = this.#lastPrice ? priceMove(this.#lastPrice, price) : 0;
-    if (latest > this.#cursor || Math.abs(move) >= PRICE_TRIGGER) return this.#decide(price, move, latest > this.#cursor);
-
     const pending = this.#pending;
-    if (!pending || Date.now() / 1000 < pending.retryAtS) return { status: "idle" };
-    if (Date.now() / 1000 - pending.decidedAtS > RETRY_EXPIRY_S) {
-      this.#pending = undefined;
-      return { status: "idle" };
+    switch (nextStep({ news, move, pending, nowS: Date.now() / 1000 })) {
+      case "decide":
+        return this.#decide(price, move, news);
+      case "retry":
+        return this.#trade(pending!.decision, pending!.attempts, pending!.decidedAtS);
+      case "drop":
+        this.#pending = undefined;
+        return { status: "idle" };
+      case "idle":
+        return { status: "idle" };
     }
-    return this.#trade(pending.decision, pending.attempts, pending.decidedAtS);
   }
 
   async #decide(price: bigint, move: number, news: boolean): Promise<TickResult> {
