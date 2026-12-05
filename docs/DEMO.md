@@ -42,7 +42,7 @@
 | Question | Short answer | Where it's backed |
 |---|---|---|
 | Couldn't an attacker just trip the halt on purpose? | The worst a fake can do is a 15-minute halt, at most 3 extensions a day. And it can only make the market safer, never loosen anything or move money | TRD, DECISIONS |
-| Aren't your fakes easy, since they come from an unknown source? | Yes, by design they fail the source check. With the source check set aside, the ledger alone still catches 8 of 24, and we publish that number | README "Measured" |
+| Aren't your fakes easy, since they come from an unknown source? | Yes, by design they fail the source check. With the source check set aside, the ledger alone still catches 9 of 24, and we publish that number | README "Measured" |
 | What if the judges disagree, or a model is down? | No verdict means the Clock's own default: Midnight for 180 s, then paced exits. Disagreement can't loosen anything | README, `tribunal/` |
 | Why three model families? | Correlated models fail together. Three families make one model's blind spot not decisive | README "How the Tribunal judges" |
 | Is the price real? | The pool was made with SaucerSwap's own factory at the mainnet price, with our test dollar. The judges check mainnet | DEPLOYMENTS |
