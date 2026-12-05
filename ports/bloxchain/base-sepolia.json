@@ -38,7 +38,20 @@
     "account 2: guard batch: register DOOMSDAY_CAPPED_SWAP, register ERC20_APPROVE, whitelist CappedSwap, whitelist dRISK, whitelist dUSD": "https://sepolia.basescan.org/tx/0x1682c50e2fafee6eda2d7e0562594db35aea86b1e2142e68d6ce0fdda488602e",
     "account 2: role batch: create agent role, add agent wallet, agent signs executions, agent signs capped swap, broadcaster submits capped swap, owner signs approve, broadcaster submits approve": "https://sepolia.basescan.org/tx/0xb032ccbe14dd188d9642ac95b5ef6df0a7aab28d87776bb99125ca68830a7846",
     "account 2: account approves CappedSwap for dRISK": "https://sepolia.basescan.org/tx/0x72f3a18f9c9b7c323cbd9ba00190f4b3efdb7d2e4f9f09e6cbdfc531cebad71f",
-    "account 2: account approves CappedSwap for dUSD": "https://sepolia.basescan.org/tx/0x1abced3752977c8ea18ed576dfec4a74955da02c0919b8390bd6672b759bb2bb"
+    "account 2: account approves CappedSwap for dUSD": "https://sepolia.basescan.org/tx/0x1abced3752977c8ea18ed576dfec4a74955da02c0919b8390bd6672b759bb2bb",
+    "deploy ClockGatedSwap": "https://sepolia.basescan.org/tx/0xb9bf5bd32d7e0b9d6d463158ad35d3bd17aaceacbbdb05c7772b408088a08344",
+    "guard batch: register DOOMSDAY_GATED_SWAP, whitelist ClockGatedSwap, unlist CappedSwap": "https://sepolia.basescan.org/tx/0x11ae7c824301e29dbb9265d888a7ec2b3fac654c8ba2427ba926ca2b7da4262a",
+    "role batch: agent signs gated swap, broadcaster submits gated swap, remove agent's CappedSwap swap, remove broadcaster's CappedSwap swap": "https://sepolia.basescan.org/tx/0x2df89887f6f5a4af20e08a629393e3e5150bec1acada88298524512c294b05b8",
+    "account approves ClockGatedSwap for dRISK": "https://sepolia.basescan.org/tx/0xfccffc176e56973ebc2562653eb94ba9b75010a3251a11f64b57c563f5ed2376",
+    "account revokes CappedSwap's dRISK allowance": "https://sepolia.basescan.org/tx/0xce1a6a887052b3074a48d40c0923914227e16febc3297d494c648ccbbec10cf2",
+    "account approves ClockGatedSwap for dUSD": "https://sepolia.basescan.org/tx/0x96e7f363c09772aea44a3cc2e3c36c809c9710b4bdad2d6cdf9c3b46d7fb1fed",
+    "account revokes CappedSwap's dUSD allowance": "https://sepolia.basescan.org/tx/0x697ff008f6b71858524ddfdc2a5249c38815901f52bb93b07afb4c931492dbf1",
+    "account 2: guard batch: register DOOMSDAY_GATED_SWAP, whitelist ClockGatedSwap, unlist CappedSwap": "https://sepolia.basescan.org/tx/0xcb0ad2981b6e0c8bf69ac3c330cf068b5c15b42069570060e666c7ac5e19f75d",
+    "account 2: role batch: agent signs gated swap, broadcaster submits gated swap, remove agent's CappedSwap swap, remove broadcaster's CappedSwap swap": "https://sepolia.basescan.org/tx/0xef669c0e14785cd4defa617fcaa8e31532db39796f9af9243c71eab25e0ed2ee",
+    "account 2: account approves ClockGatedSwap for dRISK": "https://sepolia.basescan.org/tx/0x1b45f6bc2210aa6e18e5eaeede9d0b29c7941e0ba9fd31ced1cf47ddfa250b70",
+    "account 2: account revokes CappedSwap's dRISK allowance": "https://sepolia.basescan.org/tx/0x3477941866467cbdbccbbef4e377feebd8864de7f797e7f987795fc4e61db003",
+    "account 2: account approves ClockGatedSwap for dUSD": "https://sepolia.basescan.org/tx/0x3d2e89397e86414f7e100a66c5ea40fba5707029ee427d0b10fe5e55ffb0ce95",
+    "account 2: account revokes CappedSwap's dUSD allowance": "https://sepolia.basescan.org/tx/0x008cc4e22172da1398ebe73b7d2c38ebb0a5c6f2ae58859afb17d835007f1259"
   },
   "tokens": {
     "risk": "0x2fdf3b4de43216f4ab5c5154afee721b5d468bb1",
@@ -57,5 +70,7 @@
       "account": "0x7D4e58759D4958dcAa0567Dd2E3b2Bd54c964A2b",
       "agent": "0x641ccB8Fdb5c2F1a4bCe8D6152da21fDE2885984"
     }
-  ]
+  ],
+  "gatedSwap": "0xffe8b18302c041afe730e9426539afd93b7941af",
+  "attester": "0x38423BbdcdD982bf11188046cA013f587dA58e7B"
 }
