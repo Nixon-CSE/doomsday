@@ -165,6 +165,18 @@ a:hover {
   pointer-events: auto;
 }
 
+/* Shards swim behind the type; a soft dark halo keeps every line readable over them. */
+.hero-overlay p,
+.hero-overlay span,
+.hero-overlay strong {
+  text-shadow: 0 1px 14px rgb(2 6 4 / 0.95), 0 0 2px rgb(2 6 4 / 0.8);
+}
+
+/* Gradient-filled type is see-through, so a shadow would show through it; it has its own glow. */
+.hero-overlay .readout-big {
+  text-shadow: none;
+}
+
 .readout {
   grid-area: readout;
   display: grid;
@@ -881,10 +893,16 @@ a:hover {
     white-space: normal;
   }
 
+  /* Out of the grid (an absolute grid child would sit in its grid area), beside the state name. */
   .corner-dial {
+    grid-area: auto;
     position: absolute;
     right: var(--pad);
-    top: calc(var(--pad) + 0.2rem);
+    top: calc(var(--pad) + 6.4rem);
+  }
+
+  .corner-dial figcaption {
+    display: none;
   }
 
   .chapter {
