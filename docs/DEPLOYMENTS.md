@@ -144,6 +144,8 @@ One Azure VM runs Herald, the Tribunal, the Variants and the keeper around the c
 - A paid read from another machine over the public HTTPS address settled on Hedera ([`0.0.7162784@1796411829.976900664`](https://hashscan.io/testnet/transaction/0.0.7162784%401796411829.976900664)).
 - `qwen2.5:3b` on the VM's CPU takes about 30 s on its first call while the model loads, then about 2 s. Both are inside the Clock's 180 s window.
 
+**Redeployed Sat 5 Dec, 06:20 UTC, at `6e733a2`**, so the phase 6–7 re-quote fix is live. The first real news after it reached all five agents. Each paid Herald over x402 and recorded its decision on Chronicle (#399–403). The details and links are in `docs/AUDIT-INTEGRATIONS.md`.
+
 **The first setup run stopped at the model download.** Ollama's installer had only just started the service. The script now waits for Ollama to answer, and the second run finished cleanly.
 
 ### The keeper, live (`npm run drill:spike`, Sat 5 Dec, ~00:24 IST)

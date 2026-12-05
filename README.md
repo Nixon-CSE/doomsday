@@ -189,6 +189,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - [Phase 2–3 audit](docs/AUDIT-PHASE2-3.md)
 - [Phase 4–5 audit](docs/AUDIT-PHASE4-5.md)
 - [Setting up a new machine](docs/SETUP.md)
+- [Integration audit](docs/AUDIT-INTEGRATIONS.md)
 - [Work phases and checklist](docs/PHASES.md)
 - [Screens and words](docs/UX.md)
 - [Decisions log](docs/DECISIONS.md)
