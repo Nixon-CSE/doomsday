@@ -1,5 +1,44 @@
 # Deployments
 
+## Base Sepolia: the agent swaps only through CappedSwap (review R-3, Sat 5 Dec, 16:28–16:45 UTC)
+
+Design: DECISIONS 027. Contract: `contracts/src/port/CappedSwap.sol` (unit tests, plus fork tests against the real SwapRouter02 and our pool). Saved run: `ports/bloxchain/runs/demo-2026-12-05T16-31-30-768Z.json`, `result: ok`.
+
+| What | Address |
+|---|---|
+| CappedSwap (dRISK/dUSD 0.3%, 25 per swap, 100 per caller per hour, no owner) | [`0x5f1cc06ec8125b768698bb390161b73ea11114a9`](https://sepolia.basescan.org/address/0x5f1cc06ec8125b768698bb390161b73ea11114a9) |
+
+**The migration, one `setup` run (16:28:47–16:29:15 UTC):**
+
+| Step | Tx |
+|---|---|
+| Owner deploys CappedSwap | [`0x41be0d0f…2de3`](https://sepolia.basescan.org/tx/0x41be0d0f961fa6d6ed9a54ccc2f1194e70e9cc990d22881eb42c065052d52de3) |
+| Guard batch: register `swapExactIn`, whitelist CappedSwap, **unlist the router** from `exactInputSingle` | [`0xa6bdf635…7673`](https://sepolia.basescan.org/tx/0xa6bdf63566c5a2e2a619001856f47ba3d59c4ab264acf8f5d9712ee83d2e7673) |
+| Role batch: agent may sign and broadcaster may submit `swapExactIn`; **both lose their router-swap grants** | [`0xacc2d2c7…4370`](https://sepolia.basescan.org/tx/0xacc2d2c71ea2a25c05efbd843f32de749917bd3249b7812bbe092f55863d4370) |
+| Account approves CappedSwap (dRISK, dUSD) | [`0xba114501…673e`](https://sepolia.basescan.org/tx/0xba11450152e3863cdf34ecd11b341bd291eab5e271df0d646f0e72d7ba86673e), [`0xbd151636…974e`](https://sepolia.basescan.org/tx/0xbd1516362e5719c2fc3fc768256e786eac39e62b76859ac7d3b5e0e5b5dc974e) |
+| Account sets the router's allowances to 0 (dRISK, dUSD) | [`0x0c3cd37d…dc07`](https://sepolia.basescan.org/tx/0x0c3cd37d6ea631ad1593e42a94700433bb8bebfe7f62b9109783b8d4dd6ddc07), [`0xdaa07630…257e`](https://sepolia.basescan.org/tx/0xdaa0763020422f46fe437c1026e495a93046be350e0795314e05bddbc87e257e) |
+
+A second `setup` run sent nothing (guard and roles already configured).
+
+**The demo, against the live Hedera Clock:**
+
+| Step (UTC) | Hedera Clock | What happened on Base Sepolia | Tx |
+|---|---|---|---|
+| 1 · 16:31:35 | Dawn | Agent-signed swap of 10 through CappedSwap: **settled** (586,740 gas) | [`0xe6267548…8948`](https://sepolia.basescan.org/tx/0xe6267548fb12f853bda6c293feeb358b0ad34aad3cca754db4a18eefaf118948) |
+| 2 · 16:31:39 | Dawn | The same call aimed at the position manager: **refused by the account, `TargetNotWhitelisted`** | [`0x776ecb7f…9ff0`](https://sepolia.basescan.org/tx/0x776ecb7f92b79cb83a8905520a3ed05e23df1067eafdacaabbfebfed8ded9ff0) |
+| 3 · 16:31:42 | Dawn | A swap of 50, over the cap of 25: the account ran it and **CappedSwap refused, `OverSwapCap(50, 25)`**. Bloxchain recorded the inner transaction FAILED inside a mined outer one; nothing moved | [`0x5c3c1ce8…bdf6`](https://sepolia.basescan.org/tx/0x5c3c1ce8d36c39bc8e1503e5ba1fb7680b3d838df19ed6bc62c885983fa2bdf6) |
+| 4 · 16:31:46 | Dawn | The old path, `exactInputSingle` straight on the router: **refused by the account, `NoPermission(broadcaster)`**. No role may submit the router swap any more | [`0x987af526…be10`](https://sepolia.basescan.org/tx/0x987af526318876e0d355156b76459b85cff9ad310b58ba16dacbe2073c36be10) |
+| — · 16:32:12 | **Midnight**, struck by the keeper 9.2 s after a 45% spike (`npm run drill:spike`, `drills/runs/spike-2026-12-05T16-31-59-044Z.json`) | | [HashScan `0xb878c74a…cf1c`](https://hashscan.io/testnet/transaction/0xb878c74ac54db86e7787c4296798b0b5fcc795f4187ee8b95f57f61181cacf1c) |
+| 5a · 16:32:22 | Midnight | Watcher: owner-signed role batch removes the agent's `swapExactIn` grant | [`0xd6a3a87d…02a1`](https://sepolia.basescan.org/tx/0xd6a3a87de899cf6fa36766fa876e31dcd38346bd0612ecbc959c0dae3a5002a1) |
+| 5b · 16:32:26 | Midnight | The same allowed swap: **refused by the account, `SignerNotAuthorized(agent)`** | [`0xba638f52…8814`](https://sepolia.basescan.org/tx/0xba638f5237382ad5884915c65517114ff8284176c54f1dfa3e8fa3badf6d8814) |
+| 6a · 16:45:30 | Dawn again | Watcher restores the grant | [`0xd26d1a70…5cf4`](https://sepolia.basescan.org/tx/0xd26d1a709e9dfe795c436d91e98297b4c5f21eb40e1f93e9bc7406ab3fa95cf4) |
+| 6b · 16:45:33 | Dawn | The swap: **settled** again (578,893 gas). The account's window now shows 30 used of 100 | [`0xc6f644ce…35ba`](https://sepolia.basescan.org/tx/0xc6f644ce97fbaa82cca5c3793d9b89718654c99824bcf3634f7271b2538035ba) |
+
+**Failed attempts, kept:**
+- The first `setup` stopped before sending anything: `forge lint` had rewritten `contracts/out/CappedSwap.sol/CappedSwap.json` without bytecode. Fixed with `forge build --force`; `setup` now says so when it happens.
+- The first demo (`demo-2026-12-05T16-30-43-363Z.json`) stopped at step 3. CappedSwap's refusal decoded correctly, but its arguments are bigints, which the run record's JSON couldn't hold. The refusal itself is on-chain. Refusal args are now written as strings.
+- A second `setup` stopped because the owner couldn't top up the broadcaster (testnet ETH). Setup now warns and carries on.
+
 ## Base Sepolia: the Bloxchain port, driven by the Hedera Clock (PHASES 6.1, Sat 5 Dec, ~10:30–10:50 IST)
 
 Code: `ports/bloxchain/` (`npm run port -- setup | swap | stray | watch | demo`). Design: DECISIONS 022. Addresses and setup transactions: `ports/bloxchain/base-sepolia.json`. Saved run: `ports/bloxchain/runs/demo-2026-12-05T05-05-12-017Z.json`.

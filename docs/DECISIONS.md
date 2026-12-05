@@ -2,6 +2,21 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 027 · The Bloxchain agent swaps only through CappedSwap (5 Dec)
+
+**Why.** Nixon's review (R-3) said the account stops the agent but doesn't limit it. 022 says so too: Bloxchain's guard checks the target and the function, not the arguments, so an agent key with its grant could swap the whole float in one call, or name another recipient.
+
+**What changed.**
+- **A swap contract that fixes the arguments that matter:** `contracts/src/port/CappedSwap.sol`. It has one pool (both tokens and the fee are set at deploy). The output always goes back to the caller. Each swap is capped at 25, and each caller's total at 100 per hour. It has no owner and holds nothing between calls.
+- **The account's whitelist moves to it.** `swapExactIn` is registered and whitelisted only to CappedSwap. The router comes off `exactInputSingle`'s whitelist, the agent's and the broadcaster's router grants are removed, and the router's allowances go to zero. The account approves CappedSwap without a limit. That is safe because CappedSwap only pulls from its caller, so only the account's own governed call can spend it.
+- **The halt is unchanged.** At Midnight the watcher withdraws the agent's grant, now on `swapExactIn`, and the account refuses with `SignerNotAuthorized` before CappedSwap is reached.
+- **Two kinds of refusal, reported apart.** `execute()` in `blox.ts` now reads the receipt's inner records: when the account runs the call and CappedSwap reverts it, Bloxchain records the inner transaction as FAILED inside a successful outer one. The demo shows both kinds: the account's refusals (`TargetNotWhitelisted`, `NoPermission`, `SignerNotAuthorized`) and CappedSwap's (`OverSwapCap`).
+- **`setup` only grants the agent's swap while the Clock is at Dawn.** Run at Midnight, it leaves the agent halted for the watcher to restore.
+
+**What it still doesn't do.**
+- A stolen agent key can still trade up to 100 an hour against the pool at a bad `minOut`. The loss is bounded by the caps and by slippage; the key can't move funds anywhere else.
+- The caps are per caller, set at deploy, and can't be changed: new caps mean a new CappedSwap and one guard batch.
+
 ### 026 · Nexus type: Big Shoulders, Fraunces, IBM Plex Mono (5 Dec)
 
 **Why.** Mithilesh asked for a change of font after seeing 025. We showed four sets on the hero line, and he chose the industrial one.

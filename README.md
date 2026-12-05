@@ -238,7 +238,7 @@ The product only ever talks to real services. Unit tests use fixed inputs: Found
 - **The Base Sepolia watcher is a laptop process.**
   - The Bloxchain account can't read Hedera, so a watcher carries the Clock across. It holds the account owner's key, which never goes on the server.
   - If it's stopped or offline, the agent there keeps trading through a Hedera Midnight. That happened in the 09:31 run: the laptop running it had lost its connection.
-  - The whitelist bounds which contract and function the agent may call, not the amount or the recipient (DECISIONS 022).
+  - Bloxchain's whitelist bounds only the contract and function. The amount and recipient are bounded by CappedSwap, the agent's only swap: one pool, output back to the account, 25 per swap and 100 an hour (DECISIONS 027). A stolen agent key can still trade up to that cap at a bad price.
 - **Herald keeps items in memory.** A restart loses them, but their hashes stay on HCS, and judges refuse a mismatched item.
 - **Not done:** the Tachi port was cut.
 - **Some trades fill before the herd trips the Clock.** That's the threshold (3 agents). After Midnight, no risk-increasing trade fills.
