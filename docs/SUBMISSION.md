@@ -28,6 +28,8 @@ On the final code, we posted one fake "Hedera consensus halted" headline to the 
 
 Every decision, ruling and payment is on-chain.
 
+**The run in the film (6 Dec, 09:38 UTC), on the same live system:** the herd tripped Midnight 13 s after the headline, in the same transaction as the third sell. Two judges ruled it a Mirage 11 s later; the third judge's model timed out, and two of three is enough. On Base Sepolia, both agents' Bloxchain grants were withdrawn 8 s and 12 s after the strike. Nothing sold at Midnight, and the Clock stepped back to Dawn 25 minutes later.
+
 **Measured, not just demoed.** We ran 24 labelled fake and 24 real headlines (from Cointelegraph, Decrypt and The Block) through the live judges and agents:
 
 | | Fakes ruled Mirage | Reals wrongly frozen |
@@ -49,9 +51,9 @@ Contracts are Solidity on Hedera's EVM, built and tested with Foundry, and verif
 - **DoomsdayClock** holds the Incursion Meter, the Petrov Switch, the Tribunal votes and the timed states. It goes Dawn → Dusk → Eclipse → Midnight, relaxes one level per 5 minutes, and caps every Midnight at 15 minutes and at 3 restrictions a day.
 - **BunkerVault** swaps through SaucerSwap V2's real router, approving the HTS tokens' ERC-20 facades for exactly the trade amount.
 - **Testing:**
-  - 62 unit and fuzz tests with 8 invariants, for example "the Exit Hatch never fails" and "a lone judge can't move the Clock". We checked that the invariants fail on deliberately broken contracts.
+  - 85 unit and fuzz tests with 8 invariants, for example "the Exit Hatch never fails" and "a lone judge can't move the Clock". We checked that the invariants fail on deliberately broken contracts.
   - 8 fork tests run herd → Midnight → 2-of-3 Mirage on the deployed Clock's own bytecode and state.
-  - 96 TypeScript unit tests.
+  - 183 TypeScript unit tests.
   - A live suite of 30 tests that hits only real services.
 
 Hedera is load-bearing everywhere:
@@ -105,7 +107,15 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - **The edges, stated honestly:**
   - the watcher fails closed after 60 s of not reading the Clock;
   - Bloxchain's whitelist bounds the target and function; ClockGatedSwap bounds the amount and recipient, so a stolen agent key can lose at most the hourly cap to slippage. Its Dawn proof makes the halt fail closed even with the watcher offline (DECISIONS 027, 029);
-  - the Builder Feedback Form is filled in (5 Dec, from the points in `docs/BLOXCHAIN-FEEDBACK.md`).
+  - **The Builder Feedback Form is completed** (5 Dec). Our feedback is in the root [`FEEDBACK.md`](../FEEDBACK.md#bloxchain).
+- **The sequence you asked a demo to show, on one account in one run:** an allowed swap, `TargetNotWhitelisted`, the Midnight role-batch revoke, `SignerNotAuthorized`, the restore, and the agent trading again. All six links are in the README's [Bloxchain section](../README.md#bloxchain), and the film shows them from 2:49.
+
+### Uniswap Foundation: Build with Uniswap
+
+- **Every agent trade on Base Sepolia goes through Uniswap v3.** ClockGatedSwap calls SwapRouter02 `exactInputSingle` for one pool, sends the output back to the agent's account, caps each swap and each hour, and only trades with a fresh proof that the Hedera Clock is at Dawn.
+- **Our own pool,** dRISK/dUSD 0.3%, created and seeded through the NonfungiblePositionManager.
+- **Code and lines:** the README's [Uniswap section](../README.md#uniswap) links `ClockGatedSwap.sol#L117`, `port.ts#L214` and `#L230`, the addresses, the fork tests, and the transactions.
+- **Feedback:** [`FEEDBACK.md`](../FEEDBACK.md#uniswap), linked in the Uniswap Developer Feedback Form.
 
 ## Before submitting (PHASES 8.6)
 
@@ -113,4 +123,6 @@ Proof: the README's "What we proved" table and `docs/DEPLOYMENTS.md`.
 - [ ] The `TODO N` lines in the README and here resolved.
 - [ ] The video uploaded: 2–4 min, ≥ 720p, your own voice.
 - [x] The Bloxchain feedback form filled in.
+- [ ] The Uniswap Developer Feedback Form (https://developers.uniswap.org/hackathon-feedback) submitted, with the link to `FEEDBACK.md`.
+- [ ] The video link added to the README's "Demo video" line.
 - [ ] `hackathon-helper`'s `validate-submission` run.
