@@ -157,4 +157,4 @@ Doomsday itself uses language models at runtime:
 - **Claude Code:** most of the code and the doc drafts, as each row above says.
 - **Ours to finish:**
   - the final README and submission wording;
-  - the video script, read by a real person (no generated voice).
+  - the video script, read by Nixon, a team member, in his own voice (no generated voice). Mixing the takes onto the film (line placement, fades, the music bed) was done with scripts Claude Code wrote.
