@@ -51,6 +51,13 @@ fi
 # The installer starts the service; give it a moment to answer before pulling.
 for _ in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 2; done
 ollama pull qwen2.5:3b
+# Keep Qwen loaded: by default Ollama unloads a model after 5 idle minutes, and reloading it on this
+# CPU takes ~30 s, which a judge's call can't afford (DECISIONS 037). Load it once now.
+install -d /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="OLLAMA_KEEP_ALIVE=-1"\n' > /etc/systemd/system/ollama.service.d/keep-alive.conf
+systemctl daemon-reload && systemctl restart ollama
+for _ in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 2; done
+curl -fs http://127.0.0.1:11434/api/generate -d '{"model":"qwen2.5:3b","keep_alive":-1}' >/dev/null
 
 log "app user and code"
 id -u "$RUNAS" >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin "$RUNAS"
