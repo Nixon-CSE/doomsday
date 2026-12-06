@@ -88,7 +88,7 @@ export default function Home() {
   return (
     <>
       <Loader show={!booted} lines={lines} state={live.clock?.state} />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: booted ? 1 : 0 }} transition={{ duration: 1.2, delay: booted ? 1.6 : 0 }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: booted ? 1 : 0 }} transition={{ duration: 1.2, delay: booted ? 1 : 0 }}>
         <Header state={live.clock?.state} block={live.block} />
       </motion.div>
       <main>

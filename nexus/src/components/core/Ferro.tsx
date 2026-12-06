@@ -13,9 +13,10 @@
  * They freeze where they are, the ones that reached the floor light it up, and after a hold they're
  * let back into their orbits. While the real Clock is at Midnight they stay frozen, wherever they are.
  *
- * The same scene is the loader: the core swells from a small drop, its crown rises, and the beads and
- * droplets fly in from the dark as each real read comes back from Hedera. Once the Clock has been read,
- * the whole thing glides into the hero's place.
+ * The same scene is the loader. The core swells from a small drop and its crown rises while the camera
+ * swings slowly round it. Each real read that comes back from Hedera draws a ring of light round it and
+ * flares the spike tips, and the beads and droplets drift in. Once the Clock has been read, a shockwave
+ * goes out and the core grows into the hero, in the same place.
  */
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
@@ -31,7 +32,7 @@ export interface FerroProps {
   state: State | undefined;
   /** Agents selling inside the Clock's herd window, read live. */
   selling: number | undefined;
-  /** False while the loader is up; the scene glides into the hero's place when it turns true. */
+  /** False while the loader is up; the scene grows into the hero when it turns true. */
   ready: boolean;
   /** The loader's real reads, 0 to 1. */
   progress: number;
@@ -57,10 +58,11 @@ const RELEASE = 2.4;
 const FIRST_AFTER = 4;
 
 const SHARDS = 1400;
+const GLOWING = Math.ceil(SHARDS / 4);
 /** The herd's mean orbit plane; the headline's shockwave runs through it. */
 const BAND = new THREE.Vector3(0.22, 1, 0.34).normalize();
 const BAND_TILT = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), BAND);
-const FLOOR_Y = -2.45;
+const FLOOR_Y = -2.9;
 const DOWN = new THREE.Vector3(0.14, -1, 0.12).normalize();
 
 const smooth = (t: number) => {
@@ -98,6 +100,12 @@ interface Live {
   /** Seconds since the dump began, or -1 outside one. */
   drop: number;
   pulse: number;
+  /** Seconds since the last shockwave left the core (a headline, or the Clock read), or -1. */
+  wave: number;
+  waveAt: number;
+  /** When each read's ring began to draw, or -1; and the flare the newest read put on the spike tips. */
+  reads: number[];
+  readFlare: number;
   bump: number;
   flash: number;
 }
@@ -153,13 +161,13 @@ function Fluid({ live }: { live: RefObject<Live> }) {
     const a = l.flow * 0.22;
     uniforms.uPole.value.set(0.42 * Math.sin(a), 0.78, 0.42 * Math.cos(a) + 0.18).normalize();
     // While loading it swells from a small drop to full size.
-    mesh.current?.scale.setScalar(0.6 + 0.52 * glide(l.shown));
+    mesh.current?.scale.setScalar(0.7 + 0.65 * glide(l.shown));
     uniforms.uFlow.value = l.flow;
     uniforms.uSpike.value = l.spike;
     uniforms.uSharp.value = l.sharp;
     uniforms.uWobble.value = l.wobble;
     uniforms.uGlowColor.value.copy(EMERALD).lerp(CRIMSON, Math.max(l.heat, l.flash));
-    uniforms.uGlow.value = (0.5 + 1.6 * l.bump + 3 * l.flash + 1.6 * l.heat) * smooth(l.shown * 1.4);
+    uniforms.uGlow.value = (0.5 + 1.6 * l.bump + 3 * l.flash + 1.6 * l.heat + 3 * l.readFlare) * smooth(l.shown * 1.4 + l.readFlare);
   });
 
   return <mesh ref={mesh} geometry={geometry} material={material} />;
@@ -173,7 +181,7 @@ function Droplets({ live }: { live: RefObject<Live> }) {
       size: 0.035 + rand() * 0.075,
       phase: rand() * Math.PI * 2,
       tilt: (rand() - 0.5) * 1.6,
-      near: 1.28 + rand() * 0.42,
+      near: 1.62 + rand() * 0.45,
       far: 4 + rand() * 3,
       rate: 0.12 + rand() * 0.18,
       bob: rand() * 6,
@@ -243,7 +251,7 @@ interface Bead {
 }
 
 function Herd({ live }: { live: RefObject<Live> }) {
-  const { shards, geometry, material } = useMemo(() => {
+  const { shards, geometry, material, glow } = useMemo(() => {
     const rand = seeded(47);
     const list: Bead[] = [];
     for (let i = 0; i < SHARDS; i++) {
@@ -252,7 +260,7 @@ function Herd({ live }: { live: RefObject<Live> }) {
         .normalize();
       const u = new THREE.Vector3().crossVectors(n, Math.abs(n.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)).normalize();
       const v = new THREE.Vector3().crossVectors(n, u);
-      const radius = 1.6 + 1.55 * rand() ** 1.3;
+      const radius = 1.95 + 1.6 * rand() ** 1.3;
       list.push({
         u,
         v,
@@ -283,18 +291,22 @@ function Herd({ live }: { live: RefObject<Live> }) {
       emissiveIntensity: 0,
       envMapIntensity: 0.9,
     });
-    return { shards: list, geometry: g, material: m };
+    // One bead in four carries its own light, so the swarm glimmers.
+    const lit = new THREE.MeshBasicMaterial({ color: EMERALD.clone(), toneMapped: false });
+    return { shards: list, geometry: g, material: m, glow: lit };
   }, []);
 
   useEffect(
     () => () => {
       geometry.dispose();
       material.dispose();
+      glow.dispose();
     },
-    [geometry, material],
+    [geometry, material, glow],
   );
 
   const mesh = useRef<THREE.InstancedMesh>(null);
+  const glowing = useRef<THREE.InstancedMesh>(null);
   const tmp = useMemo(
     () => ({
       o: new THREE.Object3D(),
@@ -307,11 +319,11 @@ function Herd({ live }: { live: RefObject<Live> }) {
     [],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const m = mesh.current;
-    if (!m) return;
+    const gm = glowing.current;
+    if (!m || !gm) return;
     const l = live.current;
-    const t = clock.elapsedTime;
     const { o, pos, tan, p0, t0, axis } = tmp;
 
     const at = (s: Bead, time: number, outPos: THREE.Vector3, outTan: THREE.Vector3) => {
@@ -347,11 +359,14 @@ function Herd({ live }: { live: RefObject<Live> }) {
       o.position.copy(pos);
       axis.copy(s.u).add(s.v).normalize();
       o.quaternion.setFromAxisAngle(axis, s.seed * 6.28 + l.orbit * s.spin * 2);
-      o.scale.setScalar(s.size * here);
+      o.scale.setScalar(s.size * here * (i % 4 === 0 ? 0.75 : 1));
       o.updateMatrix();
-      m.setMatrixAt(i, o.matrix);
+      if (i % 4 === 0) gm.setMatrixAt(i / 4, o.matrix);
+      else m.setMatrixAt(i - Math.floor(i / 4) - 1, o.matrix);
     });
     m.instanceMatrix.needsUpdate = true;
+    gm.instanceMatrix.needsUpdate = true;
+    glow.color.copy(EMERALD).lerp(CRIMSON, Math.max(l.heat, l.flash > 0.02 ? 1 : 0)).multiplyScalar(1.1 + 0.9 * l.bump + 2 * l.flash);
 
     // Emerald as the herd turns on the headline, a crimson flash at the halt, a low crimson at Midnight.
     const turning = l.drop < 0 ? smooth(l.pulse / 0.6) * 0.12 : l.drop < HALT ? 0.12 + 0.18 * (l.drop / HALT) : 0;
@@ -360,7 +375,12 @@ function Herd({ live }: { live: RefObject<Live> }) {
     if (l.heat > 0.5) material.emissiveIntensity = Math.max(material.emissiveIntensity, 0.35 * l.heat);
   });
 
-  return <instancedMesh ref={mesh} args={[geometry, material, SHARDS]} frustumCulled={false} />;
+  return (
+    <>
+      <instancedMesh ref={mesh} args={[geometry, material, SHARDS - GLOWING]} frustumCulled={false} />
+      <instancedMesh ref={glowing} args={[geometry, glow, GLOWING]} frustumCulled={false} />
+    </>
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -392,12 +412,12 @@ function Floor({ live }: { live: RefObject<Live> }) {
   });
   return (
     <mesh position={[0, FLOOR_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} material={material}>
-      <planeGeometry args={[7.5, 7.5]} />
+      <planeGeometry args={[9, 9]} />
     </mesh>
   );
 }
 
-/** The headline arriving: a thin shockwave leaving the core through the herd's plane. */
+/** A thin shockwave leaving the core through the herd's plane: when a headline lands, and when the Clock is read. */
 function Pulse({ live }: { live: RefObject<Live> }) {
   const ref = useRef<THREE.Mesh>(null);
   const material = useMemo(
@@ -409,11 +429,11 @@ function Pulse({ live }: { live: RefObject<Live> }) {
   useFrame(() => {
     const m = ref.current;
     if (!m) return;
-    const p = live.current.pulse;
+    const p = live.current.wave;
     const k = p >= 0 && p < 1.6 ? p / 1.6 : -1;
     m.visible = k >= 0;
     if (k < 0) return;
-    m.scale.setScalar(1.2 + 3.2 * (1 - (1 - k) ** 3));
+    m.scale.setScalar(1.5 + 3.4 * (1 - (1 - k) ** 3));
     material.opacity = 0.55 * (1 - k) ** 2;
   });
   return (
@@ -421,6 +441,95 @@ function Pulse({ live }: { live: RefObject<Live> }) {
       <ringGeometry args={[0.992, 1, 192]} />
     </mesh>
   );
+}
+
+/** One ring per read the loader makes, each at its own tilt, drawn round the core as that read lands. */
+const READ_RINGS = [
+  { radius: 2.1, tilt: new THREE.Euler(1.25, 0.2, 0) },
+  { radius: 2.35, tilt: new THREE.Euler(0.85, -0.65, 0.3) },
+  { radius: 2.6, tilt: new THREE.Euler(1.75, 0.55, -0.25) },
+] as const;
+
+const ringVertex = /* glsl */ `
+varying float vAlong;
+void main() {
+  vAlong = uv.x;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+// Drawn up to uArc, brightest at the head, like a line being scribed.
+const ringFragment = /* glsl */ `
+uniform vec3 uColor;
+uniform float uArc;
+uniform float uAlpha;
+varying float vAlong;
+void main() {
+  if (vAlong > uArc) discard;
+  float head = smoothstep(uArc - 0.06, uArc, vAlong);
+  gl_FragColor = vec4(uColor * (0.45 + 2.6 * head) * uAlpha, 1.0);
+}
+`;
+
+function Rings({ live }: { live: RefObject<Live> }) {
+  const rings = useMemo(
+    () =>
+      READ_RINGS.map(({ radius }) => ({
+        geometry: new THREE.TorusGeometry(radius, 0.0045, 6, 360),
+        material: new THREE.ShaderMaterial({
+          vertexShader: ringVertex,
+          fragmentShader: ringFragment,
+          uniforms: { uColor: { value: EMERALD.clone() }, uArc: { value: 0 }, uAlpha: { value: 0 } },
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false,
+        }),
+      })),
+    [],
+  );
+  useEffect(
+    () => () => {
+      for (const r of rings) {
+        r.geometry.dispose();
+        r.material.dispose();
+      }
+    },
+    [rings],
+  );
+  const refs = useRef<(THREE.Mesh | null)[]>([]);
+
+  useFrame(({ clock }) => {
+    const l = live.current;
+    const t = clock.elapsedTime;
+    // Once the page opens they widen and fade into the herd.
+    const gone = l.ready ? smooth((t - l.readyAt) / 1.3) : 0;
+    rings.forEach((r, k) => {
+      const m = refs.current[k];
+      const start = l.reads[k] ?? -1;
+      if (!m) return;
+      m.visible = start >= 0 && gone < 1;
+      if (!m.visible) return;
+      const u = r.material.uniforms;
+      u.uArc!.value = glide((t - start) / 1.5) * 1.001;
+      u.uAlpha!.value = (1 - gone) * 0.9;
+      (u.uColor!.value as THREE.Color).copy(l.color);
+      m.scale.setScalar(1 + 0.35 * gone);
+      m.rotation.z = (READ_RINGS[k]?.tilt.z ?? 0) + t * 0.12 * (k % 2 ? -1 : 1);
+    });
+  });
+
+  return rings.map((r, k) => (
+    <mesh
+      key={READ_RINGS[k]?.radius}
+      ref={(el) => {
+        refs.current[k] = el;
+      }}
+      geometry={r.geometry}
+      material={r.material}
+      rotation={READ_RINGS[k]?.tilt}
+      visible={false}
+    />
+  ));
 }
 
 function Halo({ live }: { live: RefObject<Live> }) {
@@ -441,8 +550,8 @@ function Halo({ live }: { live: RefObject<Live> }) {
     material.opacity = (0.035 + 0.035 * l.bump) * smooth(l.shown * 1.5);
   });
   return (
-    <mesh position={[0, 0, -3.5]} material={material}>
-      <planeGeometry args={[14, 14]} />
+    <mesh position={[0, 0, -1.9]} material={material}>
+      <planeGeometry args={[11, 11]} />
     </mesh>
   );
 }
@@ -508,6 +617,10 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     nextCycle: Number.POSITIVE_INFINITY,
     drop: -1,
     pulse: -1,
+    wave: -1,
+    waveAt: -100,
+    reads: [-1, -1, -1],
+    readFlare: 0,
     bump: 0,
     flash: 0,
   });
@@ -533,9 +646,21 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     l.progress = progress;
     if (ready && !l.ready) {
       l.readyAt = t;
+      l.waveAt = t;
       l.nextCycle = t + FIRST_AFTER - PULSE_AT;
     }
     l.ready = ready;
+
+    // A ring for each read that has come back, at least 0.9 s apart, so they draw one after another.
+    const came = Math.round(l.progress * READ_RINGS.length);
+    for (let k = 0; k < came; k++) {
+      const prev = k > 0 ? (l.reads[k - 1] ?? -1) : -1;
+      if ((l.reads[k] ?? -1) < 0 && (k === 0 || (prev >= 0 && t >= prev + 0.9))) {
+        l.reads[k] = Math.max(t, 0.4);
+        l.readFlare = 1;
+      }
+    }
+    l.readFlare = damp(l.readFlare, 0, 2.2, dt);
 
     // The loader's progress never runs ahead of the reads, and takes at least a moment to fill.
     l.shown = damp(l.shown, l.ready ? 1 : Math.min(l.progress, t / 3.4), 1.5, dt);
@@ -551,7 +676,10 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
       l.nextCycle = t + CYCLE;
     }
     const into = l.cycleAt >= 0 ? t - l.cycleAt : -1;
-    l.pulse = into >= PULSE_AT ? into - PULSE_AT : -1;
+    const pulse = into >= PULSE_AT ? into - PULSE_AT : -1;
+    if (pulse >= 0 && l.pulse < 0) l.waveAt = t;
+    l.pulse = pulse;
+    l.wave = t - l.waveAt < 1.6 ? t - l.waveAt : -1;
     const drop = into >= DROP_AT && into < DROP_AT + HOLD + RELEASE ? into - DROP_AT : -1;
     if (drop >= 0 && l.drop < 0) l.dropOrbit = l.orbit;
     l.drop = drop;
@@ -572,8 +700,8 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     l.orbit += dt * l.speed * held;
     l.color.copy(EMERALD).lerp(CRIMSON, Math.max(l.heat, l.flash));
 
-    // From the centre of the loader to the hero's place.
-    const place = l.ready ? glide((t - l.readyAt) / 2.6) : 0;
+    // The loader's small core grows into the hero's, in the same place, a little higher.
+    const place = l.ready ? glide((t - l.readyAt) / 2.4) : 0;
     const wide = viewport.aspect > 1.15;
     const p = pointer.current;
     p.x = damp(p.x, p.tx, 2.5, dt);
@@ -581,13 +709,14 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     const scrolled = Math.min(1.2, window.scrollY / window.innerHeight);
     const g = root.current;
     if (g) {
-      const loading = Math.min(1, viewport.height / 7.4);
-      const hero = Math.min(1.1, (viewport.width * (wide ? 0.52 : 0.8)) / 6.1);
+      const loading = Math.min(0.82, viewport.height / 8.6);
+      const hero = Math.min(1.2, viewport.height / 6.6, viewport.width / 8.6);
       g.scale.setScalar(THREE.MathUtils.lerp(loading, hero, place));
-      g.position.x = THREE.MathUtils.lerp(0, wide ? viewport.width * 0.21 : 0, place);
-      g.position.y = THREE.MathUtils.lerp(viewport.height * 0.08, wide ? 0.1 : viewport.height * 0.27, place) + scrolled * 1.6 + Math.sin(t * 0.6) * 0.04;
-      g.rotation.x = 0.16 + p.y * 0.16 + scrolled * 0.4;
-      g.rotation.y = -0.25 + p.x * 0.24 - scrolled * 0.2;
+      g.position.x = 0;
+      g.position.y = THREE.MathUtils.lerp(viewport.height * 0.06, viewport.height * (wide ? 0.2 : 0.29), place) + scrolled * 1.6 + Math.sin(t * 0.6) * 0.04;
+      g.rotation.x = 0.16 + p.y * 0.14 + scrolled * 0.4;
+      // While loading the camera swings slowly round to the front as the reads land.
+      g.rotation.y = -0.25 + p.x * 0.22 - scrolled * 0.2 - 1.1 * (1 - glide(l.shown));
     }
     camera.lookAt(0, 0, 0);
 
@@ -615,6 +744,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
         <Droplets live={live} />
         <Herd live={live} />
         <Pulse live={live} />
+        <Rings live={live} />
         <Floor live={live} />
       </group>
       <Dust />
