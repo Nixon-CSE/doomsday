@@ -47,6 +47,7 @@ We audited at every phase and re-checked each cited transaction against the chai
 | [AUDIT-PHASE6-7-REVIEW](AUDIT-PHASE6-7-REVIEW.md) | Sat 5 Dec, H41 | An independent review of the phase 6–7 audit |
 | [AUDIT-INTEGRATIONS](AUDIT-INTEGRATIONS.md) | Sat 5 Dec | Every outside system, checked live |
 | [AUDIT-PORT-SWAP](AUDIT-PORT-SWAP.md) | Sun 6 Dec | Security note: ClockGatedSwap and the Dawn attester |
+| [AUDIT-FINAL](AUDIT-FINAL.md) | Sun 6 Dec, after submission | All 225 cited transactions re-checked on-chain, the tests, the live system, and the fit for each judging stream |
 | [AUDIT-NEXUS-SWARM](AUDIT-NEXUS-SWARM.md), [AUDIT-NEXUS-POOL](AUDIT-NEXUS-POOL.md), [AUDIT-NEXUS-POOL-REVIEW](AUDIT-NEXUS-POOL-REVIEW.md) | Sat 5 Dec | The dashboard redesigns |
 | [`slither/`](slither/) | Sun 6 Dec | Slither's static-analysis output for the contracts |
 
