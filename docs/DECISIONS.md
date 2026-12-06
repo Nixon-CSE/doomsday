@@ -2,6 +2,15 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 036 · The live page explains itself, and every reading names its source (6 Dec)
+
+**Why.** Mithilesh called `/live` the heart of the site: a judge should understand it without help and be able to check every number. The console showed bare readings ("GREEN", "NOT FILLED · 22:49", a red line on a bar) with no explanation, times without dates that made yesterday's trades look current, and most panels had no link to their proof.
+
+**What.**
+- **Four numbered cards, each with a plain one-line explanation and a link to its source.** 01 the Clock (its state on the four-step scale, when it steps down; links to the contract). 02 the herd meter, selling and buying, against both limits the Clock trips on (agent count and share of the money), with the rules' own numbers in the sentence. 03 the five agents: each one's newest trade, what the chain did with it, how long ago, and the transaction (links to the agents' HCS topic). 04 the judges: the headline, each judge's vote and model, when they ruled, and what the Clock did with the votes (links to the judges' topic).
+- **Nothing is inferred that the chain doesn't say.** An agent with no trade inside the herd window is labelled "idle", not "watching". A replay says "REPLAY · NOT LIVE" at the top, with its date and run file. Nemotron is now named as a model family, so judge A's votes read correctly once it votes.
+- **The pool's liquid is darker and more like a real surface.** A slowly drifting field of wavelets tilts the surface normal, so the lights break into moving glints, and the surface mostly reflects the dark room. The state's colour stays below the surface in thin caustic threads.
+
 ### 035 · The hero becomes a ferrofluid core and its herd; the loader is the same scene (6 Dec)
 
 **Why.** Mithilesh found the astrolabe odd in the hero: seen nearly face-on, its knurled bezel read as a tyre, and it was a second clock after the loader's dial, which he also disliked. He chose a ferrofluid core with the herd round it, and asked for the loading animation to become the hero rather than come before it.

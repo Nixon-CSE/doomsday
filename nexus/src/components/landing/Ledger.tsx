@@ -48,9 +48,10 @@ export function Ledger() {
   }, []);
 
   return (
-    <div className="mt-10">
-      <p className="over-scene font-mono text-xs tracking-[0.2em] text-mute">WRITTEN TO HEDERA · LIVE</p>
-      <ul className="smoke mt-3 divide-y divide-white/6 px-5">
+    <div className="pt-6">
+      <p className="over-scene font-mono text-xs tracking-[0.2em] text-ink">WRITTEN TO HEDERA · LIVE</p>
+      <p className="over-scene mt-1.5 text-[13px] text-mute">The newest message on each of the four HCS topics every step is logged to. Each opens on HashScan.</p>
+      <ul className="smoke mt-4 divide-y divide-white/6 px-5">
         {TOPICS.map((t) => {
           const row = rows[t.key];
           return (

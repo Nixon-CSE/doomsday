@@ -72,17 +72,28 @@ export const liquidFragment = /* glsl */ `
     vec3 N = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
     if (N.y < 0.0) N = -N;
     vec3 V = normalize(cameraPosition - vWorld);
-    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-    vec3 R = reflect(-V, N);
-    float spec = pow(max(dot(R, normalize(vec3(-0.35, 1.0, 0.45))), 0.0), 90.0) + 0.5 * pow(max(dot(R, normalize(vec3(0.6, 0.8, -0.2))), 0.0), 40.0);
+    // Wavelets: a slow drifting height field tilts the normal, so the studio lights break into moving
+    // glints the way they do on a real surface. They stir harder as the whirlpool builds.
+    vec2 wp = vWorld.xz * 1.6 + vec2(uTime * 0.21, -uTime * 0.15);
+    float h0 = fbm(wp);
+    vec2 slope = vec2(fbm(wp + vec2(0.05, 0.0)) - h0, fbm(wp + vec2(0.0, 0.05)) - h0);
+    vec3 Nw = normalize(N + vec3(slope.x, 0.0, slope.y) * (1.3 + uDrain * 1.6) * (1.0 - vFrozen));
+    float fres = pow(1.0 - max(dot(Nw, V), 0.0), 4.0);
+    vec3 R = reflect(-V, Nw);
+    float spec = pow(max(dot(R, normalize(vec3(-0.35, 1.0, 0.45))), 0.0), 220.0) * 1.6 + 0.5 * pow(max(dot(R, normalize(vec3(0.6, 0.8, -0.2))), 0.0), 60.0);
+    // What a dark liquid mostly shows is the room: a dim floor below the horizon, the softbox above.
+    vec3 room = mix(vec3(0.008, 0.012, 0.011), vec3(0.16, 0.19, 0.18), smoothstep(0.5, 0.98, R.y));
 
     // Liquid: filaments of light that wind tighter toward the drain as the whirlpool builds.
     float swirl = vAngle + uDrain * 3.2 / (vR + 0.35) + uTime * (0.04 + uDrain * 0.7) / (vR * 0.35 + 0.45);
     float bands = fbm(vec2(cos(swirl), sin(swirl)) * 1.7 + vec2(vR * 1.35 - uTime * 0.12, vR * 0.4));
     float caustic = pow(1.0 - abs(bands * 2.0 - 1.0), 7.0);
     float well = exp(-vR * vR * 1.6) * (0.35 + uDrain * 1.2);
-    vec3 deep = vec3(0.006, 0.03, 0.022);
-    vec3 liquid = deep + uTint * uGlow * (0.06 + caustic * 0.75 + well * 0.9 + fres * 0.35) + vec3(0.85, 1.0, 0.95) * spec * 0.55;
+    // A deep, nearly black body: the state's light lives below the surface in thin caustic threads and
+    // the drain's well; on top sit the room's reflection and the glints.
+    vec3 deep = vec3(0.004, 0.018, 0.014);
+    vec3 body = deep + uTint * uGlow * (0.03 + caustic * 0.36 + well * 0.6);
+    vec3 liquid = mix(body, room, 0.05 + 0.7 * fres) + vec3(0.9, 1.0, 0.97) * spec * 0.7;
 
     // Ice: pale frost cut by crystal lines, brightest along the advancing front.
     float edge = cellEdge(vWorld.xz * 1.7);

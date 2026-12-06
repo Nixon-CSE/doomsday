@@ -247,7 +247,7 @@
 
   /* A smoked panel: dark, round-cornered, lit faintly from below. Not frosted glass. */
   .smoke {
-    border-radius: 28px;
+    border-radius: 0;
     background: linear-gradient(180deg, rgb(18 21 23 / 0.88), rgb(8 9 10 / 0.94));
     border: 1px solid rgb(255 255 255 / 0.07);
     box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 -30px 60px -40px rgb(16 185 129 / 0.18);

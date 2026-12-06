@@ -293,7 +293,8 @@ export function Experience({ part }: { part: Part }) {
     const status = recent && agent.trade ? statusOf(agent.trade) : undefined;
     if (status?.tone === "refused") return { persona: a.persona, status: "REFUSED", tone: "refused" };
     if (agent?.heading === "sell" || agent?.heading === "buy") return { persona: a.persona, status: agent.heading.toUpperCase(), tone: agent.heading };
-    return { persona: a.persona, status: "watching", tone: "calm" };
+    // Idle: no trade inside the herd window, which is all the chain can say.
+    return { persona: a.persona, status: "idle", tone: "calm" };
   });
   const judges = ((atLive ? liveHearing : storyHearing)?.seats ?? []).map((s) => toneOf(s.vote));
 

@@ -31,9 +31,10 @@ const FAMILIES: [RegExp, string, string][] = [
   [/qwen/i, "Alibaba", "Qwen"],
   [/claude/i, "Anthropic", "Claude"],
   [/llama/i, "Meta", "Llama"],
+  [/nemotron/i, "NVIDIA", "Nemotron"],
 ];
 
-const HOSTS: Record<string, string> = { groq: "Groq", ollama: "local" };
+const HOSTS: Record<string, string> = { groq: "Groq", ollama: "local", nvidia: "NVIDIA" };
 
 /** "groq:openai/gpt-oss-20b" → OpenAI · GPT-OSS · gpt-oss-20b, run on Groq. */
 export function vendorOf(id: string): Vendor {
