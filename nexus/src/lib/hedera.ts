@@ -186,6 +186,14 @@ async function topicJson<T>(topic: string, limit: number, range = ""): Promise<(
   });
 }
 
+/** Hedera's newest record-file block: its number and the consensus time it closed at. */
+export async function latestBlock(): Promise<{ number: number; at: number }> {
+  const { blocks } = await get<{ blocks: { number: number; timestamp: { to: string } }[] }>("/blocks?order=desc&limit=1");
+  const b = blocks[0];
+  if (!b) throw new Error("mirror: no blocks");
+  return { number: b.number, at: Number(b.timestamp.to) };
+}
+
 /**
  * A topic's newest messages, newest first: each JSON body as written, with the topic's sequence
  * number and consensus time beside it (a body can carry its own `seq` and `at`, as Herald's does).

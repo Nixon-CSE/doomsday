@@ -20,10 +20,10 @@ function Chapter({ id, n, kicker, title, children }: { id: string; n: string; ki
           <span aria-hidden className="stamp pointer-events-none absolute -top-[0.55em] -left-[0.12em] text-[clamp(120px,14vw,220px)] text-transparent [-webkit-text-stroke:1px_rgba(142,163,154,0.22)]">
             {n}
           </span>
-          <p className="over-scene relative font-mono text-xs tracking-[0.28em] text-emerald-hi" data-rise>
+          <p className="eyebrow over-scene relative text-emerald-hi!" data-rise>
             {kicker}
           </p>
-          <h2 className="over-scene relative mt-4 font-display text-[clamp(44px,4.8vw,82px)] leading-[0.92] font-black tracking-[-0.005em] text-ink uppercase" data-split="chars">
+          <h2 className="over-scene relative mt-4 font-serif text-[clamp(48px,5.2vw,92px)] leading-[0.95] font-normal tracking-[-0.02em] text-ink" data-split="chars">
             {title}
           </h2>
           <div className="relative mt-7">{children}</div>
@@ -79,7 +79,7 @@ export function Story({ story, hearing, chain }: { story: StoryFacts; hearing?: 
           ))}
         </ul>
         <div className="mt-7 flex items-end gap-6" data-rise>
-          <p className="over-scene font-display text-[clamp(60px,6.2vw,104px)] leading-none font-black text-amber [text-shadow:0_0_40px_rgba(245,158,11,0.45)]">
+          <p className="over-scene font-serif text-[clamp(64px,6.6vw,112px)] leading-none font-normal tracking-[-0.03em] text-amber [text-shadow:0_0_40px_rgba(245,158,11,0.45)]">
             <span className="num" data-count={share} data-dp="2">
               {share.toFixed(2)}
             </span>
@@ -166,7 +166,7 @@ export function Story({ story, hearing, chain }: { story: StoryFacts; hearing?: 
       <Chapter id="proof" n="06" kicker="48 HEADLINES · 24 FAKE, 24 REAL" title="Measured, not claimed.">
         <div className="grid grid-cols-2 gap-3">
           <div className="smoke px-6 py-5" data-rise>
-            <p className="font-display text-[clamp(56px,5.2vw,88px)] leading-none font-black text-emerald-hi glow">
+            <p className="font-serif text-[clamp(60px,5.6vw,96px)] leading-none font-normal tracking-[-0.03em] text-emerald-hi glow">
               <span className="num" data-count="24">
                 24
               </span>
@@ -175,7 +175,7 @@ export function Story({ story, hearing, chain }: { story: StoryFacts; hearing?: 
             <p className="mt-3 font-mono text-xs text-mute">fake dumps stopped</p>
           </div>
           <div className="smoke px-6 py-5" data-rise="0.12">
-            <p className="font-display text-[clamp(56px,5.2vw,88px)] leading-none font-black text-emerald-hi glow">
+            <p className="font-serif text-[clamp(60px,5.6vw,96px)] leading-none font-normal tracking-[-0.03em] text-emerald-hi glow">
               <span className="num" data-count="24">
                 24
               </span>

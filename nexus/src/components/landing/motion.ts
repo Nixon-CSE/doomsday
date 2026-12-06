@@ -3,6 +3,7 @@
 /**
  * Scroll-driven text motion, set up once per section from data attributes, so the markup says what
  * moves and the motion code stays in one place:
+ *   data-split="lines"             each line rises out of its own mask
  *   data-split="chars" | "words"   letters rise into place / words lift out of a blur
  *   data-scramble                  the text decodes from noise, like a wire coming in
  *   data-count="59.11" data-dp="2" a number rolls up from zero
@@ -34,7 +35,11 @@ export function useReveal(root: RefObject<HTMLElement | null>, deps: unknown[] =
     const ctx = gsap.context(() => {
       const at = (target: Element, start = "top 82%") => ({ trigger: target, start, toggleActions: "play none none reverse" });
 
-      for (const node of el.querySelectorAll<HTMLElement>("[data-split]")) {
+      for (const node of el.querySelectorAll<HTMLElement>("[data-split='lines']")) {
+        const split = SplitText.create(node, { type: "lines", mask: "lines" });
+        gsap.from(split.lines, { yPercent: 105, duration: 1.15, ease: "expo.out", stagger: 0.09, scrollTrigger: at(node) });
+      }
+      for (const node of el.querySelectorAll<HTMLElement>("[data-split]:not([data-split='lines'])")) {
         const by = node.dataset.split === "chars" ? "chars" : "words";
         const split = SplitText.create(node, { type: by === "chars" ? "lines,chars" : "words", mask: by === "chars" ? "lines" : undefined });
         gsap.from(by === "chars" ? split.chars : split.words, {
