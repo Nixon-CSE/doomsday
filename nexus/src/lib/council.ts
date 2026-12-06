@@ -57,10 +57,10 @@ export function claimText(c: Claim): string {
 export function verdictOf(votes: { real: number; mirage: number } | undefined, rules: Pick<Rules, "pendingDuration" | "maxMidnight" | "exitPaceBps" | "exitWindow">, heard: boolean): Verdict {
   const pace = `${rules.exitPaceBps / 100}% / ${minutes(rules.exitWindow)}`;
   if (votes && votes.mirage >= 2) {
-    return { tone: "decoy", title: `DECOY — HALT EXTENDED TO ${minutes(rules.maxMidnight).toUpperCase()}`, detail: `${votes.mirage} of 3 judges found the headline false. Midnight holds to ${minutes(rules.maxMidnight)} from the trip.` };
+    return { tone: "decoy", title: `FAKE (MIRAGE) — HALT EXTENDED TO ${minutes(rules.maxMidnight).toUpperCase()}`, detail: `${votes.mirage} of 3 judges found the headline false. Midnight holds to ${minutes(rules.maxMidnight)} from the trip.` };
   }
   if (votes && votes.real >= 2) {
-    return { tone: "real", title: `REAL — RED PACED EXIT ${pace.toUpperCase()}`, detail: `${votes.real} of 3 judges confirmed it. Logged only: Midnight ends at ${minutes(rules.pendingDuration)}, then exits are paced.` };
+    return { tone: "real", title: `REAL — PACED EXIT ${pace.toUpperCase()}`, detail: `${votes.real} of 3 judges confirmed it. Logged only: Midnight ends at ${minutes(rules.pendingDuration)}, then exits are paced.` };
   }
   if (heard) {
     return { tone: "open", title: "NO DECISION YET — CLOCK DEFAULT STANDS", detail: `Midnight for ${minutes(rules.pendingDuration)}, then paced exits at ${pace}. Disagreement can't loosen it.` };
