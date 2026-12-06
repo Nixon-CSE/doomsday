@@ -6,19 +6,19 @@ The Doomsday Clock for AI stampedes.
 
 **Live dashboard:** https://doomsday-nexus.vercel.app: every number is read in your browser from Hedera testnet's mirror node. **Live news wire:** https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/health
 
-When one headline makes a crowd of AI trading agents rush into the same trade, Doomsday strikes midnight on Hedera and halts their risky trades on-chain. Then a tribunal of three AI judges, on three different open model families, checks the headline at its source. Real news gets an orderly, paced exit. A fake keeps the halt in place. The AI can never move money or loosen a rule; it can only say "wait".
+When one headline makes a crowd of AI trading agents rush into the same trade, Doomsday strikes midnight on Hedera and halts their trades on-chain. Then a tribunal of three AI judges, on three different open model families, checks the headline at its source. Real news gets an orderly, paced exit. A fake keeps the halt in place. The AI can never move money or loosen a rule; it can only say "wait".
 
 Built for ETHGlobal Agentic Markets, 3–6 December 2026.
 
 ## In 30 seconds
 
-- **What it is:** a circuit breaker for herds of AI trading agents. When one headline sends them all the same way, a Clock contract on Hedera strikes Midnight and their risky trades are refused on-chain, on Hedera and on another chain. AI judges check the headline, and they can only keep a halt, never lift one.
+- **What it is:** a circuit breaker for herds of AI trading agents. When one headline sends them all the same way, a Clock contract on Hedera strikes Midnight and their trades are refused on-chain, on Hedera and on another chain. AI judges check the headline, and they can only keep a halt, never lift one.
 - **Watch it:** https://doomsday-nexus.vercel.app. Chapters 01–06 replay recorded runs from their saved files; 07 is live from Hedera testnet.
 - **Three transactions that prove it:**
   1. **The herd trips Midnight.** Five AI agents sell on a fake headline, and the Clock halts them ([trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb), live system, 5 Dec 09:31 UTC).
   2. **The judges rule it fake.** Three judges on three model families vote MIRAGE, and the halt is held ([deciding vote](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1)).
   3. **The halt crosses chains.** 22 s after a Hedera Midnight, an agent's swap on Base Sepolia is refused `DawnExpired` before any watcher acts ([refusal](https://sepolia.basescan.org/tx/0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d)), and every halt there is logged back on Hedera ([port log](https://hashscan.io/testnet/topic/0.0.11750320)).
-- **Measured, off-chain, on 48 headlines:** 24 of 24 fake dumps stopped and 24 of 24 real stories left open. By the Clock's own rules, a fixed pause stops none of the fakes and halting every time freezes all the real stories. Read [the caveats](#measured-the-2x2): our fakes fail the source check by construction.
+- **Measured, off-chain, on 48 headlines, all three judges answering:** 24 of 24 fake dumps stopped and 24 of 24 real stories left open. By the Clock's own rules, a fixed pause stops none of the fakes and halting every time freezes all the real stories. Read [the caveats](#measured-the-2x2): our fakes fail the source check by construction.
 - **Ask it yourself:** `curl https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/health` (the news wire) and `curl https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/dawn` (the attester's current Dawn proof, or the Clock state that stops it signing).
 
 ## Why
@@ -27,15 +27,35 @@ AI traders read the same feeds. In October 2026 researchers showed that one fake
 
 ## How it works
 
-See [docs/TRD.md](docs/TRD.md) for the full design. In short:
+```mermaid
+flowchart TD
+    N["A headline on the paid news wire<br/>(Herald)"] --> A["Five AI trading agents read it<br/>(Variants, three model families)"]
+    A -- "3+ agents with half the money<br/>rush the same way within a minute" --> C["The Clock contract on Hedera<br/>strikes Midnight: every trade refused"]
+    P["Or the pool price jumps"] --> C
+    C --> J["Three AI judges check the headline<br/>(Tribunal: its source, other outlets, the ledger)"]
+    J -- "2 of 3 say fake (MIRAGE)" --> H["The halt is held for 15 minutes"]
+    J -- "real, or no decision" --> E["After 180 s: risk-reducing trades<br/>allowed slowly, no new risk"]
+    H --> D["Back to Dawn: normal trading"]
+    E --> D
+    C -- "the Dawn proof stops" --> B["Agents on Base Sepolia are refused too<br/>(Bloxchain accounts)"]
+```
 
-- **Bunker**: each agent's vault. The agent can only call `swap`; the owner can always leave through the Exit Hatch.
-- **Doomsday Clock**: Dawn → Dusk → Eclipse → Midnight.
-- **Incursion Meter**: detects when 3+ agents with half the value move the same way within a minute. No AI involved.
-- **Tribunal**: three judges, 2-of-3, and they can only make things stricter.
-- **Herald**: the news feed agents pay for per read, with x402 on Hedera.
-- **Variants**: five trader agents.
-- **Nexus**: the live dashboard.
+Every step is written to Hedera: the agents' decisions, the judges' reasoning and votes, and each halt on Base, on their own HCS topics. The design is in [docs/TRD.md](docs/TRD.md).
+
+**The words we use**
+
+| Name | What it is | Code |
+|---|---|---|
+| **Clock** | The contract that sets how much risk any agent may take. Four states: **Dawn** (normal, inside the owner's caps), **Dusk** (risky trades at a quarter of the cap), **Eclipse** (no new risk; risk-reducing trades allowed slowly), **Midnight** (every trade refused). It relaxes by at most one state per 5 minutes and has no way to move tokens | `contracts/src/DoomsdayClock.sol` |
+| **Incursion Meter** | The herd detector inside the Clock: 3+ agents holding half the value, moving the same way within a minute. Plain code, no AI | the same contract |
+| **Bunker** | Each agent's vault. The agent can only `swap`, and only as the Clock allows; the owner can always leave through the Exit Hatch | `contracts/src/BunkerVault.sol` |
+| **Tribunal** | Three AI judges on three model families (NVIDIA Nemotron, OpenAI gpt-oss, Alibaba Qwen). The model only restates the headline as claims; code checks them. 2 of 3 decide, and they can only make a halt stricter, never lift it | `tribunal/` |
+| **MIRAGE** | The judges' verdict that a headline is fake. It holds the halt for up to 15 minutes, at most 3 times a day | |
+| **Herald** | The news wire the agents pay for, per read, with x402 on Hedera | `herald/` |
+| **Variants** | The five AI trading agents | `variants/` |
+| **Dawn proof** | A 30-second signed note that the Clock is at Dawn. Agents on Base Sepolia can't read Hedera, so every swap there must carry one | `ports/bloxchain/` |
+| **Watcher** | A second lock on Base Sepolia: it withdraws the agents' trading rights at Midnight and gives them back at Dawn | `ports/bloxchain/` |
+| **Nexus** | The dashboard: recorded runs, then the live system | `nexus/` |
 
 ## Status
 
@@ -75,9 +95,10 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
   - The halt crossing to Base Sepolia, from a recorded port demo (5 Dec, 19:05 UTC): timed from the Hedera strike, with every step on BaseScan and the halts on the Hedera port log.
   - The measured campaign, with its caveats.
 - **Live (07):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
+- **Written to Hedera, live:** the newest message on each of the four HCS topics, in plain words: the news wire's log of every headline it served, the agents' decisions and trades, the judges' votes, and each halt on Base Sepolia. Each links to its topic on HashScan, and it refreshes every 15 s.
 
 It's a static page with no backend and no keys:
-- **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics.
+- **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the news wire, agents, judges and Base halts from their HCS topics.
 - **The story and the replays** come from saved run files in `drills/runs/`, copied as recorded.
 
 Nothing on it is staged, and nothing can trade from it. Without WebGL the scene is dropped and every word stays.
@@ -100,7 +121,7 @@ When the Clock trips an Incursion, the Tribunal (`tribunal/`) takes over:
 
 1. **Find the headline.** It reads the agents' own Chronicle decisions from just before the trip and takes the item most of the herd cited.
 2. **Read it.** Each judge pays Herald for its own copy with x402. Judges never see the `drill` label; they have to catch a fake on evidence.
-3. **Restate it.** The judge's model (Gemini 3.5 Flash, gpt-oss-120b or local Qwen) turns the headline into checkable claims in a strict template. It doesn't say whether the headline is true.
+3. **Restate it.** The judge's model (NVIDIA Nemotron, gpt-oss-120b or local Qwen; judge A ran Gemini 3.5 Flash in the runs before 6 Dec, DECISIONS 032) turns the headline into checkable claims in a strict template. It doesn't say whether the headline is true.
 4. **Check it, in code.** Is the story in the named outlet's own feed? Do two other outlets carry it? Does the ledger agree? Is Hedera mainnet still producing blocks, and did SaucerSwap's mainnet HBAR/USDC pool move the way the headline says? News is about the real network, so the ledger checks read mainnet.
 5. **Vote.** Any check fails: MIRAGE. Source and corroboration pass and the ledger agrees: REAL. Otherwise no vote. The reasoning goes to the Verdicts topic first, then the vote to the Clock. Two matching votes decide. MIRAGE keeps the halt for up to 15 minutes; nothing a judge says can end a halt early.
 

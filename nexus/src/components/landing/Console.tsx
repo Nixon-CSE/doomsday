@@ -6,6 +6,7 @@ import type { Frame } from "@/lib/frame";
 import { HASHSCAN, type Trade, deployment } from "@/lib/hedera";
 import { SIGNAL, type State } from "@/lib/states";
 import { MEANING, type Status, clockTime, countdown, short, statusOf } from "@/lib/words";
+import { Ledger } from "./Ledger";
 import { Proof, REPO, txUrl } from "./links";
 
 export const DRILLS = [
@@ -197,6 +198,8 @@ export function Console({ frame, hearing, replay, canReplay, stale, gaveUp, onPl
             </div>
           )}
         </div>
+
+        <Ledger />
       </div>
 
       <footer className="mt-20 flex flex-wrap items-center gap-2">
