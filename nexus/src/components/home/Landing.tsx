@@ -58,7 +58,7 @@ function Problem() {
 
 function Cite({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="rounded-full border border-white/10 px-3.5 py-1.5 text-mute transition-colors hover:border-emerald/50 hover:text-ink">
+    <a href={href} target="_blank" rel="noreferrer" className="border border-white/10 px-3.5 py-1.5 text-mute transition-colors duration-300 hover:border-emerald/50 hover:bg-emerald/8 hover:text-ink">
       {children} ↗
     </a>
   );
@@ -324,13 +324,15 @@ function Final({ live }: { live: Live }) {
       <div className="relative mt-12 flex flex-wrap items-center justify-center gap-4">
         <Magnetic>
           <Link href="/live" className="pill">
-            <span className="size-2 animate-beacon rounded-full bg-emerald-hi shadow-[0_0_10px_#34d399]" />
+            <span className="size-1.5 rotate-45 animate-beacon bg-emerald-hi shadow-[0_0_10px_#34d399]" />
             Watch it live
+            <span className="arrow">→</span>
           </Link>
         </Magnetic>
         <Magnetic>
           <Link href="/story" className="pill pill-quiet">
             Read the story
+            <span className="arrow">→</span>
           </Link>
         </Magnetic>
       </div>

@@ -710,10 +710,10 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     const g = root.current;
     if (g) {
       const loading = Math.min(0.82, viewport.height / 8.6);
-      const hero = Math.min(1.2, viewport.height / 6.6, viewport.width / 8.6);
+      const hero = Math.min(1.05, viewport.height / 7.6, viewport.width / 9.6);
       g.scale.setScalar(THREE.MathUtils.lerp(loading, hero, place));
       g.position.x = 0;
-      g.position.y = THREE.MathUtils.lerp(viewport.height * 0.06, viewport.height * (wide ? 0.2 : 0.29), place) + scrolled * 1.6 + Math.sin(t * 0.6) * 0.04;
+      g.position.y = THREE.MathUtils.lerp(viewport.height * 0.06, viewport.height * (wide ? 0.17 : 0.27), place) + scrolled * 1.6 + Math.sin(t * 0.6) * 0.04;
       g.rotation.x = 0.16 + p.y * 0.14 + scrolled * 0.4;
       // While loading the camera swings slowly round to the front as the reads land.
       g.rotation.y = -0.25 + p.x * 0.22 - scrolled * 0.2 - 1.1 * (1 - glide(l.shown));

@@ -179,7 +179,7 @@ export function Console({ frame, hearing, replay, canReplay, stale, gaveUp, onPl
             ))}
             {replay && (
               <button type="button" onClick={onLive} className="pill">
-                <span className="size-2 rounded-full bg-emerald-hi shadow-[0_0_10px_#34D399]" />
+                <span className="size-1.5 rotate-45 bg-emerald-hi shadow-[0_0_10px_#34D399]" />
                 Back to live
               </button>
             )}
