@@ -186,6 +186,22 @@ async function topicJson<T>(topic: string, limit: number, range = ""): Promise<(
   });
 }
 
+/**
+ * A topic's newest messages, newest first: each JSON body as written, with the topic's sequence
+ * number and consensus time beside it (a body can carry its own `seq` and `at`, as Herald's does).
+ */
+export async function newestOn(topic: string, limit = 5): Promise<{ body: unknown; at: number; seq: number }[]> {
+  const { messages } = await get<{ messages: TopicMessage[] }>(`/topics/${topic}/messages?order=desc&limit=${limit}`);
+  return messages.flatMap((m) => {
+    try {
+      const body: unknown = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m.message), (c) => c.charCodeAt(0))));
+      return [{ body, at: Number(m.consensus_timestamp), seq: m.sequence_number }];
+    } catch {
+      return [];
+    }
+  });
+}
+
 export interface Check {
   result: "pass" | "fail" | "unknown";
   detail: string;

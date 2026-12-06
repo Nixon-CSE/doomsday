@@ -95,9 +95,10 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
   - The halt crossing to Base Sepolia, from a recorded port demo (5 Dec, 19:05 UTC): timed from the Hedera strike, with every step on BaseScan and the halts on the Hedera port log.
   - The measured campaign, with its caveats.
 - **Live (07):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
+- **Written to Hedera, live:** the newest message on each of the four HCS topics, in plain words: the news wire's log of every headline it served, the agents' decisions and trades, the judges' votes, and each halt on Base Sepolia. Each links to its topic on HashScan, and it refreshes every 15 s.
 
 It's a static page with no backend and no keys:
-- **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the agents and judges from their HCS topics.
+- **Live data** is read by the browser from Hedera testnet's public mirror node: the Clock through `contracts/call`, and the news wire, agents, judges and Base halts from their HCS topics.
 - **The story and the replays** come from saved run files in `drills/runs/`, copied as recorded.
 
 Nothing on it is staged, and nothing can trade from it. Without WebGL the scene is dropped and every word stays.

@@ -21,7 +21,7 @@ const out = {
   bunkers: Object.fromEntries(
     Object.entries(deployment.bunkers).map(([key, address]) => [key.replace("VARIANT_", "").toLowerCase(), address]),
   ),
-  topics: { chronicle: topics.chronicle, verdicts: topics.verdicts, heraldLog: topics.heraldLog },
+  topics: { chronicle: topics.chronicle, verdicts: topics.verdicts, heraldLog: topics.heraldLog, portLog: topics.portLog },
 };
 writeFileSync(new URL("../src/deployment.json", import.meta.url), `${JSON.stringify(out, null, 2)}\n`);
 console.log("nexus: deployment synced", out.clock);
