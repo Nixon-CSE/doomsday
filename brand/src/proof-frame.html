@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500&family=Geist+Mono&display=block" rel="stylesheet">
+<style>
+  /* One proof per frame: words on the left, the explorer's own page on the right. Filled from the URL query. */
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: radial-gradient(90% 70% at 75% 50%, #0d2a20 0%, #060708 70%); color: #eef1f2; font-family: Geist, sans-serif; display: grid; grid-template-columns: 600px 1fr; align-items: center; gap: 64px; padding: 0 80px; }
+  .eyebrow { font-family: 'Geist Mono', monospace; font-size: 18px; letter-spacing: .28em; text-transform: uppercase; color: #34d399; }
+  h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 92px; line-height: .95; letter-spacing: -.02em; margin: 28px 0 32px; background: linear-gradient(180deg,#fff 0%,#d4dadc 45%,#8b9497 100%); -webkit-background-clip: text; color: transparent; }
+  h1 em { background: linear-gradient(180deg,#b6f5dc,#34d399 50%,#0e8f66); -webkit-background-clip: text; }
+  p { font-size: 26px; line-height: 1.45; color: #c4cbce; }
+  p b { color: #fff; font-weight: 500; }
+  .link { margin-top: 36px; font-family: 'Geist Mono', monospace; font-size: 17px; color: #858d91; word-break: break-all; }
+  .brand { position: absolute; left: 80px; top: 56px; font-family: 'Geist Mono', monospace; letter-spacing: .4em; font-size: 18px; color: #d9dfe1; }
+  .card { border-radius: 22px; overflow: hidden; border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 40px 120px -30px #000, 0 0 0 8px rgb(16 185 129 / .08); background: #fff; }
+  .card img { display: block; width: 100%; }
+</style></head>
+<body>
+  <div class="brand">DOOMSDAY</div>
+  <div><div class="eyebrow" id="e"></div><h1 id="t"></h1><p id="c"></p><div class="link" id="l"></div></div>
+  <div class="card"><img id="i"></div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    for (const k of ['e', 't', 'c', 'l']) document.getElementById(k).innerHTML = q.get(k);
+    document.getElementById('i').src = q.get('i');
+  </script>
+</body></html>
