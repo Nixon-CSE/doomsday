@@ -13,6 +13,7 @@ const PAGES = [
   { href: "/story", label: "Story" },
   { href: "/live", label: "Live" },
   { href: "/#proof", label: "Proof" },
+  { href: "/deployments", label: "Deployments" },
 ] as const;
 
 const DOT: Record<State, string> = {
