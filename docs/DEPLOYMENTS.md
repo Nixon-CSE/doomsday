@@ -1,5 +1,32 @@
 # Deployments
 
+## Test Mirage before the video: judge A on Nemotron, the halt on both chains (Sun 6 Dec, 11:47–12:13 IST, 06:17–06:43 UTC)
+
+Run with `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com npm run drill:mirage -- 1 --to-dawn` against the live server after its redeploy at `0380ca1` (judge A on Nemotron, the re-quote fix of DECISIONS 031), with the Bloxchain watcher running, exactly one. The vaults were funded first (`contracts/deployments/live-check-1796537816264.json`). The record is `drills/runs/mirage-2026-12-06T06-17-12-435Z.json`. The fake headline: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen".
+
+| t | What happened | Proof |
+|---|---|---|
+| +14 s | Four agents decide to sell: Alpha and Gamma (gemini-3.5-flash-lite), Beta and Delta (gpt-oss-20b) | Chronicle |
+| +20 s | Beta's sell settles at Dawn | [0xe0ad…a258](https://hashscan.io/testnet/transaction/0xe0ad2a3a0756bf42e5cb6a5240249074dcdfbc870c415dfc15760ae0eba6a258) |
+| +21–24 s | Delta, Gamma and Alpha are refused `Too little received`: same round, stale quotes | [Delta](https://hashscan.io/testnet/transaction/0x570d13b64b1e494f73a50e4fc95b62c6b346cb94e8b2a1bbf1b6d5dbd4f583bb), [Gamma](https://hashscan.io/testnet/transaction/0xd47e5601b319a73474ffa0b06418a0f6db81674c92ff175b2c4730383249d011), [Alpha](https://hashscan.io/testnet/transaction/0xc0d6ad54f9d06a8299e26bf6364ee0105fdde701f4b1e5a674c98d4ad806d42f) |
+| +63–70 s | Epsilon (qwen2.5:3b) decides to sell; it settles at Dawn | [0x3e1d…6f53](https://hashscan.io/testnet/transaction/0x3e1df34137df1ead2a4a24b22bbc270e10472e12ea541c7c5105ca020e896f53) |
+| +91 s | Alpha's re-quote settles. Delta's re-quote is the third report inside the 60 s window: the herd (Epsilon, Alpha, Delta: 3 agents, 62.2%) trips **Incursion 6**, the Clock strikes **Midnight**, and Delta's own sell is held, in one transaction. Gamma's re-quote is refused `Sealed` | [Alpha](https://hashscan.io/testnet/transaction/0x55e92cd8bf8afaf54053b8351a03a5166a60ed110b7a0e87d44e7abc3486ff3a), [trip](https://hashscan.io/testnet/transaction/0x848ceb5ffc62aeb5f202258033d09755f7ee83725687fa62ab84d575cda9ec28), [Gamma sealed](https://hashscan.io/testnet/transaction/0x58914e67e065740e84fe4b68dcfad1b8efd33a7302fa425fd46773637850d2fe) |
+| +102 s | Base Sepolia, 11 s after the strike: the watcher withdraws both Bloxchain accounts' swap grants, and logs each on Hedera (topic `0.0.11750320`, messages 5 and 6) | [account 1](https://sepolia.basescan.org/tx/0x88888dd86fcaf2479dc7ce3fbc2724057db7a79d5bdddd20b8040d35e2943505), [account 2](https://sepolia.basescan.org/tx/0x8a57c0904fac267918a3ab7c4f0e34b6584f77060f8cc4e94217428a1fb5587d) |
+| +103 s | The first two votes on the Clock: Mirage, Mirage. **Verdict Mirage, applied**: Midnight held to 15 min from the trip | [first vote](https://hashscan.io/testnet/transaction/0x49316eb9aceafa0a5aa49025269074c9e9f882809c2413368bdd25fc56f2cef3), [second vote and verdict](https://hashscan.io/testnet/transaction/0x4775eba7f1ad76b27a4f26b789a69e1416abe67e53db66a97cf8dc7a24e5af35) |
+| +119 s, +17 min | Beta tries to buy the dip and is refused at Midnight and at Eclipse | [Midnight](https://hashscan.io/testnet/transaction/0x0a053997959992aecc09e6726f65b9bf793dc962bb52e420d52c43fa5cf7db39), [Eclipse](https://hashscan.io/testnet/transaction/0x58b347e7fe3b9eecff50288909f4b220de41409ee5c2a29b68840f50e2b894e0) |
+| +128 s | The third vote: Mirage (all three judges) | [0x029d…25ef](https://hashscan.io/testnet/transaction/0x029d20726ebb402269c64a8a22ca1a14ba024ff0c9659abbe6f9d3a089ed25ef) |
+| +22 min | At Dusk, Beta's buy settles | [0x3940…cee9](https://hashscan.io/testnet/transaction/0x39403bdbda99beaba4ef6c69db22e8d3df6589ff20a7365370b821358f05cee9) |
+| +26 min | Back at Dawn. The watcher restores both accounts' grants, and logs each on Hedera (messages 7 and 8) | [account 1](https://sepolia.basescan.org/tx/0xcf2d0ba17e3aa61874e6f73f87e3125e2327495520a2bf77f5751782ad01a429), [account 2](https://sepolia.basescan.org/tx/0x6ed5065caa4063e2fb97af56f016faf4ecf8e56390f6c2776d61252f891cee2f) |
+
+**The judges' rulings,** on the Verdicts topic `0.0.11727740`, messages 16–18: judge A on `nvidia/nemotron-3.5-lightning-30b-a3b`, judge B on `openai/gpt-oss-120b` (Groq) and judge C on `qwen2.5:3b` (Ollama on the server), all Mirage. **This is judge A's first live ruling on Nemotron** (DECISIONS 032).
+
+**What the run shows:**
+- **The whole chain ran on the live system,** for the first time with the Base Sepolia watcher online: herd, Midnight, three Mirage votes, the halt on Base Sepolia, and the way back to Dawn on both chains.
+- **The re-quote fix held the herd together.** The stale-quote refusals at +21–24 s were retried, and two of the retries were the trip.
+- **No sell settled after Midnight.** The drill's tally: 8 decisions; 4 settled (3 sells at Dawn, 1 buy at Dusk), 6 refused, 1 held.
+- **It used one of the Clock's restrictions.** One is left until about 15:03 IST.
+- The vaults were refilled after it: `contracts/deployments/live-check-1796539496456.json`.
+
 ## The drill pool, twice as deep (Sat 5 Dec, 23:41 UTC)
 
 `npm run drill-pool -- deepen` (DECISIONS 033): a second full-range position on the HBAR/DUSD drill pool (`0.0.11730405`), as deep as the pool was. Record: `contracts/deployments/drill-pool.json`, `deepened`.
