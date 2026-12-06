@@ -43,6 +43,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Deeper drill pool, DECISIONS 033 (Mithilesh) | `ops/src/drill-pool.ts` (`deepen`), `drills/src/collapse.ts` (spend guard) | Mithilesh asked for a deeper pool so one small trade can't look like a market move. Claude Code wrote the step, ran it on testnet, and raised the Collapse drill's guard after checking the new dump size | AI-written, human-directed |
 | README diagram and "The words we use" (Mithilesh) | `README.md` "How it works"; the verdict banners in `nexus/src/lib/council.ts` | Mithilesh asked for the project to be clear in 30 seconds. Claude Code drew the flow and wrote the table from the TRD's rules (each state's limits checked against it), and made Nexus's banners say FAKE (MIRAGE) like the README | AI-written, human-directed |
 | Nexus "Written to Hedera, live" (Mithilesh) | `nexus/src/lib/ledger.ts`, `nexus/src/components/landing/Ledger.tsx`, `newestOn` in `nexus/src/lib/hedera.ts`, `nexus/test/ledger.test.ts` | Mithilesh asked for the ledger to be visible being written. Claude Code wrote the panel and its tests from the topics' real message shapes, and checked the lines against the live topics | AI-written, human-directed |
+| CI fix for the campaign | `drills/src/campaign.ts` | Claude Code: the campaign now loads its model keys only when run, so the unit tests and CI don't need them | AI-written, human-approved |
 | Uniswap integration notes | , README "Uniswap integration" | Claude Code drafted them from the port's code, transactions and the problems we hit; N edits them and submits the Uniswap feedback form | AI-drafted, human-edited |
 | Dawn-proof review and merge | DECISIONS 029, the server-key exception in `CLAUDE.md`, the ClockGatedSwap wording in README, SUBMISSION, DEMO and the feedback draft | Claude Code reviewed Mithilesh's ClockGatedSwap and attester, checked the live contract and the migration on Base Sepolia, and wrote the missing decision record | AI-written, human-approved |
 | Bloxchain feedback draft | `docs/BLOXCHAIN-FEEDBACK.md` | Claude Code drafted it from the port's records and transactions; N edits and submits the form | AI-drafted, human-edited |
@@ -100,7 +101,7 @@ Doomsday itself uses language models at runtime:
   - Qwen 2.5 on Ollama (Epsilon): 3B on the server, 7B on a laptop with the memory for it (DECISIONS 020).
   
   The models decide; nothing about their trades is scripted.
-- The **Tribunal** judges use one model family each: A Gemini 3.5 Flash, B gpt-oss-120b on Groq, C Qwen 2.5. The models only fill a strict template; the source, corroboration and on-chain checks are ordinary code, and code sets the verdict.
+- The **Tribunal** judges use one model family each: A NVIDIA Nemotron on NVIDIA's NIM (DECISIONS 032; Gemini 3.5 Flash until 5 Dec), B gpt-oss-120b on Groq, C Qwen 2.5. The models only fill a strict template; the source, corroboration and on-chain checks are ordinary code, and code sets the verdict.
 - **What the models can't do:** move money, loosen the Clock, or write anything but a schema-checked answer. Headlines reach them as quoted data, never as instructions.
 
 ## Who did what (5 Dec, for the judges)
