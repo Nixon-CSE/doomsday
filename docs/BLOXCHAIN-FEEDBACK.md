@@ -1,5 +1,7 @@
 # Bloxchain Builder Feedback (draft for the form)
 
+> **The current copy is in the root [`FEEDBACK.md`](../FEEDBACK.md#bloxchain)**, where the ParticleCS track asks for it. This is the draft the form was filled in from on 5 Dec, kept as it was.
+
 **The form:** https://forms.gle/DKkTisEkeEeh7nay7, required by the ParticleCS track. A draft for N to edit and paste. Every point comes from what happened building `ports/bloxchain/` on Base Sepolia (DECISIONS 022, `docs/DEPLOYMENTS.md`, `docs/AUDIT-PHASE6-7.md`, `docs/AUDIT-PHASE6-7-REVIEW.md`).
 
 ## What we built
