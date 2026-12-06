@@ -60,7 +60,7 @@
 ## ✅ For judges: every requirement, with its proof
 
 <a id="demo-video"></a>
-> **🎬 Demo video:** 3:55, 1080p, a human voice, footage at real speed with every cut marked. The link is on the ETHGlobal submission page.
+> **🎬 Demo video:** 3:55, 1080p, a human voice, footage at real speed with every cut marked. Watch it on YouTube: **https://youtu.be/7z4tvo-8YiI** (also on the ETHGlobal submission page).
 > **🌐 Live:** https://doomsday-nexus.vercel.app reads everything from Hedera testnet's public mirror node in your browser. `/live` is the running system; `/story` replays a recorded run from its saved files.
 
 ### 🧠 Hedera · Smartest DeFi Agent
