@@ -29,8 +29,11 @@ import { CAMPAIGN_FAKES } from "./campaign-headlines.ts";
 const log = createLogger("campaign");
 // The model keys come from .env, as for every other script (real environment variables still win).
 // Without this the campaign saw only keys set in the shell, and a judge with no key just abstained.
+// Only when run: the unit tests import majority() from here, and CI has no model keys. It stays above
+// JUDGES and AGENTS so that QWEN_MODEL from .env is set before they read it.
+const isMain = process.argv[1]?.endsWith("campaign.ts") ?? false;
 const key = z.string().min(1);
-loadEnv(z.object({ GEMINI_API_KEY: key, GROQ_API_KEY: key, NVIDIA_API_KEY: key }));
+if (isMain) loadEnv(z.object({ GEMINI_API_KEY: key, GROQ_API_KEY: key, NVIDIA_API_KEY: key }));
 // The server's Qwen (DECISIONS 020); the laptop matches it so the numbers describe the live judges.
 const qwen = (spec: ModelSpec) => withQwen(spec, process.env.QWEN_MODEL ?? "qwen2.5:3b");
 const JUDGES = [
@@ -222,7 +225,7 @@ async function main(): Promise<void> {
   log.info("campaign finished", { file, ...summarise(rows) });
 }
 
-if (process.argv[1]?.endsWith("campaign.ts")) {
+if (isMain) {
   main().catch((err: unknown) => {
     log.error("campaign failed", { error: err instanceof Error ? err.message : String(err) });
     process.exitCode = 1;
