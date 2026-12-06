@@ -63,7 +63,6 @@
   :focus-visible {
     outline: 2px solid var(--color-emerald-hi);
     outline-offset: 3px;
-    border-radius: 999px;
   }
 }
 
@@ -79,66 +78,156 @@
     text-shadow: 0 0 18px rgb(239 68 68 / 0.6), 0 0 70px rgb(239 68 68 / 0.4);
   }
 
-  /* The curved, glowing button: a pill with a light that runs round its edge. */
+  /* The button: a square-cut plate with corner brackets. A slow light crosses it; on hover an emerald charge
+     fills it from the left, the brackets open out and the arrow steps forward. No rounded corners. */
   .pill {
+    --tick: rgb(52 211 153 / 0.55);
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    border-radius: 999px;
-    padding: 0.95rem 1.6rem;
-    font-family: var(--font-sans);
-    font-size: 15px;
+    gap: 0.75rem;
+    border-radius: 0;
+    border: 1px solid rgb(52 211 153 / 0.3);
+    padding: 0.95rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.005em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--color-ink);
     isolation: isolate;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+    background:
+      linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.075) 49%, transparent 60%) no-repeat,
+      linear-gradient(180deg, rgb(18 24 23 / 0.92), rgb(7 9 10 / 0.96));
+    background-size: 260% 100%, 100% 100%;
+    animation: pill-sheen 5s ease-in-out infinite;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s, box-shadow 0.5s, color 0.3s;
   }
+  /* The corner brackets, just outside the plate. */
   .pill::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: conic-gradient(from var(--sheen), transparent 0 55%, var(--pill-a, #34d399) 72%, var(--pill-b, #f0f4f2) 80%, transparent 92%);
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-    animation: var(--animate-sheen);
-    z-index: -1;
+    inset: -5px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--tick), var(--tick)) top left / 10px 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top left / 1px 10px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top right / 10px 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) top right / 1px 10px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom left / 10px 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom left / 1px 10px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom right / 10px 1px no-repeat,
+      linear-gradient(var(--tick), var(--tick)) bottom right / 1px 10px no-repeat;
+    transition: inset 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
   }
+  /* The charge: fills from the left on hover, with a bright leading edge. */
   .pill::after {
     content: "";
     position: absolute;
-    inset: 1.5px;
-    border-radius: inherit;
-    background: radial-gradient(120% 140% at 50% 120%, rgb(16 185 129 / 0.28), rgb(10 12 13 / 0.94) 60%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
-    z-index: -2;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(16 185 129 / 0.1), rgb(16 185 129 / 0.3));
+    box-shadow: inset -1px 0 0 var(--pill-a, #34d399);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
   }
   .pill:hover {
+    --tick: var(--pill-a, #34d399);
     transform: translateY(-2px);
-    box-shadow: 0 10px 40px -8px rgb(16 185 129 / 0.6), 0 0 0 1px rgb(52 211 153 / 0.25);
+    border-color: var(--pill-a, #34d399);
+    box-shadow: 0 14px 40px -14px rgb(16 185 129 / 0.75);
   }
-  .pill-quiet::after {
-    background: rgb(10 12 13 / 0.8);
+  .pill:hover::before {
+    inset: -9px;
+  }
+  .pill:hover::after {
+    transform: scaleX(1);
+  }
+  .pill:active {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 0.12s;
+  }
+  .pill .arrow {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pill:hover .arrow {
+    transform: translateX(5px);
   }
   .pill-quiet {
-    --pill-a: #8ea39a;
+    --pill-a: #c9d2d4;
+    --tick: rgb(201 210 212 / 0.35);
+    border-color: rgb(255 255 255 / 0.16);
+  }
+  .pill-quiet::after {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.1));
+  }
+  .pill-quiet:hover {
+    box-shadow: 0 14px 40px -18px rgb(255 255 255 / 0.35);
   }
   .pill-amber {
     --pill-a: #f59e0b;
-    --pill-b: #ffe2a8;
+    --tick: rgb(245 158 11 / 0.6);
+    border-color: rgb(245 158 11 / 0.45);
   }
   .pill-amber::after {
-    background: radial-gradient(120% 140% at 50% 120%, rgb(245 158 11 / 0.28), rgb(10 9 6 / 0.92) 60%);
+    background: linear-gradient(90deg, rgb(245 158 11 / 0.1), rgb(245 158 11 / 0.3));
+    transform: scaleX(1);
+  }
+  @keyframes pill-sheen {
+    0% { background-position: 170% 0, 0 0; }
+    55%, 100% { background-position: -70% 0, 0 0; }
   }
 
-  /* A small rounded tag for data: chips of mono text. */
+  /* The quiet text button beside a .pill: mono caps, a rule that draws under it, and an arrow that steps. */
+  .link-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.95rem 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-steel);
+    transition: color 0.3s;
+  }
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0.25rem;
+    right: 0.25rem;
+    bottom: 0.6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.35;
+    transform: scaleX(0.25);
+    transform-origin: left;
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s;
+  }
+  .link-line:hover {
+    color: var(--color-ink);
+  }
+  .link-line:hover::after {
+    transform: scaleX(1);
+    opacity: 0.8;
+  }
+  .link-line .arrow {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-line:hover .arrow {
+    transform: translateX(5px);
+  }
+
+  /* A small square tag for data: chips of mono text. */
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid rgb(255 255 255 / 0.1);
     background: rgb(4 7 6 / 0.7);
     padding: 0.35rem 0.85rem;
@@ -158,7 +247,7 @@
 
   /* A smoked panel: dark, round-cornered, lit faintly from below. Not frosted glass. */
   .smoke {
-    border-radius: 28px;
+    border-radius: 0;
     background: linear-gradient(180deg, rgb(18 21 23 / 0.88), rgb(8 9 10 / 0.94));
     border: 1px solid rgb(255 255 255 / 0.07);
     box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 -30px 60px -40px rgb(16 185 129 / 0.18);
@@ -213,7 +302,7 @@
   /* Brushed-iron panel: fine horizontal grain, a lit top edge and an engraved border. */
   .plate {
     position: relative;
-    border-radius: 18px;
+    border-radius: 0;
     background:
       repeating-linear-gradient(0deg, rgb(255 255 255 / 0.012) 0 1px, transparent 1px 3px),
       linear-gradient(180deg, #15191b, #0b0d0e);

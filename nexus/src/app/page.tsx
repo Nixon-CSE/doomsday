@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Hero } from "@/components/home/Hero";
 import { Landing } from "@/components/home/Landing";
@@ -16,7 +17,10 @@ const GIVE_UP_MS = 6_000;
 /** Once the Clock is read, the dial holds its state this long before the doors open. */
 const HOLD_MS = 550;
 
-/** The landing page: a calibration loader, the Clock in the hero, then what Doomsday is and the proof. */
+/**
+ * The landing page. While the first reads come back from Hedera the hero's scene assembles in the middle
+ * of the screen under the loader's readings; then it glides aside for the headline, and the page opens.
+ */
 export default function Home() {
   const live = useLive();
   const [minWait, setMinWait] = useState(true);
@@ -84,9 +88,11 @@ export default function Home() {
   return (
     <>
       <Loader show={!booted} lines={lines} state={live.clock?.state} />
-      <Header state={live.clock?.state} block={live.block} />
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: booted ? 1 : 0 }} transition={{ duration: 1.2, delay: booted ? 1 : 0 }}>
+        <Header state={live.clock?.state} block={live.block} />
+      </motion.div>
       <main>
-        <Hero live={live} ready={booted} />
+        <Hero live={live} ready={booted} progress={lines.filter((l) => l.done).length / lines.length} />
         <Landing live={live} />
       </main>
     </>

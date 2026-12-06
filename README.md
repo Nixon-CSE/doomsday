@@ -87,7 +87,7 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
 ## Nexus, the dashboard
 
 **Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). Code in `nexus/` (`cd nexus && npm ci && npm run dev`). Three pages (DECISIONS 034):
-- **The landing page (`/`):** a loader that reads the mirror node, the newest block and the Clock's state. Then the Clock itself as a 3D astrolabe, driven by its live state: at Midnight its rings lock and its light turns crimson. Four live readings, how a stampede ends, the three proof transactions, and the measured campaign with its caveats.
+- **The landing page (`/`):** a loader that reads the mirror node, the newest block and the Clock's state. The same 3D scene then becomes the hero: a ferrofluid core with the herd of agents round it, driven by the Clock's live state. At Midnight its spikes stand hard, the liquid stops and the herd freezes. Four live readings, how a stampede ends, the three proof transactions, and the measured campaign with its caveats.
 - **The story (`/story`, chapters 01–06), over a 3D pool of liquidity (DECISIONS 025):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
   - The headline and its x402 payment.
   - The herd, quoted from the agents' own Chronicle records.

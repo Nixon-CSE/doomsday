@@ -2,6 +2,30 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 036 · The live page explains itself, and every reading names its source (6 Dec)
+
+**Why.** Mithilesh called `/live` the heart of the site: a judge should understand it without help and be able to check every number. The console showed bare readings ("GREEN", "NOT FILLED · 22:49", a red line on a bar) with no explanation, times without dates that made yesterday's trades look current, and most panels had no link to their proof.
+
+**What.**
+- **Four numbered cards, each with a plain one-line explanation and a link to its source.** 01 the Clock (its state on the four-step scale, when it steps down; links to the contract). 02 the herd meter, selling and buying, against both limits the Clock trips on (agent count and share of the money), with the rules' own numbers in the sentence. 03 the five agents: each one's newest trade, what the chain did with it, how long ago, and the transaction (links to the agents' HCS topic). 04 the judges: the headline, each judge's vote and model, when they ruled, and what the Clock did with the votes (links to the judges' topic).
+- **Nothing is inferred that the chain doesn't say.** An agent with no trade inside the herd window is labelled "idle", not "watching". A replay says "REPLAY · NOT LIVE" at the top, with its date and run file. Nemotron is now named as a model family, so judge A's votes read correctly once it votes.
+- **The pool's liquid is darker and more like a real surface.** A slowly drifting field of wavelets tilts the surface normal, so the lights break into moving glints, and the surface mostly reflects the dark room. The state's colour stays below the surface in thin caustic threads.
+
+### 035 · The hero becomes a ferrofluid core and its herd; the loader is the same scene (6 Dec)
+
+**Why.** Mithilesh found the astrolabe odd in the hero: seen nearly face-on, its knurled bezel read as a tyre, and it was a second clock after the loader's dial, which he also disliked. He chose a ferrofluid core with the herd round it, and asked for the loading animation to become the hero rather than come before it.
+
+**What.**
+- **The core is ferrofluid** (`components/core/Ferro.tsx`, `shaders.ts`). It is a smooth, glossy black ball with a crown of spikes where a slowly turning magnetic pole pulls on it, as real ferrofluid does beside a magnet; spikes all over hid the ball's shape. The spikes are a field of cones: one per cell of a 3D lattice, each projected onto the surface and summed, so they are round with smooth valleys between them, and each wanders and breathes a little. The normal is rebuilt on the GPU from two nearby samples, and the spike field is skipped where the pole doesn't reach. The material is black glass, lit mostly white with a cold backlight; emerald shows only at the tips.
+- **The live Clock sets how it stands.** The state and the herd's live selling count set the spikes' height and sharpness: low at Dawn, taller at Dusk and Eclipse. At Midnight they stand hard, the liquid stops moving, the tips burn crimson and the herd freezes wherever it is.
+- **The herd is 1,400 small steel beads** in one slow swirling disc round the core, one draw call. Pointed blades that turned to face their path read as a shoal of fish, so the beads only tumble. Every 14 s a headline lands. A shockwave leaves the core through the herd's plane, and the beads dive. The halt catches them: they freeze mid-fall, those that reached the floor light a crimson hex grid, and after a hold they ease back into their orbits. This loop illustrates the mechanism; it isn't a reading. The readings are in the instrument strip.
+- **One scene for the loader and the hero.** While the first reads come back, the core sits in the middle of the screen with only the readings over it. It swells from a small drop, its crown rises, and the beads and loose droplets drift in as each real read lands; the loader stays at least 4.2 s so this reads slowly. Once the Clock is read, the scene grows into the hero and the headline comes in under it. The dial is gone. On `/story` and `/live` the readings sit on an iron veil that parts like two doors, because their scene is the pool.
+- **Later the same day: centred, and more to watch while loading.** Mithilesh wanted the core to stay where it is on a reload instead of moving aside, so it now grows in place: the same centre, raised a little and about 1.5× larger, with the headline centred beneath it. While loading, the camera swings slowly round to face it. Each real read draws a thin emerald ring round the core that closes as the read lands, and the core's tips flare. When the Clock is read, the rings widen and fade into the herd, and a shockwave goes out through it. A quarter of the beads now glow emerald, crimson during a halt.
+- **Square buttons and an instrument-rail nav.** Mithilesh asked for no rounded corners and for every button to move. Buttons are now square-cut plates with corner brackets: a slow light crosses them, and on hover an emerald charge fills them from the left, the brackets open and the arrow steps forward. The nav is a rail of numbered cells (01 Story … 04 Code); the page you're on has a lit top edge, and on phones it folds into a menu. A dark pool sits behind the hero's words so the herd passes under them.
+- **What went.** The astrolabe (`components/clock/`), its iris constant `APERTURE`, and the loader's dial.
+
+**What it doesn't do.** The stampede loop is art, so it never claims a number; every figure on the page is still read live or copied from a saved run.
+
 ### 034 · Nexus opens on a landing page; the story and the live console get their own pages (6 Dec)
 
 **Why.** Mithilesh found the page opened straight into the story, with a loader and type that looked basic next to other hackathon sites. A visitor should first see what Doomsday is, with the proof, and choose the story or the live system from there.

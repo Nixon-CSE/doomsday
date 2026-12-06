@@ -12,9 +12,6 @@ export const MEANING: Record<State, string> = {
 /** Minutes past 11 on the dial: the distance to 12 is the state (DECISIONS 025). */
 export const DIAL_MINUTE: Record<State, number> = { Dawn: 45, Dusk: 53, Eclipse: 57, Midnight: 60 };
 
-/** How open the iris at the Clock's core stands: wide at Dawn, cracked for paced exits, shut at Midnight. */
-export const APERTURE: Record<State, number> = { Dawn: 1, Dusk: 0.5, Eclipse: 0.15, Midnight: 0 };
-
 /**
  * Hand angles for 11:mm, in radians clockwise from 12. Not wrapped, so a hand moving from 11:57 to
  * 12:00 turns forward and one relaxing from 12:00 to 11:57 turns back, the short way both times.

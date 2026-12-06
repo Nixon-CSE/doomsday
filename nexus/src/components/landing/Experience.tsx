@@ -293,7 +293,8 @@ export function Experience({ part }: { part: Part }) {
     const status = recent && agent.trade ? statusOf(agent.trade) : undefined;
     if (status?.tone === "refused") return { persona: a.persona, status: "REFUSED", tone: "refused" };
     if (agent?.heading === "sell" || agent?.heading === "buy") return { persona: a.persona, status: agent.heading.toUpperCase(), tone: agent.heading };
-    return { persona: a.persona, status: "watching", tone: "calm" };
+    // Idle: no trade inside the herd window, which is all the chain can say.
+    return { persona: a.persona, status: "idle", tone: "calm" };
   });
   const judges = ((atLive ? liveHearing : storyHearing)?.seats ?? []).map((s) => toneOf(s.vote));
 
@@ -306,7 +307,7 @@ export function Experience({ part }: { part: Part }) {
 
   return (
     <>
-      <Loader show={!booted} lines={lines} state={view.clock?.state} />
+      <Loader show={!booted} lines={lines} state={view.clock?.state} veil />
       <SceneBoundary>
         <PoolScene stage={stage} labels={labels} judges={judges.length === 3 ? judges : [toneOf("STANDBY"), toneOf("STANDBY"), toneOf("STANDBY")]} />
       </SceneBoundary>
@@ -323,7 +324,7 @@ export function Experience({ part }: { part: Part }) {
             aria-pressed={sound}
             aria-label={sound ? "Sound on" : "Sound off"}
             title="Sound for the strike, synthesised in your browser"
-            className="hidden rounded-full border border-white/8 bg-black/40 px-3.5 py-2 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap text-mute backdrop-blur-md hover:text-ink sm:inline-flex"
+            className="hidden border border-white/10 bg-black/40 px-3.5 py-2 transition-colors duration-300 hover:border-emerald/50 font-mono text-[11px] tracking-[0.14em] whitespace-nowrap text-mute backdrop-blur-md hover:text-ink sm:inline-flex"
           >
             {sound ? "SOUND ON" : "SOUND OFF"}
           </button>
@@ -384,8 +385,9 @@ function StoryEnd() {
         The same Clock is running <em className="energy italic">now.</em>
       </h2>
       <Link href="/live" className="pill mt-10">
-        <span className="size-2 animate-beacon rounded-full bg-emerald-hi shadow-[0_0_10px_#34d399]" />
+        <span className="size-1.5 rotate-45 animate-beacon bg-emerald-hi shadow-[0_0_10px_#34d399]" />
         Watch it live
+        <span className="arrow">→</span>
       </Link>
     </section>
   );
