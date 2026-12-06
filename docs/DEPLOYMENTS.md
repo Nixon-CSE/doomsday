@@ -21,6 +21,7 @@ Run with `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.co
 - **No sell settled at Midnight.** The drill's tally: 7 decisions; 4 settled (2 sells at Dawn, 1 at Eclipse, 1 buy at Dusk), 6 refused, 1 held.
 - **Two of three judges were enough.** Judge C's timeout is the failure DECISIONS 037 fixes; it changed nothing on-chain, because a missing vote can't loosen a halt.
 - **It used one of the Clock's restrictions.**
+- The vaults were refilled after it: `contracts/deployments/live-check-1796553722575.json`.
 
 ## Test Mirage before the video: judge A on Nemotron, the halt on both chains (Sun 6 Dec, 11:47–12:13 IST, 06:17–06:43 UTC)
 
