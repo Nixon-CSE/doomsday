@@ -1,0 +1,104 @@
+[
+  {
+    "step": "sync VARIANT_ALPHA bunker",
+    "tx": "0x0beea90af0890092ad1f448ef2885e6671af50bc92447c128821617c392e90d1",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x0beea90af0890092ad1f448ef2885e6671af50bc92447c128821617c392e90d1",
+    "detail": {
+      "Synced": {
+        "bunker": "0xC102b64Bb5dd99D3536Cd2ed4FA35962ef47616d",
+        "holdingsValue": "2591992"
+      }
+    }
+  },
+  {
+    "step": "fund VARIANT_BETA bunker with DUSD",
+    "tx": "0xf306e7ba98f4b28482c0085e372cc82b0b18fe2299beca3bb8749a556fb50420",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xf306e7ba98f4b28482c0085e372cc82b0b18fe2299beca3bb8749a556fb50420"
+  },
+  {
+    "step": "sync VARIANT_BETA bunker",
+    "tx": "0x215bb10d8458e3031160dac39f126a8d5398ae0740db8ed35c084b36a4aab665",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x215bb10d8458e3031160dac39f126a8d5398ae0740db8ed35c084b36a4aab665",
+    "detail": {
+      "Synced": {
+        "bunker": "0x48C011F255de0CF4b340b2F9BB33780F4A858c60",
+        "holdingsValue": "3446432"
+      }
+    }
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0xba2113fb48e93e8a67505bc60526f4de237ef044e9e94161c8c935fbd63967cc",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xba2113fb48e93e8a67505bc60526f4de237ef044e9e94161c8c935fbd63967cc"
+  },
+  {
+    "step": "fund VARIANT_GAMMA bunker with 15 WHBAR",
+    "tx": "0x8391821068176ee41e56ea74064a8962cb36af8a2bc0085f2d016fdd861c1cb0",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x8391821068176ee41e56ea74064a8962cb36af8a2bc0085f2d016fdd861c1cb0"
+  },
+  {
+    "step": "sync VARIANT_GAMMA bunker",
+    "tx": "0x22c55a31d04a0adb71916514cb8d7b4e55cd9666ac275b7c7bb05e7af6e3dfae",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x22c55a31d04a0adb71916514cb8d7b4e55cd9666ac275b7c7bb05e7af6e3dfae",
+    "detail": {
+      "Synced": {
+        "bunker": "0x6a43bC5039D319b0Cab91caeD20be2f51c8e77E9",
+        "holdingsValue": "2955169"
+      }
+    }
+  },
+  {
+    "step": "wrap 14.0583257 HBAR for the operator",
+    "tx": "0x22786fd96086e4eeb1b19d0690a2e2276064438e02f8e253d2a979d6310b9c2e",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x22786fd96086e4eeb1b19d0690a2e2276064438e02f8e253d2a979d6310b9c2e"
+  },
+  {
+    "step": "fund VARIANT_DELTA bunker with 14.0583257 WHBAR",
+    "tx": "0x55fe43de523797d320e9626a09b905d57babce0850638ce6aef8ec871e9ae289",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x55fe43de523797d320e9626a09b905d57babce0850638ce6aef8ec871e9ae289"
+  },
+  {
+    "step": "sync VARIANT_DELTA bunker",
+    "tx": "0x7737de77cc4308753224bb2d03f911415c6eeccf2a61f895364f3ad24bbe4273",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0x7737de77cc4308753224bb2d03f911415c6eeccf2a61f895364f3ad24bbe4273",
+    "detail": {
+      "Synced": {
+        "bunker": "0x06F6D19545dE80953204E6cC0c04B1D277b92B88",
+        "holdingsValue": "3240857"
+      }
+    }
+  },
+  {
+    "step": "wrap 15 HBAR for the operator",
+    "tx": "0xcb64fb2344d7d115f833af8dad665553a87b6e544a40ce864818fb5c31c3e541",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xcb64fb2344d7d115f833af8dad665553a87b6e544a40ce864818fb5c31c3e541"
+  },
+  {
+    "step": "fund VARIANT_EPSILON bunker with 15 WHBAR",
+    "tx": "0xdef3ed9b145b554fc701440ae6d4c31c4ed393595863223325ee279c5e4aaa52",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xdef3ed9b145b554fc701440ae6d4c31c4ed393595863223325ee279c5e4aaa52"
+  },
+  {
+    "step": "sync VARIANT_EPSILON bunker",
+    "tx": "0xbcfa41165951a481c68ced7239c5b79017c456a8ec61b8ae2860e516691c8dfb",
+    "status": "success",
+    "hashscan": "https://hashscan.io/testnet/transaction/0xbcfa41165951a481c68ced7239c5b79017c456a8ec61b8ae2860e516691c8dfb",
+    "detail": {
+      "Synced": {
+        "bunker": "0xd30980A8846c27aB05058bEbEB87AC3409D33Fde",
+        "holdingsValue": "4799347"
+      }
+    }
+  }
+]
