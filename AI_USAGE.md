@@ -2,6 +2,26 @@
 
 ETHGlobal asks every team to say where AI helped. This file is kept up to date as we build.
 
+## In short
+
+**What we did ourselves**
+- **The idea and the problem it goes after:** a circuit breaker for herds of AI traders, chosen by us from the options our research turned up, with the theme and the sponsors.
+- **The logic, which is ours:**
+  - the herd test: 3+ agents holding half the value, the same way, inside 60 s;
+  - the Clock's four states, and its rule that it relaxes by at most one state per 5 minutes;
+  - a Tribunal that can only tighten, never lift a halt, decided by 2 of 3;
+  - "models restate, code decides" (decision D4);
+  - paced exits, and the owner's Exit Hatch that always works;
+  - on Base: that the halt must not depend on one laptop (Mithilesh's ask, which Claude Code turned into the Dawn proof).
+- **The calls in `docs/DECISIONS.md`:** Claude Code proposed options and wrote many of them up; we made each call. Also the brief for the five agent personas, and what each contract invariant must guarantee.
+- **Running it for real:** every testnet deployment and drill was run or approved by us and checked on HashScan and BaseScan. We spent the HBAR, funded the wallets, chose the server, and reviewed every audit.
+- **The review:** we read the 24 AI-drafted fake headlines line by line before quoting any number.
+- **The film:** what it must show and the live run it's cut from, which we started. The script was drafted with Claude Code and edited by us; the voice-over is a real person reading it, and no voice was generated.
+
+**What Claude Code did**
+- **Most of the code, the tests and the doc drafts,** from our designs and to our briefs. Each row below says who wrote what, what we asked for, and what we checked.
+- **The film's animation,** coded in Remotion in a separate project, from our footage and our real explorer pages.
+
 ## Planning (before and at kickoff)
 
 - The pre-kickoff research and idea rounds are committed as a record in `docs/hackathon/` (see its README for dates). They were produced by Claude Code with parallel research agents; we chose among the options.
@@ -76,6 +96,7 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 | Nexus redesign (Mithilesh) | `nexus/src/app/{page,layout,globals}`, `nexus/src/app/{story,live}/page.tsx`, `nexus/src/components/{core,home,site}/`, `nexus/src/components/landing/{Experience,Story,Console,Ledger,motion}`, the liquid in `nexus/src/components/pool/shaders.ts`, `latestBlock` in `nexus/src/lib/hedera.ts`, the campaign copy in `nexus/scripts/sync-deployment.mjs`, DECISIONS 034–036 | Mithilesh set the brief: a loader first, then a hero and landing page; the story and the live console on their own pages; dark iron and emerald; a detailed, realistic 3D Clock; new type. He picked the palette and the headline from options Claude Code proposed. Claude Code wrote the pages, the procedural 3D Clock and the loader. We ran typecheck, the unit tests and `next build`, and checked Dawn, Eclipse and Midnight renders in headless Chrome. On his review the astrolabe was replaced by a ferrofluid core with the herd round it, and the loader became the same scene (DECISIONS 035); we checked the loader, the glide into the hero, the stampede and the halt, and phone width, in headless Chrome. Every number on the landing page is read live from the mirror node or copied from the saved campaign run. The live console was then rebuilt as four explained cards, each linking its source (DECISIONS 036); we checked it against the mirror node in headless Chrome. |
 | Deployments page (Mithilesh) | `nexus/src/app/deployments/page.tsx`, the on-chain index in `nexus/scripts/sync-deployment.mjs`, the nav link in `nexus/src/components/site/Header.tsx` | Nixon asked for every on-chain deployment on the site. Mithilesh asked Claude Code to build it from the saved files only. Claude Code wrote the index and the page. We ran typecheck and `next build`, checked the page in headless Chrome with no console errors, and spot-checked the links against HashScan and BaseScan | AI-written, human-run |
 | Judge C timeout fix (Mithilesh) | `TIMEOUT_MS` in `shared/src/models.ts`, the Ollama keep-alive in `deploy/setup.sh`, DECISIONS 037, the live-run entry in `docs/DEPLOYMENTS.md` | After judge C timed out in the film's live run, Mithilesh asked Claude Code to fix it. Claude Code traced the cause in the saved run (judge C queued behind Epsilon on the server's one Ollama) and wrote the fix and the docs. We ran typecheck and the unit tests and checked the run's transactions on HashScan and BaseScan; the server change takes effect when `setup.sh` is re-run | AI-written, human-run |
+| The demo film (Mithilesh) | A separate Remotion project (not in this repo): the 3D scenes, the proof panels and the edit | Mithilesh asked for a 3.5–4 minute film in the project's look, every proof real. Claude Code coded the scenes, recorded the live page at real speed during the 6 Dec run, captured the explorer pages, and mixed the voice-over | We watched every cut, checked each caption against the chain (one was wrong, 4.8 s, and was fixed to 8 s), and recorded the voice-over with a real person |
 | README and docs for judges (Mithilesh) | `README.md`, `FEEDBACK.md`, `docs/README.md`, `docs/SUBMISSION.md`, the note in `docs/BLOXCHAIN-FEEDBACK.md`, `docs/images/` | Mithilesh asked Claude Code for a README that maps every sponsor requirement to its proof, with diagrams and images, and one root FEEDBACK.md for Uniswap and Bloxchain (ParticleCS asks for it at the root) | Drafted by AI. Every new figure was checked against its source: the test counts by running `npm test` (183) and `forge test` (85); the Clock's EVM address against the mirror node; the official BasicFactory against `@bloxchain/contracts`' own address file; the package versions on npm; every transaction against `docs/DEPLOYMENTS.md` and the saved runs. The images are frames of our film and screenshots already in `brand/`. Mithilesh reviews the wording |
 
 ## Tools connected to the AI assistant
@@ -119,4 +140,4 @@ Doomsday itself uses language models at runtime:
 - **Claude Code:** most of the code and the doc drafts, as each row above says.
 - **Ours to finish:**
   - the final README and submission wording;
-  - the video script, spoken in our own voices.
+  - the video script, read by a real person (no generated voice).
