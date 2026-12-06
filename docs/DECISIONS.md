@@ -2,6 +2,19 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 035 · The hero becomes a ferrofluid core and its herd; the loader is the same scene (6 Dec)
+
+**Why.** Mithilesh found the astrolabe odd in the hero: seen nearly face-on, its knurled bezel read as a tyre, and it was a second clock after the loader's dial, which he also disliked. He chose a ferrofluid core with the herd round it, and asked for the loading animation to become the hero rather than come before it.
+
+**What.**
+- **The core is ferrofluid** (`components/core/Ferro.tsx`, `shaders.ts`). A sphere is pushed out along its normal by a field of cones: one per cell of a 3D lattice, each projected onto the surface and summed, so the spikes are round, the valleys smooth, and each spike wanders and breathes a little. The normal is rebuilt on the GPU from two nearby samples. The material is black glass, lit mostly white with a cold backlight, and emerald shows only at the tips.
+- **The live Clock sets how it stands.** The state and the herd's live selling count set the spikes' height and sharpness: low at Dawn, taller at Dusk and Eclipse. At Midnight they stand hard, the liquid stops moving, the tips burn crimson and the herd freezes wherever it is.
+- **The herd is 1,700 steel shards** in one swarm round the core, one draw call. Every 14 s a headline lands. A shockwave leaves the core through the herd's plane, and the shards dive. The halt catches them: they freeze mid-fall, those that reached the floor light a crimson hex grid, and after a hold they ease back into their orbits. This loop illustrates the mechanism; it isn't a reading. The readings are in the instrument strip.
+- **One scene for the loader and the hero.** While the first reads come back, the core sits in the middle of the screen with only the readings over it. The shards and loose droplets fly in as each real read lands. Once the Clock is read, the scene glides to the hero's side and the headline comes in beside it. The dial is gone. On `/story` and `/live` the readings sit on an iron veil that parts like two doors, because their scene is the pool.
+- **What went.** The astrolabe (`components/clock/`), its iris constant `APERTURE`, and the loader's dial.
+
+**What it doesn't do.** The stampede loop is art, so it never claims a number; every figure on the page is still read live or copied from a saved run.
+
 ### 034 · Nexus opens on a landing page; the story and the live console get their own pages (6 Dec)
 
 **Why.** Mithilesh found the page opened straight into the story, with a loader and type that looked basic next to other hackathon sites. A visitor should first see what Doomsday is, with the proof, and choose the story or the live system from there.

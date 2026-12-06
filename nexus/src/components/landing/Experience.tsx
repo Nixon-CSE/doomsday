@@ -306,7 +306,7 @@ export function Experience({ part }: { part: Part }) {
 
   return (
     <>
-      <Loader show={!booted} lines={lines} state={view.clock?.state} />
+      <Loader show={!booted} lines={lines} state={view.clock?.state} veil />
       <SceneBoundary>
         <PoolScene stage={stage} labels={labels} judges={judges.length === 3 ? judges : [toneOf("STANDBY"), toneOf("STANDBY"), toneOf("STANDBY")]} />
       </SceneBoundary>
