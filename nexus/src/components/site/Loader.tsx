@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { deployment } from "@/lib/hedera";
 import type { State } from "@/lib/states";
 
-export const LOADER_MIN_MS = 2_200;
+export const LOADER_MIN_MS = 4_200;
 
 export interface LoaderLine {
   label: string;

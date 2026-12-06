@@ -18,7 +18,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const line = (ready: boolean, i: number) => ({
   initial: { y: "108%" },
   animate: ready ? { y: "0%" } : {},
-  transition: { duration: 1.25, ease: EASE, delay: 0.6 + i * 0.12 },
+  transition: { duration: 1.25, ease: EASE, delay: 1.3 + i * 0.14 },
 });
 
 const fade = (ready: boolean, delay: number) => ({
@@ -53,7 +53,7 @@ export function Hero({ live, ready, progress }: { live: Live; ready: boolean; pr
       </motion.div>
 
       <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col justify-end px-[6vw] pb-[220px] md:justify-center md:pb-0">
-        <motion.p className="eyebrow mb-7 flex items-center gap-4 text-emerald-hi! max-md:tracking-[0.16em]!" {...fade(ready, 0.45)}>
+        <motion.p className="eyebrow mb-7 flex items-center gap-4 text-emerald-hi! max-md:tracking-[0.16em]!" {...fade(ready, 1.05)}>
           <span className="h-px w-10 bg-emerald-hi/60" />
           On-chain circuit breaker for AI traders
         </motion.p>
@@ -74,11 +74,11 @@ export function Hero({ live, ready, progress }: { live: Live; ready: boolean; pr
           </span>
         </h1>
 
-        <motion.p className="mt-8 max-w-[46ch] text-[clamp(16px,1.25vw,19px)] leading-relaxed text-steel/85" {...fade(ready, 1.05)}>
+        <motion.p className="mt-8 max-w-[46ch] text-[clamp(16px,1.25vw,19px)] leading-relaxed text-steel/85" {...fade(ready, 1.75)}>
           When AI traders rush the same fake headline, Doomsday halts them on-chain, and three AI judges check the story.
         </motion.p>
 
-        <motion.div className="mt-10 flex flex-wrap items-center gap-4" {...fade(ready, 1.2)}>
+        <motion.div className="mt-10 flex flex-wrap items-center gap-4" {...fade(ready, 1.9)}>
           <Magnetic>
             <Link href="/live" className="pill">
               <span className="size-2 animate-beacon rounded-full bg-emerald-hi shadow-[0_0_10px_#34d399]" />
@@ -97,7 +97,7 @@ export function Hero({ live, ready, progress }: { live: Live; ready: boolean; pr
         className="absolute inset-x-0 bottom-0 z-10 mx-auto grid max-w-[1600px] grid-cols-2 border-t border-white/6 px-[6vw] md:grid-cols-4"
         initial={{ opacity: 0 }}
         animate={ready ? { opacity: 1 } : {}}
-        transition={{ duration: 1.2, delay: 1.1 }}
+        transition={{ duration: 1.2, delay: 2.2 }}
       >
         <Reading label="Clock" title={state ? MEANING[state] : undefined}>
           <span className={state === "Midnight" ? "text-crimson" : state === "Dawn" ? "text-emerald-hi" : "text-amber"}>{state?.toUpperCase() ?? "—"}</span>

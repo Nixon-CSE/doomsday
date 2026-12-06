@@ -3,17 +3,19 @@
 /**
  * The hero: a core of ferrofluid with the herd circling it.
  *
- * The core is black liquid metal. The Clock's state and the herd's live selling set how hard its spikes
- * stand: low ripples at Dawn, taller at Dusk and Eclipse. At Midnight the spikes stand hard, the liquid
- * stops moving and their tips burn crimson.
+ * The core is a ball of black liquid metal with a crown of spikes where a slowly turning magnetic pole
+ * pulls on it. The Clock's state and the herd's live selling set how tall and sharp the crown stands:
+ * lowest at Dawn, taller at Dusk and Eclipse. At Midnight it stands hard, the liquid stops moving and the
+ * tips burn crimson.
  *
- * The herd is a flock of steel shards, one swarm round the core. Every fourteen seconds a headline
- * lands: a pulse leaves the core, the shards turn as one and dump downward, and the halt catches them.
+ * The herd is a swarm of small steel beads round the core. Every fourteen seconds a headline lands: a
+ * shockwave leaves the core, the beads dump downward as one, and the halt catches them.
  * They freeze where they are, the ones that reached the floor light it up, and after a hold they're
  * let back into their orbits. While the real Clock is at Midnight they stay frozen, wherever they are.
  *
- * The same scene is the loader: the shards and droplets fly in from the dark as each real read comes
- * back from Hedera, and once the Clock has been read the whole thing glides into the hero's place.
+ * The same scene is the loader: the core swells from a small drop, its crown rises, and the beads and
+ * droplets fly in from the dark as each real read comes back from Hedera. Once the Clock has been read,
+ * the whole thing glides into the hero's place.
  */
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
@@ -37,10 +39,10 @@ export interface FerroProps {
 
 /** How the liquid stands, and how fast the herd circles, in each state. */
 const MOOD: Record<State, { spike: number; sharp: number; wobble: number; flow: number; speed: number }> = {
-  Dawn: { spike: 0.3, sharp: 2.5, wobble: 0.03, flow: 0.3, speed: 1 },
-  Dusk: { spike: 0.37, sharp: 2.7, wobble: 0.032, flow: 0.42, speed: 1.3 },
-  Eclipse: { spike: 0.45, sharp: 3, wobble: 0.03, flow: 0.58, speed: 1.6 },
-  Midnight: { spike: 0.6, sharp: 3.6, wobble: 0, flow: 0, speed: 0 },
+  Dawn: { spike: 0.6, sharp: 1.9, wobble: 0.012, flow: 0.26, speed: 1 },
+  Dusk: { spike: 0.7, sharp: 2.1, wobble: 0.013, flow: 0.36, speed: 1.2 },
+  Eclipse: { spike: 0.8, sharp: 2.4, wobble: 0.012, flow: 0.5, speed: 1.45 },
+  Midnight: { spike: 1, sharp: 2.9, wobble: 0, flow: 0, speed: 0 },
 };
 
 // The stampede, in seconds from the start of each cycle: calm, the headline's pulse, the dump, the halt,
@@ -52,9 +54,9 @@ const HALT = 1.25;
 const HOLD = 4.4;
 const RELEASE = 2.4;
 /** The first headline lands this long after the hero appears. */
-const FIRST_AFTER = 2.6;
+const FIRST_AFTER = 4;
 
-const SHARDS = 1700;
+const SHARDS = 1400;
 /** The herd's mean orbit plane; the headline's shockwave runs through it. */
 const BAND = new THREE.Vector3(0.22, 1, 0.34).normalize();
 const BAND_TILT = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), BAND);
@@ -105,7 +107,7 @@ interface Live {
 
 function Fluid({ live }: { live: RefObject<Live> }) {
   const { geometry, material, uniforms } = useMemo(() => {
-    const g = new THREE.IcosahedronGeometry(1, 112);
+    const g = new THREE.IcosahedronGeometry(1, 88);
     g.deleteAttribute("normal");
     g.deleteAttribute("uv");
     const merged = mergeVertices(g);
@@ -119,6 +121,7 @@ function Fluid({ live }: { live: RefObject<Live> }) {
       uWobble: { value: 0.05 },
       uGlow: { value: 0 },
       uGlowColor: { value: EMERALD.clone() },
+      uPole: { value: new THREE.Vector3(0, 1, 0) },
     };
     // Black and glassy, as ferrofluid is: the light lives in the reflections.
     const m = new THREE.MeshPhysicalMaterial({
@@ -143,8 +146,14 @@ function Fluid({ live }: { live: RefObject<Live> }) {
     [geometry, material],
   );
 
+  const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const l = live.current;
+    // The pole sits up and toward the viewer, and drifts slowly round, so the crown leans and turns.
+    const a = l.flow * 0.22;
+    uniforms.uPole.value.set(0.42 * Math.sin(a), 0.78, 0.42 * Math.cos(a) + 0.18).normalize();
+    // While loading it swells from a small drop to full size.
+    mesh.current?.scale.setScalar(0.6 + 0.52 * glide(l.shown));
     uniforms.uFlow.value = l.flow;
     uniforms.uSpike.value = l.spike;
     uniforms.uSharp.value = l.sharp;
@@ -153,7 +162,7 @@ function Fluid({ live }: { live: RefObject<Live> }) {
     uniforms.uGlow.value = (0.5 + 1.6 * l.bump + 3 * l.flash + 1.6 * l.heat) * smooth(l.shown * 1.4);
   });
 
-  return <mesh geometry={geometry} material={material} />;
+  return <mesh ref={mesh} geometry={geometry} material={material} />;
 }
 
 /** Loose drops of the same liquid: they spiral in while loading, then hang close and kiss the surface. */
@@ -214,7 +223,7 @@ function Droplets({ live }: { live: RefObject<Live> }) {
 // ---------------------------------------------------------------------------------------------
 // The herd
 
-interface Shard {
+interface Bead {
   u: THREE.Vector3;
   v: THREE.Vector3;
   radius: number;
@@ -236,10 +245,10 @@ interface Shard {
 function Herd({ live }: { live: RefObject<Live> }) {
   const { shards, geometry, material } = useMemo(() => {
     const rand = seeded(47);
-    const list: Shard[] = [];
+    const list: Bead[] = [];
     for (let i = 0; i < SHARDS; i++) {
       const n = BAND.clone()
-        .add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(1.25))
+        .add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(0.7))
         .normalize();
       const u = new THREE.Vector3().crossVectors(n, Math.abs(n.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)).normalize();
       const v = new THREE.Vector3().crossVectors(n, u);
@@ -249,11 +258,11 @@ function Herd({ live }: { live: RefObject<Live> }) {
         v,
         radius,
         phase: rand() * Math.PI * 2,
-        // A flock: nearly all of it turns the same way, faster nearer the core.
-        omega: ((0.3 + 0.22 * rand()) / radius ** 1.1) * (rand() < 0.93 ? 1 : -1),
+        // One swarm turning one way, a little faster nearer the core, so it shears slowly like a galaxy.
+        omega: (0.16 + 0.06 * rand()) / radius ** 0.7,
         seed: rand(),
         size: 0.65 + 0.7 * rand(),
-        spin: (rand() - 0.5) * 3,
+        spin: 0.3 + rand() * 0.9,
         far: 2.2 + rand() * 3.5,
         arrive: rand() * 0.88,
         fall: DOWN.clone()
@@ -263,18 +272,16 @@ function Herd({ live }: { live: RefObject<Live> }) {
         rest: 0.02 + rand() * 0.1,
       });
     }
-    // A thin blade, so it glints as it turns.
-    const g = new THREE.OctahedronGeometry(1, 0);
-    g.scale(0.017, 0.005, 0.078);
+    // A small faceted bead of steel: it catches the light softly as it tumbles.
+    const g = new THREE.IcosahedronGeometry(0.024, 0);
     const m = new THREE.MeshPhysicalMaterial({
-      color: "#a7b1b5",
+      color: "#8f999d",
       metalness: 1,
-      roughness: 0.24,
-      clearcoat: 0.6,
+      roughness: 0.38,
       flatShading: true,
       emissive: EMERALD.clone(),
       emissiveIntensity: 0,
-      envMapIntensity: 1.3,
+      envMapIntensity: 0.9,
     });
     return { shards: list, geometry: g, material: m };
   }, []);
@@ -295,9 +302,7 @@ function Herd({ live }: { live: RefObject<Live> }) {
       tan: new THREE.Vector3(),
       p0: new THREE.Vector3(),
       t0: new THREE.Vector3(),
-      dir: new THREE.Vector3(),
-      z: new THREE.Vector3(0, 0, 1),
-      roll: new THREE.Quaternion(),
+      axis: new THREE.Vector3(),
     }),
     [],
   );
@@ -307,25 +312,21 @@ function Herd({ live }: { live: RefObject<Live> }) {
     if (!m) return;
     const l = live.current;
     const t = clock.elapsedTime;
-    const { o, pos, tan, p0, t0, dir, z, roll } = tmp;
+    const { o, pos, tan, p0, t0, axis } = tmp;
 
-    const at = (s: Shard, time: number, outPos: THREE.Vector3, outTan: THREE.Vector3) => {
+    const at = (s: Bead, time: number, outPos: THREE.Vector3, outTan: THREE.Vector3) => {
       const a = s.phase + s.omega * time;
-      // Density waves run round the flock, so it thickens and thins like a murmuration.
-      const r = s.radius * (1 + 0.09 * Math.sin(a * 3 + time * 0.35 + s.seed * 5));
+      // A slow density wave, so the swarm thickens and thins as it turns.
+      const r = s.radius * (1 + 0.045 * Math.sin(a * 2 + time * 0.2 + s.seed * 5));
       const c = Math.cos(a);
       const sn = Math.sin(a);
       outPos.copy(s.u).multiplyScalar(c * r).addScaledVector(s.v, sn * r);
-      outPos.y += Math.sin(time * 0.8 + s.seed * 30) * 0.06;
-      outTan
-        .copy(s.u)
-        .multiplyScalar(-sn * Math.sign(s.omega))
-        .addScaledVector(s.v, c * Math.sign(s.omega));
+      outPos.y += Math.sin(time * 0.45 + s.seed * 30) * 0.035;
+      outTan.copy(s.u).multiplyScalar(-sn).addScaledVector(s.v, c);
     };
 
     shards.forEach((s, i) => {
       at(s, l.orbit, pos, tan);
-      dir.copy(tan);
 
       if (l.drop >= 0) {
         // Where it was when the herd turned, and how far it fell before the halt stopped it.
@@ -333,25 +334,19 @@ function Herd({ live }: { live: RefObject<Live> }) {
         const fell = Math.min(l.drop, HALT);
         const toFloor = Math.max(0, (p0.y - FLOOR_Y - s.rest) / -s.fall.y);
         const frozen = p0.addScaledVector(s.fall, Math.min(0.5 * s.pull * fell * fell, toFloor));
-        // Turning to dive takes a moment; releasing eases each one back to where its orbit has got to.
-        const turn = smooth(l.drop / 0.35);
-        if (l.drop < HOLD) {
-          pos.copy(frozen);
-          dir.copy(t0).lerp(s.fall, turn).normalize();
-        } else {
-          const k = glide((l.drop - HOLD) / RELEASE);
-          pos.lerpVectors(frozen, pos, k);
-          dir.copy(s.fall).lerp(tan, k).normalize();
-        }
+        // Released, each one eases back to where its orbit has got to.
+        if (l.drop < HOLD) pos.copy(frozen);
+        else pos.lerpVectors(frozen, pos, glide((l.drop - HOLD) / RELEASE));
       }
 
-      // While loading, each shard flies in from further out once its share of the reads is in.
-      const here = glide((l.shown - s.arrive) / 0.14);
+      // While loading, each bead drifts in from further out once its share of the reads is in.
+      const here = glide((l.shown - s.arrive) / 0.32);
       pos.multiplyScalar(1 + (1 - here) * s.far);
 
+      // Tumbling on its own axis; frozen with the rest at the halt and at Midnight.
       o.position.copy(pos);
-      o.quaternion.setFromUnitVectors(z, dir);
-      o.quaternion.multiply(roll.setFromAxisAngle(z, s.seed * 6.28 + t * s.spin * (0.25 + 0.75 * l.speed)));
+      axis.copy(s.u).add(s.v).normalize();
+      o.quaternion.setFromAxisAngle(axis, s.seed * 6.28 + l.orbit * s.spin * 2);
       o.scale.setScalar(s.size * here);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
@@ -543,7 +538,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     l.ready = ready;
 
     // The loader's progress never runs ahead of the reads, and takes at least a moment to fill.
-    l.shown = damp(l.shown, l.ready ? 1 : Math.min(l.progress, t / 1.4), 2.6, dt);
+    l.shown = damp(l.shown, l.ready ? 1 : Math.min(l.progress, t / 3.4), 1.5, dt);
 
     const midnight = l.state === "Midnight";
     const mood = MOOD[l.state];
@@ -578,7 +573,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     l.color.copy(EMERALD).lerp(CRIMSON, Math.max(l.heat, l.flash));
 
     // From the centre of the loader to the hero's place.
-    const place = l.ready ? glide((t - l.readyAt) / 1.5) : 0;
+    const place = l.ready ? glide((t - l.readyAt) / 2.6) : 0;
     const wide = viewport.aspect > 1.15;
     const p = pointer.current;
     p.x = damp(p.x, p.tx, 2.5, dt);
@@ -599,7 +594,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
     for (const r of rims) {
       if (r.current) {
         r.current.color.copy(l.color);
-        r.current.intensity = (2.6 + 5 * l.bump + 26 * l.flash + 3 * l.heat) * smooth(l.shown * 1.3);
+        r.current.intensity = (1.5 + 4 * l.bump + 22 * l.flash + 3 * l.heat) * smooth(l.shown * 1.3);
       }
     }
   });
@@ -614,7 +609,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
         <pointLight ref={rims[0]} position={[-2.8, 2.2, -1.6]} distance={9} decay={1.6} />
         <pointLight ref={rims[1]} position={[2.6, -1.6, -1.8]} distance={9} decay={1.6} />
         {/* A cold backlight, so every spike stands out against the dark. */}
-        <pointLight position={[0.4, 1.8, -2.6]} color="#dfe9ff" intensity={10} distance={8} decay={1.4} />
+        <pointLight position={[0.4, 1.8, -2.6]} color="#dfe9ff" intensity={7} distance={8} decay={1.4} />
         <Halo live={live} />
         <Fluid live={live} />
         <Droplets live={live} />
@@ -623,7 +618,7 @@ function Scene({ state, selling, ready, progress }: FerroProps) {
         <Floor live={live} />
       </group>
       <Dust />
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={2}>
         <Bloom mipmapBlur intensity={1} luminanceThreshold={0.9} luminanceSmoothing={0.25} radius={0.75} />
         <ToneMapping mode={ToneMappingMode.AGX} />
       </EffectComposer>
@@ -655,7 +650,7 @@ export default function Ferro(props: FerroProps) {
       <Canvas
         flat
         frameloop={onScreen && visible ? "always" : "never"}
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         camera={{ fov: 30, near: 0.1, far: 60, position: [0, 0, 10.5] }}
         gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
       >

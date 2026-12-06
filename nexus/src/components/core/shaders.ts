@@ -1,8 +1,9 @@
 /**
  * GLSL for the ferrofluid and the halt floor.
  *
- * The fluid is a sphere pushed out along its normal. Spikes come from a 3D cellular field, one cone per
- * cell near the surface, so they pack into the loose lattice real ferrofluid makes in a magnetic field. A slow noise underneath keeps it liquid. The normal is
+ * The fluid is a sphere pushed out along its normal. As real ferrofluid does beside a magnet, it stays a
+ * smooth glossy ball except where the field is strongest: there a crown of spikes stands up. The spikes
+ * come from a 3D cellular field, one cone per cell near the surface, so they pack into a loose lattice. A slow noise underneath keeps it liquid. The normal is
  * rebuilt from two nearby samples, so the light follows every spike.
  */
 
@@ -53,14 +54,12 @@ float snoise(vec3 v) {
 }
 `;
 
-/** Uniforms the scene drives each frame. */
-export const FERRO_UNIFORMS = ["uFlow", "uSpike", "uSharp", "uWobble", "uGlow"] as const;
-
 const FERRO_HEAD = /* glsl */ `
 uniform float uFlow;
 uniform float uSpike;
 uniform float uSharp;
 uniform float uWobble;
+uniform vec3 uPole;
 varying float vTip;
 ${SIMPLEX}
 vec3 cellHash(vec3 p) {
@@ -79,17 +78,23 @@ float spikes(vec3 n, float freq, float radius) {
     vec3 g = vec3(float(k), float(y), float(z));
     vec3 o = cellHash(i + g);
     // They wander a little, the way they do on a real dish.
-    vec3 q = i + g + 0.5 + 0.34 * sin(uFlow * 0.45 + 6.2831 * o);
-    float shell = 1.0 - smoothstep(0.4, 0.55, abs(length(q) - freq));
+    vec3 q = i + g + 0.5 + 0.2 * sin(uFlow * 0.45 + 6.2831 * o);
+    float shell = 1.0 - smoothstep(0.42, 0.5, abs(length(q) - freq));
     float cone = clamp(1.0 - distance(n, normalize(q)) / radius, 0.0, 1.0);
     h += pow(cone, uSharp) * shell * (0.84 + 0.16 * sin(uFlow * 1.7 + o.x * 41.0));
   }
   return h;
 }
 float ferro(vec3 n, out float tip) {
-  float h = spikes(n, 3.8, 0.25);
-  tip = clamp(h, 0.0, 1.0);
   float swell = snoise(n * 1.35 + vec3(0.0, uFlow * 0.3, 0.0)) + 0.35 * snoise(n * 3.2 - uFlow * 0.22);
+  // The magnet's pull: full under the pole, fading to nothing past the ball's equator from it.
+  float field = smoothstep(-0.25, 0.95, dot(n, uPole));
+  field *= field;
+  tip = 0.0;
+  // Away from the pole the ball is smooth, and the spike field isn't worth computing.
+  if (field < 0.004) return 1.0 + swell * uWobble;
+  float h = spikes(n, 4.2, 0.2) * field;
+  tip = clamp(h, 0.0, 1.0);
   return 1.0 + swell * uWobble + h * uSpike;
 }
 `;
