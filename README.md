@@ -496,6 +496,8 @@ All six from **one account in one run** ([`ports/bloxchain/runs/demo-2026-12-05T
 | `NotDawnAttester`: a Dawn proof the agent signed itself | ClockGatedSwap | [`0x3dcd…3c3e`](https://sepolia.basescan.org/tx/0x3dcd64e12bac25795a1fa8868b4af7b0002b823bdbf1e293911bc91820b53c3e) |
 | `DawnExpired`: at Midnight, before any watcher acted | ClockGatedSwap | [`0x5695…2b7d`](https://sepolia.basescan.org/tx/0x5695a60c2c85f729a81758646b147223f235e004b16011e956d25b47b08c2b7d) |
 
+> **Reading these on BaseScan.** A refusal by the account itself (`TargetNotWhitelisted`, `SignerNotAuthorized`, `NoPermission`) reverts the whole transaction, so BaseScan shows **Fail**. A refusal by ClockGatedSwap (`OverSwapCap`, `NotDawnAttester`, `DawnExpired`) happens inside the account's execution: BaseScan shows the outer transaction as **Success**, and the account's own event log records the inner transaction as **FAILED** (status 6). Nothing moves in either case; open the transaction's *Logs* tab to see it.
+
 ### Addresses (Base Sepolia)
 
 | What | Address |
