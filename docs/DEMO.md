@@ -4,9 +4,9 @@
 
 ## The day before
 
-- [ ] **The Clock can extend a halt.** `restrictionsLeft()` ≥ 1, using the 24-hour rule in `docs/DEPLOYMENTS.md` ("Nexus, hosted"). Don't spend one on rehearsal within 24 hours of the demo.
-- [ ] **Every vault holds HBAR:** `npm run live-check -- fund`.
-- [ ] **The judges' models answer,** including judge A, on its own server key (`SERVER_GEMINI_API_KEY`, `deploy/README.md`).
+- [ ] **The Clock can extend a halt.** `restrictionsLeft()` ≥ 1. Only Mirage verdicts spend the budget of 3, and each slot comes back 24 hours after the verdict that used it (`docs/DEPLOYMENTS.md`, "When the next Mirage extension is available"). Every test or recorded Mirage within 24 hours of the demo leaves one fewer for it, so don't spend one on rehearsal.
+- [ ] **Every vault holds HBAR:** `npm run live-check -- fund`. Run it again after every drill: the herd's sells leave the sellers' vaults with no WHBAR, and an agent with nothing to sell can't join the next herd.
+- [ ] **The judges' models answer:** judge A on NVIDIA Nemotron, which needs `NVIDIA_API_KEY` in the server's env (DECISIONS 032); judge B on Groq; judge C on the server's own Qwen.
 - [ ] **The server is up:** `curl https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com/health`, and `systemctl status doomsday-*`.
 - [ ] **The money is there:** `npm run topup`, then check the operator's and agents' balances.
 - [ ] **The Base Sepolia watcher** is running on a machine that won't sleep, on a cable or reliable Wi-Fi, exactly one process. Its broadcaster holds ETH for at least 10 grant changes.
