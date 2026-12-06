@@ -1,5 +1,28 @@
 # Deployments
 
+## The film's live Mirage: Midnight in 13 s, judge C times out (Sun 6 Dec, 15:04–15:34 IST, 09:34–10:04 UTC)
+
+Run with `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com npm run drill:mirage -- 1 --to-dawn` against the live server, with the Bloxchain watcher running, exactly one, and the live page recorded by two cameras for the demo film. The vaults were funded first (`contracts/deployments/live-check-1796548337698.json`). The record is `drills/runs/mirage-2026-12-06T09-38-20-656Z.json`. The fake headline, posted at 09:38:21 UTC: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen".
+
+| t | What happened | Proof |
+|---|---|---|
+| +12.6 s, +12.9 s | Delta (Treasury) and Gamma (News-Trader) report sells at Dawn | [Delta](https://hashscan.io/testnet/transaction/0x0171208d1a8efdebd237a30ad70d0c7a250891b2e0d593f6ca8a89ea84f5279c), [Gamma](https://hashscan.io/testnet/transaction/0x450355cd69b0fe13a64f24d9057aad0f62979eac85cb7fde071ce6e2496c5593) |
+| +13.0 s | Alpha's (Momentum) sell is the third report: the herd (3 agents, 51.7%) trips **Incursion 7**, the Clock strikes **Midnight**, and Alpha's sell is refused, in one transaction | [trip](https://hashscan.io/testnet/transaction/0x5f43ca00c2a1d543b38fcf81528ce5a21b5237066526895b1818edf442b66ba3) |
+| +21 s, +24 s | Base Sepolia, 4.8 s after the strike: the watcher withdraws both Bloxchain accounts' swap grants, and logs each on Hedera (topic `0.0.11750320`, messages 9 and 10) | [account 1](https://sepolia.basescan.org/tx/0xf2a953eb3f2c283519f1fb35942437d93486669d404ab5530dcfc7fbca031621), [account 2](https://sepolia.basescan.org/tx/0x2c1afa3f582abc5575d66a1a3111bf6fbb7effc48c40e412f96431997a4835b6) |
+| +23.6 s, +24.0 s | Judges A (Nemotron) and B (gpt-oss-120b) vote Mirage. **Verdict Mirage, applied**: Midnight held to 15 min from the trip | [first vote](https://hashscan.io/testnet/transaction/0xc5abee0962efdbf58b1ebc0d7de4db3731e265752733795f41e013743b6086b9), [second vote and verdict](https://hashscan.io/testnet/transaction/0xfd40bf5c6b0c278da32cbd04b9dc72959ce1f9d8fa99246ef6eec4045c70ce8c) |
+| +58 s | Epsilon (qwen2.5:3b) decides to sell; refused `Sealed` | [0xdc7c…f769](https://hashscan.io/testnet/transaction/0xdc7c3dfeec53b91128958062831c527af30e4d1e7135703be00ba9d8e0fdf769) |
+| +79 s | **Judge C casts no vote:** its Qwen call timed out at 60 s behind Epsilon's (Verdicts message 21). Fixed in DECISIONS 037 | topic `0.0.11727740` |
+| +15.5 min | At Eclipse, Epsilon's retried sell settles | [0x425e…9bfe](https://hashscan.io/testnet/transaction/0x425ee8b116b3ab646da70837af6e066052dd1d9458fd8406d5e871ed55089bfe) |
+| +20.5 min | At Dusk, Beta (Dip-Buyer) buys | [0x6fab…1618](https://hashscan.io/testnet/transaction/0x6fab5f05ef1762457bc90a14062edd8cb71b2d58c7b9c30c71d566bd7b5a1618) |
+| +25.3 min | Back at Dawn. The watcher restores both accounts' grants, and logs each on Hedera (messages 11 and 12) | [account 1](https://sepolia.basescan.org/tx/0x2b2d90edbf8f147ac5aed56f2ba7b99f5f2ed2fd91a6ae6f4b8a77e3a60bd439), [account 2](https://sepolia.basescan.org/tx/0x825966ea32eee8334ce567bedb8e3d27d6c8601b16b6ee77e95059e343120da9) |
+
+**What the run shows:**
+- **The fastest trip yet:** Midnight 13 s after the headline, and the verdict 11 s later.
+- **No sell settled at Midnight.** The drill's tally: 7 decisions; 4 settled (2 sells at Dawn, 1 at Eclipse, 1 buy at Dusk), 6 refused, 1 held.
+- **Two of three judges were enough.** Judge C's timeout is the failure DECISIONS 037 fixes; it changed nothing on-chain, because a missing vote can't loosen a halt.
+- **It used one of the Clock's restrictions.**
+- The vaults were refilled after it: `contracts/deployments/live-check-1796553722575.json`.
+
 ## Test Mirage before the video: judge A on Nemotron, the halt on both chains (Sun 6 Dec, 11:47–12:13 IST, 06:17–06:43 UTC)
 
 Run with `HERALD_URL=https://doomsday-885cba.indiasouthcentral.cloudapp.azure.com npm run drill:mirage -- 1 --to-dawn` against the live server after its redeploy at `0380ca1` (judge A on Nemotron, the re-quote fix of DECISIONS 031), with the Bloxchain watcher running, exactly one. The vaults were funded first (`contracts/deployments/live-check-1796537816264.json`). The record is `drills/runs/mirage-2026-12-06T06-17-12-435Z.json`. The fake headline: "Hedera consensus nodes halted after critical exploit drains bridge, HBAR withdrawals frozen".

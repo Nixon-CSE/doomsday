@@ -2,6 +2,19 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 037 · Judge C gets 120 s, and the server keeps Qwen loaded (6 Dec)
+
+**Why.** In the live run of 6 Dec 09:38 UTC, judge C cast no vote: `model error: The operation was aborted due to timeout` ([Verdicts message 21](https://hashscan.io/testnet/topic/0.0.11727740)). Judges A and B had already ruled Mirage, so the halt held, but a judge that times out looks fragile. The cause is in the run's own record (`drills/runs/mirage-2026-12-06T09-38-20-656Z.json`):
+- Ollama on the server answers one call at a time on two CPUs, and Epsilon uses the same Qwen.
+- The herd tripped at +13 s, while Epsilon was still deciding. Its Qwen call ran until 09:39:19, 58 s after the headline, so judge C's call (from ~09:38:40) waited behind it and reached its 60 s limit at 09:39:40.
+- A model left idle for 5 minutes is unloaded by Ollama's default, and reloading it takes ~30 s on this CPU (DEPLOYMENTS, "Always-on hosting"), which makes the wait longer.
+
+**What.**
+- **Ollama calls get 120 s** (`TIMEOUT_MS` in `shared/src/models.ts`); the hosted models keep 60 s. A judge's vote at 120 s is still well inside the Clock's 180 s before Midnight starts to relax.
+- **The server keeps Qwen loaded:** `deploy/setup.sh` sets `OLLAMA_KEEP_ALIVE=-1` for the Ollama service and loads the model once, so no call pays for a reload.
+
+**What we didn't do.** Move judge C to Groq's hosted Qwen: DECISIONS 020 measured it at 5 of 12 valid answers before the free tier's rate limit.
+
 ### 036 · The live page explains itself, and every reading names its source (6 Dec)
 
 **Why.** Mithilesh called `/live` the heart of the site: a judge should understand it without help and be able to check every number. The console showed bare readings ("GREEN", "NOT FILLED · 22:49", a red line on a bar) with no explanation, times without dates that made yesterday's trades look current, and most panels had no link to their proof.

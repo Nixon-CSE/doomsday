@@ -76,6 +76,13 @@ export interface Decision<T> {
 }
 
 /**
+ * How long a call may take. Ollama runs on the server's two CPUs and answers one call at a time, so a
+ * judge C call can queue behind Epsilon's call on the same headline: on 6 Dec judge C waited ~40 s
+ * behind it and hit 60 s (DECISIONS 037). 120 s still leaves a vote well inside the Clock's 180 s.
+ */
+const TIMEOUT_MS: Record<Vendor, number> = { google: 60_000, groq: 60_000, nvidia: 60_000, ollama: 120_000 };
+
+/**
  * Asks a model for an object matching `schema`. The SDK retries rate limits and 5xx with backoff;
  * a timeout or an answer that doesn't fit the schema throws, and the caller falls back to its safe
  * default (for a trader, hold; for a judge, no vote).
@@ -92,7 +99,7 @@ export async function askForObject<S extends z.ZodType>(
     prompt: opts.prompt,
     temperature: 0,
     maxRetries: 2,
-    abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
+    abortSignal: AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_MS[spec.vendor]),
   });
   return { value: output as z.infer<S>, model: modelLabel(spec), latencyMs: Date.now() - started };
 }
