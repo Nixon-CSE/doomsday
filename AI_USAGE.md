@@ -22,6 +22,23 @@ ETHGlobal asks every team to say where AI helped. This file is kept up to date a
 - **Most of the code, the tests and the doc drafts,** from our designs and to our briefs. Each row below says who wrote what, what we asked for, and what we checked.
 - **The film's animation,** coded in Remotion in a separate project, from our footage and our real explorer pages.
 
+## Specs, plans and prompts (committed, as ETHGlobal asks)
+
+We worked spec-first. Claude Code wrote code from a committed spec, and every spec is either ours or drafted from our decisions and edited by us. They're all in this repo:
+
+| Spec | What it fixed |
+|---|---|
+| [`docs/hackathon/`](docs/hackathon/) | Research and idea selection before kickoff, with the brief we gave the research agents ([`round2/SHARED_BRIEF.md`](docs/hackathon/ideation/round2/SHARED_BRIEF.md)). No code |
+| [`docs/PRD.md`](docs/PRD.md) | The problem, who it's for, and what "done" means |
+| [`docs/TRD.md`](docs/TRD.md) | The contracts, the services, the Clock's rules and the eight invariants |
+| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md), [`docs/PHASES.md`](docs/PHASES.md) | The build plan and the numbered work items our requests named ("do 2.3") |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Each call we made, with why |
+| [`docs/UX.md`](docs/UX.md) | The dashboard's screens and words |
+| [`docs/TEAMMATE.md`](docs/TEAMMATE.md) | The brief Mithilesh's Claude Code built phases 6–7 from |
+| [`CLAUDE.md`](CLAUDE.md) | The standing rules every AI session followed: everything real, secrets out of git, evidence for every claim, disclose here |
+| The prompts inside the product | The agents' personas and decision prompt ([`variants/src/personas.ts`](variants/src/personas.ts), [`variants/src/agent.ts`](variants/src/agent.ts)); the judges' claim template ([`tribunal/src/claims.ts`](tribunal/src/claims.ts)) |
+| Our requests | Quoted or summarised in each row below ("write test cases and check everything works in real integration on the real testnet") |
+
 ## Planning (before and at kickoff)
 
 - The pre-kickoff research and idea rounds are committed as a record in `docs/hackathon/` (see its README for dates). They were produced by Claude Code with parallel research agents; we chose among the options.
