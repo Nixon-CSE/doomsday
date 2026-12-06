@@ -2,6 +2,24 @@
 
 Short records of choices we made and why, newest first. If we change one, we add a new entry instead of editing the old one.
 
+### 034 · Nexus opens on a landing page; the story and the live console get their own pages (6 Dec)
+
+**Why.** Mithilesh found the page opened straight into the story, with a loader and type that looked basic next to other hackathon sites. A visitor should first see what Doomsday is, with the proof, and choose the story or the live system from there.
+
+**What.**
+- **Three pages.** `/` is a loader, a hero and a landing page. `/story` is chapters 01–06 over the pool scene, as before. `/live` is the live console and the HCS ledger. The story and live pages share one component (`Experience`), split from the old single page; the pool scene and its camera rules are unchanged.
+- **The loader reads, it doesn't pretend.** A dial lights its marks as three real reads come back: the mirror node, the newest block and the Clock's `state()`, with how long each took. The hand hunts until the state is read, then swings to it, and two iron doors part. It gives up after 6 s and opens the page anyway.
+- **The hero is the Clock.** A procedural 3D astrolabe (`components/clock/Astrolabe.tsx`), driven by the live state:
+  - an engraved bezel with Dawn at 9 and Midnight at 12;
+  - three gimbal rings on pivot pins;
+  - an iris over a gear train, under a glass dome;
+  - PBR metal lit by studio Lightformers, bloom and AgX tone mapping.
+  At Dawn the rings swing wide and the iris is open. At Midnight the rings lock flat, the iris shuts and the light turns crimson. Nothing is downloaded: the geometry, the engraving texture and the light are made in the browser.
+- **The landing page's numbers are real.** Three of the four hero readings are polled from the mirror node: the Clock's state, the sellers in the herd and the last verdict's votes. The fourth, fakes stopped, is copied from the saved campaign run at build time. The three proof cards are the README's three transactions.
+- **Type and colour.** Instrument Serif for display, Geist for text, Geist Mono for data (replacing 026). Dark iron and steel, one emerald, and crimson only for Midnight. Film grain over everything.
+
+**What it doesn't do.** It takes only the mood of a doomsday film: no film names, logos or characters.
+
 ### 033 · The drill pool is twice as deep (6 Dec)
 
 **Why.** The pool held about $9: 245 HBAR and 4.4 DUSD, at its own price of $0.018 per HBAR (earlier drills had pushed it down from the $0.048 it opened at). In the Mirage of 5 Dec 22:49 UTC, Gamma's first sell moved it 11.5%, past the agents' 10% price trigger. DECISIONS 031 stops that move from cancelling the herd's re-quotes; a deeper pool also stops one small trade from looking like a market move.

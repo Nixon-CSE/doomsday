@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Big_Shoulders_Stencil, Fraunces, IBM_Plex_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// Four faces, self-hosted at build time: a condensed industrial face for the big words (control-room
-// signage), an editorial serif in italic for the story's voice, its stencil cut for alarms, and a mono
-// for every number and hash.
-const display = Big_Shoulders({ weight: ["800", "900"], subsets: ["latin"], variable: "--font-shoulders", display: "swap" });
-const serif = Fraunces({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
-const stencil = Big_Shoulders_Stencil({ weight: ["700", "900"], subsets: ["latin"], variable: "--font-stencil", display: "swap" });
-const mono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-plex", display: "swap" });
+// Three faces, self-hosted at build time: a high-contrast serif for the big words, Geist for reading,
+// and Geist Mono for every number, hash and label read off the chain.
+const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-instrument", display: "swap" });
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 // Link previews need absolute image URLs. Vercel sets its production domain at build time; a local
 // build points at the dev server.
@@ -23,15 +21,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#040706",
+  themeColor: "#060708",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${serif.variable} ${stencil.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body>
+        {children}
+        <div className="grain" aria-hidden />
+      </body>
     </html>
   );
 }

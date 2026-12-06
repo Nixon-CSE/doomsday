@@ -13,7 +13,7 @@ Built for ETHGlobal Agentic Markets, 3–6 December 2026.
 ## In 30 seconds
 
 - **What it is:** a circuit breaker for herds of AI trading agents. When one headline sends them all the same way, a Clock contract on Hedera strikes Midnight and their trades are refused on-chain, on Hedera and on another chain. AI judges check the headline, and they can only keep a halt, never lift one.
-- **Watch it:** https://doomsday-nexus.vercel.app. Chapters 01–06 replay recorded runs from their saved files; 07 is live from Hedera testnet.
+- **Watch it:** https://doomsday-nexus.vercel.app. The landing page shows the Clock live; `/story` replays a recorded run from its saved files; `/live` is the live system on Hedera testnet.
 - **Three transactions that prove it:**
   1. **The herd trips Midnight.** Five AI agents sell on a fake headline, and the Clock halts them ([trip](https://hashscan.io/testnet/transaction/0x1670c2f003dee82bb808d663b1760a0655fc18481d5003208aa851aef5a1afdb), live system, 5 Dec 09:31 UTC).
   2. **The judges rule it fake.** Three judges on three model families vote MIRAGE, and the halt is held ([deciding vote](https://hashscan.io/testnet/transaction/0x67482e9eb01100053a8aab18e537c7e1b47ee466da746833df1b98e8b294d7b1)).
@@ -86,15 +86,16 @@ Herald, the Tribunal, the five agents and the keeper run around the clock on an 
 
 ## Nexus, the dashboard
 
-**Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). Code in `nexus/` (`cd nexus && npm ci && npm run dev`). One 3D scene, a pool of liquidity, runs behind the whole page (DECISIONS 025):
-- **The story (chapters 01–06):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
+**Live at https://doomsday-nexus.vercel.app** (Vercel, rebuilt on every push to `main`). Code in `nexus/` (`cd nexus && npm ci && npm run dev`). Three pages (DECISIONS 034):
+- **The landing page (`/`):** a loader that reads the mirror node, the newest block and the Clock's state. Then the Clock itself as a 3D astrolabe, driven by its live state: at Midnight its rings lock and its light turns crimson. Four live readings, how a stampede ends, the three proof transactions, and the measured campaign with its caveats.
+- **The story (`/story`, chapters 01–06), over a 3D pool of liquidity (DECISIONS 025):** a recorded Mirage drill (4 Dec, 17:11 UTC), told from its run file.
   - The headline and its x402 payment.
   - The herd, quoted from the agents' own Chronicle records.
   - The strike, and what was refused at Midnight.
   - The judges' votes.
   - The halt crossing to Base Sepolia, from a recorded port demo (5 Dec, 19:05 UTC): timed from the Hedera strike, with every step on BaseScan and the halts on the Hedera port log.
   - The measured campaign, with its caveats.
-- **Live (07):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
+- **Live (`/live`):** the Clock's state, the herd meter, each agent's last trade, the last council ruling and the newest trades, read now. Three recorded drills can be replayed through the same code, labelled "REPLAY".
 - **Written to Hedera, live:** the newest message on each of the four HCS topics, in plain words: the news wire's log of every headline it served, the agents' decisions and trades, the judges' votes, and each halt on Base Sepolia. Each links to its topic on HashScan, and it refreshes every 15 s.
 
 It's a static page with no backend and no keys:

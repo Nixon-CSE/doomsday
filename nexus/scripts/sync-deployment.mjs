@@ -55,3 +55,11 @@ const chain = {
 };
 writeFileSync(new URL("../src/chain.json", import.meta.url), `${JSON.stringify(chain)}\n`);
 console.log("nexus: chain synced", CHAIN.run);
+
+// The measured campaign the landing page quotes: its summary only, copied as recorded.
+const CAMPAIGN = "campaign-2026-12-05T23-44-59-839Z.json";
+const campaignRun = JSON.parse(readFileSync(new URL(`../../drills/runs/${CAMPAIGN}`, import.meta.url), "utf8"));
+const campaign = { file: CAMPAIGN, startedAt: campaignRun.startedAt, summary: { fakes: campaignRun.summary.fakes, reals: campaignRun.summary.reals, table: campaignRun.summary.table, tribunal: campaignRun.summary.tribunal } };
+writeFileSync(new URL("../src/campaign.json", import.meta.url), `${JSON.stringify(campaign)}
+`);
+console.log("nexus: campaign synced", CAMPAIGN);
