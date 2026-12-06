@@ -468,6 +468,8 @@ sequenceDiagram
     AG->>AC: swap settles again
 ```
 
+**Why revoke, and not hold for review?** Bloxchain's held path (a request waits on the time-lock, then the owner approves or cancels) is its primitive for review before settle. A circuit breaker needs the opposite: restricting must be instant, because a held revoke would let the herd keep trading while it waited. So the halt uses an owner-signed role batch, which takes effect in the next block and is fully reversible. The same rule runs through Doomsday: **instant to restrict, slow to relax** (the Clock steps back one state per 5 minutes, and the AI judges can only tighten). Holding the way back, restoring a grant or a trade above the cap, for review is the next step ([Roadmap](#roadmap)).
+
 **Two locks, both fail closed:**
 1. **The Dawn proof.** Every swap needs a 30-second signed proof from the attester that the Clock is at Dawn. At Midnight the attester stops signing, so swaps stop by themselves within 30 s, even with the watcher offline (DECISIONS 029).
 2. **The grant.** The watcher reads the Clock. At Midnight it sends an owner-signed role batch that withdraws the agent's grant; at Dawn it restores it, and it logs each one on Hedera (DECISIONS 030). A watcher that can't read the Clock for 60 s suspends.
@@ -704,8 +706,9 @@ The product only talks to real services. Mocks exist only in Foundry unit tests 
 2. **Mainnet, small.** Real HBAR in capped vaults, with the same Clock rules.
 3. **More venues, one Clock.** The Dawn proof works on any EVM chain; the next ports are Hedera-native DEXs beyond SaucerSwap and more Bloxchain networks.
 4. **Better real-news confirmation.** Today 20 of 24 real stories get no decision. Publisher-signed feeds would let the Tribunal confirm REAL faster and end halts sooner.
-5. **Calldata-aware limits in Bloxchain.** Per-argument bounds (recipient, amount per day) would replace ClockGatedSwap's caps, and grants that expire unless renewed would make the watcher unnecessary ([FEEDBACK.md](FEEDBACK.md#bloxchain)).
-6. **A Uniswap v4 hook** that pauses a pool on the Clock's signal, so any pool can opt in without a wrapper contract.
+5. **Held review on the way back.** Restoring an agent's grant after a Midnight, or a trade above the cap, waits on Bloxchain's time-lock for the owner to approve or cancel, with the AI Tribunal able to recommend a cancel.
+6. **Calldata-aware limits in Bloxchain.** Per-argument bounds (recipient, amount per day) would replace ClockGatedSwap's caps, and grants that expire unless renewed would make the watcher unnecessary ([FEEDBACK.md](FEEDBACK.md#bloxchain)).
+7. **A Uniswap v4 hook** that pauses a pool on the Clock's signal, so any pool can opt in without a wrapper contract.
 
 ---
 
